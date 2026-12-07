@@ -64,7 +64,6 @@ absitzen|to serve (a sentence)|Er hat seine Strafe [abgesessen].|He has served h
 abspalten|to split off|Die Region will sich [abspalten].|The region wants to split off.
 abstrafen|to punish|Die Wähler haben die Regierung [abgestraft].|The voters punished the government.
 abtun|to dismiss|Er hat die Kritik als Unsinn [abgetan].|He dismissed the criticism as nonsense.
-anberaumen|to schedule|Die Sitzung wurde für Montag [anberaumt].|The meeting was scheduled for Monday.
 andeuten|to hint, imply|Sie hat ihren Rücktritt [angedeutet].|She hinted at her resignation.
 anecken|to rub people up the wrong way|Mit seiner direkten Art ist er oft [angeeckt].|With his direct manner he often rubbed people up the wrong way.
 anfeinden|to be hostile to|Die Journalistin wird im Netz [angefeindet].|The journalist is attacked online.
@@ -84,7 +83,6 @@ auffangen|to catch, absorb|Die Verluste konnten [aufgefangen] werden.|The losses
 aufheizen|to heat up, inflame|Die Debatte hat die Stimmung [aufgeheizt].|The debate inflamed the mood.
 auflockern|to loosen up, lighten|Ein Witz kann die Stimmung [auflockern].|A joke can lighten the mood.
 aufrüsten|to arm; upgrade|Das veraltete System wurde technisch [aufgerüstet].|The outdated system was technically upgraded.
-aufschlüsseln|to break down, itemise|Die Kosten wurden genau [aufgeschlüsselt].|The costs were broken down in detail.
 aufstocken|to increase, top up|Das Budget wurde [aufgestockt].|The budget has been increased.
 auftreiben|to get hold of|Wo hast du das Buch [aufgetrieben]?|Where did you get hold of the book?
 aufwiegen|to outweigh, compensate|Dieser Verlust lässt sich mit Geld nicht [aufwiegen].|This loss can't be compensated with money.

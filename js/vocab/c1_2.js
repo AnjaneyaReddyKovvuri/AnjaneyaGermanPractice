@@ -78,7 +78,6 @@ Grundgesetz|n|-|Basic Law (German constitution)|Die Würde des Menschen steht im
 Inkrafttreten|n|-|entry into force|Mit dem [Inkrafttreten] des Gesetzes ändert sich vieles.|With the law coming into force, a lot will change.
 Instanz|f|Instanzen|authority; court level|Das Urteil wurde in zweiter [Instanz] bestätigt.|The verdict was upheld on appeal.
 Kläger|m|Kläger|plaintiff|Der [Kläger] verlangt Schadenersatz.|The plaintiff is demanding compensation.
-Berufung|f|Berufungen|appeal; vocation|Der Anwalt hat [Berufung] eingelegt.|The lawyer has lodged an appeal.
 Bewährung|f|-|probation|Er wurde zu einem Jahr auf [Bewährung] verurteilt.|He was given a one-year suspended sentence.
 Freispruch|m|Freisprüche|acquittal|Das Verfahren endete mit einem [Freispruch].|The trial ended in an acquittal.
 Gesetzeslücke|f|Gesetzeslücken|loophole|Die Firma nutzt eine [Gesetzeslücke] aus.|The company exploits a loophole.

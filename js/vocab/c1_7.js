@@ -10,7 +10,6 @@ Aufsehen|n|-|stir, sensation|Der Fall erregte großes [Aufsehen].|The case cause
 Ausrutscher|m|Ausrutscher|slip, lapse|Die Bemerkung war ein peinlicher [Ausrutscher].|The remark was an embarrassing slip.
 Ausweg|m|Auswege|way out|Es gibt keinen [Ausweg] aus dieser Lage.|There's no way out of this situation.
 Beigeschmack|m|-|aftertaste, overtone|Die Entscheidung hat einen bitteren [Beigeschmack].|The decision leaves a bitter aftertaste.
-Belang|m|Belange|concern, importance|Das ist für uns nicht von [Belang].|That's of no importance to us.
 Bewandtnis|f|Bewandtnisse|circumstance, reason|Mit diesem Bild hat es eine besondere [Bewandtnis].|There's a special story behind this picture.
 Blickwinkel|m|Blickwinkel|angle, point of view|Aus diesem [Blickwinkel] habe ich das noch nie betrachtet.|I've never looked at it from that angle.
 Bredouille|f|-|predicament, fix|Jetzt sitzen wir ganz schön in der [Bredouille].|Now we're in quite a fix.

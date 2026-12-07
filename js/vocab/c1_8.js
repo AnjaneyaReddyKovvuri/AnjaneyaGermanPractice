@@ -53,7 +53,6 @@ predigen|to preach|Er [predigt] Wasser und trinkt Wein.|He doesn't practise what
 preisgeben|to reveal, give away|Er wollte seine Quelle nicht [preisgeben].|He didn't want to reveal his source.
 prellen|to cheat|Er hat seine Kunden um ihr Geld [geprellt].|He cheated his customers out of their money.
 proben|to rehearse|Das Orchester [probt] seit Wochen.|The orchestra has been rehearsing for weeks.
-protokollieren|to record, minute|Die Sitzung wird [protokolliert].|Minutes of the meeting are taken.
 quälen|to torment|Die Frage [quält] mich seit Tagen.|The question has been tormenting me for days.
 rangieren|to rank|Deutschland [rangiert] auf Platz fünf.|Germany ranks fifth.
 ratifizieren|to ratify|Der Vertrag wurde [ratifiziert].|The treaty was ratified.

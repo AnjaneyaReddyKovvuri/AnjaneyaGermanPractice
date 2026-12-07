@@ -181,3 +181,103 @@ Vorgabe|f|Vorgaben|specification, target|Wir müssen die [Vorgaben] einhalten.|W
 Vorkenntnis|f|Vorkenntnisse|previous knowledge|Für den Kurs sind keine [Vorkenntnisse] nötig.|No previous knowledge is needed for the course.
 Zeitdruck|m|-|time pressure|Wir arbeiten unter großem [Zeitdruck].|We're working under great time pressure.
 ` } });
+VOCAB_MORE.push({ lv: 'B2', d: { adj: `
+abgelegen|remote|Das Dorf liegt sehr [abgelegen].|The village is very remote.
+abenteuerlich|adventurous|Die Reise war ziemlich [abenteuerlich].|The trip was quite adventurous.
+ahnungsvoll|full of foreboding|Sie hatte ein [ahnungsvolles] Gefühl.|She had a feeling of foreboding.
+anerkannt|recognised|Er ist ein [anerkannter] Experte.|He's a recognised expert.
+angeboren|innate|Die Krankheit ist [angeboren].|The disease is congenital.
+anstößig|offensive|Die Werbung wurde als [anstößig] empfunden.|The advert was found offensive.
+arrogant|arrogant|Er wirkt oft [arrogant].|He often seems arrogant.
+aufrichtig|sincere|Es tut mir [aufrichtig] leid.|I'm sincerely sorry.
+ausdauernd|persevering|Sie ist eine [ausdauernde] Läuferin.|She's a runner with great stamina.
+bedeutsam|significant|Das ist ein [bedeutsamer] Schritt.|That's a significant step.
+behutsam|careful, gentle|Er ging [behutsam] mit dem Thema um.|He handled the topic carefully.
+beliebig|any, arbitrary|Sie können eine [beliebige] Zahl wählen.|You can choose any number.
+benutzerfreundlich|user-friendly|Die App ist sehr [benutzerfreundlich].|The app is very user-friendly.
+bewölkt|cloudy|Morgen ist es [bewölkt].|Tomorrow it will be cloudy.
+deprimiert|depressed|Er ist seit Wochen [deprimiert].|He has been depressed for weeks.
+dauernd|constant|Das [dauernde] Klingeln stört.|The constant ringing is annoying.
+detailliert|detailed|Wir brauchen einen [detaillierten] Plan.|We need a detailed plan.
+drastisch|drastic|Die Preise wurden [drastisch] erhöht.|Prices were raised drastically.
+eigenartig|peculiar|Das ist eine [eigenartige] Situation.|That's a peculiar situation.
+eindringlich|urgent, insistent|Er hat [eindringlich] gewarnt.|He warned urgently.
+empört|indignant|Die Anwohner sind [empört].|The residents are indignant.
+erholsam|restful|Der Urlaub war sehr [erholsam].|The holiday was very restful.
+erleichtert|relieved|Ich bin so [erleichtert]!|I'm so relieved!
+fahrlässig|negligent|Das war grob [fahrlässig].|That was grossly negligent.
+fantasievoll|imaginative|Das Kind ist sehr [fantasievoll].|The child is very imaginative.
+fortlaufend|continuous|Die Seiten sind [fortlaufend] nummeriert.|The pages are numbered consecutively.
+gastfreundlich|hospitable|Die Menschen hier sind sehr [gastfreundlich].|The people here are very hospitable.
+gebräuchlich|common, in use|Das Wort ist nicht mehr [gebräuchlich].|The word is no longer in use.
+gebührenpflichtig|subject to a fee|Das Parken ist hier [gebührenpflichtig].|Parking here is subject to a fee.
+gefühlvoll|sensitive, emotional|Sie singt sehr [gefühlvoll].|She sings with great feeling.
+gelassen|calm, composed|Er bleibt immer [gelassen].|He always stays calm.
+gemäßigt|moderate|Die Partei vertritt [gemäßigte] Positionen.|The party holds moderate positions.
+gesundheitlich|health-related|Er hat [gesundheitliche] Probleme.|He has health problems.
+gleichberechtigt|equal (in rights)|Mann und Frau sind [gleichberechtigt].|Men and women have equal rights.
+gleichgültig|indifferent|Das ist mir [gleichgültig].|I'm indifferent to that.
+grob|rough, coarse|Das ist nur eine [grobe] Schätzung.|That's only a rough estimate.
+handlich|handy|Das Gerät ist klein und [handlich].|The device is small and handy.
+hinreichend|sufficient|Das ist [hinreichend] bekannt.|That's sufficiently well known.
+hitzig|heated|Es gab eine [hitzige] Diskussion.|There was a heated discussion.
+inakzeptabel|unacceptable|Dieses Verhalten ist [inakzeptabel].|This behaviour is unacceptable.
+kinderfreundlich|child-friendly|Das Hotel ist sehr [kinderfreundlich].|The hotel is very child-friendly.
+klimaneutral|climate-neutral|Die Firma will bis 2030 [klimaneutral] sein.|The company wants to be climate-neutral by 2030.
+knapp|scarce; narrow|Die Zeit ist [knapp].|Time is short.
+kostenpflichtig|chargeable|Die Lieferung ist [kostenpflichtig].|Delivery is chargeable.
+landesweit|nationwide|Es gab [landesweite] Proteste.|There were nationwide protests.
+lebhaft|lively|Die Diskussion war sehr [lebhaft].|The discussion was very lively.
+leistungsstark|powerful|Der Motor ist sehr [leistungsstark].|The engine is very powerful.
+maßgeschneidert|tailor-made|Wir bieten [maßgeschneiderte] Lösungen.|We offer tailor-made solutions.
+mehrsprachig|multilingual|Die Kinder wachsen [mehrsprachig] auf.|The children are growing up multilingual.
+offenkundig|evident|Der Fehler ist [offenkundig].|The mistake is evident.
+pflegebedürftig|in need of care|Seine Mutter ist [pflegebedürftig].|His mother needs care.
+planmäßig|scheduled, as planned|Der Zug fährt [planmäßig] um 9 Uhr ab.|The train is scheduled to depart at 9.
+reibungslos|smooth|Alles lief [reibungslos].|Everything went smoothly.
+reizvoll|attractive, appealing|Die Aufgabe ist sehr [reizvoll].|The task is very appealing.
+reif|ripe, mature|Die Tomaten sind noch nicht [reif].|The tomatoes aren't ripe yet.
+schlagfertig|quick-witted|Sie ist sehr [schlagfertig].|She's very quick-witted.
+schuldig|guilty|Der Angeklagte wurde für [schuldig] erklärt.|The defendant was found guilty.
+stichhaltig|valid, sound|Das Argument ist nicht [stichhaltig].|The argument isn't sound.
+tiefgreifend|profound|Es gab [tiefgreifende] Veränderungen.|There were profound changes.
+übersichtlich|clear, well laid out|Die Website ist sehr [übersichtlich].|The website is very clearly laid out.
+überwiegend|predominant|Das Publikum war [überwiegend] jung.|The audience was predominantly young.
+unabdingbar|indispensable|Teamfähigkeit ist [unabdingbar].|Being a team player is indispensable.
+unauffällig|inconspicuous|Er verhielt sich ganz [unauffällig].|He behaved quite inconspicuously.
+unentbehrlich|indispensable|Das Handy ist für mich [unentbehrlich].|My phone is indispensable to me.
+unverzichtbar|indispensable|Gute Planung ist [unverzichtbar].|Good planning is essential.
+vorsätzlich|deliberate, intentional|Das war [vorsätzlicher] Betrug.|That was deliberate fraud.
+wohltuend|soothing, pleasant|Die Ruhe ist sehr [wohltuend].|The quiet is very soothing.
+zeitgleich|simultaneous|Beide Ereignisse fanden [zeitgleich] statt.|Both events took place simultaneously.
+zerbrechlich|fragile|Vorsicht, der Inhalt ist [zerbrechlich]!|Careful, the contents are fragile!
+`, n: `
+Arbeitsmarkt|m|Arbeitsmärkte|labour market|Die Lage auf dem [Arbeitsmarkt] ist gut.|The situation on the labour market is good.
+Ausbildungsplatz|m|Ausbildungsplätze|apprenticeship place|Er sucht einen [Ausbildungsplatz] als Mechaniker.|He's looking for an apprenticeship as a mechanic.
+Benachteiligung|f|Benachteiligungen|discrimination, disadvantage|Die [Benachteiligung] von Frauen muss enden.|Discrimination against women must end.
+Berufswahl|f|-|choice of career|Die [Berufswahl] fällt vielen schwer.|Many find choosing a career difficult.
+Dienstleistung|f|Dienstleistungen|service|Wir bieten verschiedene [Dienstleistungen] an.|We offer various services.
+Ehrenamtliche|m|Ehrenamtlichen|volunteer|Viele [Ehrenamtliche] helfen bei dem Fest.|Many volunteers help at the festival.
+Einzelhandel|m|-|retail trade|Der [Einzelhandel] leidet unter dem Onlinehandel.|Retail suffers from online trade.
+Fachrichtung|f|Fachrichtungen|specialism, subject area|Welche [Fachrichtung] hast du studiert?|Which subject area did you study?
+Feierabend|m|Feierabende|end of the working day|Nach [Feierabend] gehe ich joggen.|After work I go jogging.
+Gesundheitsamt|n|Gesundheitsämter|public health office|Das [Gesundheitsamt] hat das Restaurant geschlossen.|The health authority closed the restaurant.
+Gleitzeit|f|-|flexitime|Wir haben bei uns [Gleitzeit].|We have flexitime.
+Homeoffice|n|Homeoffices|working from home|Ich arbeite zwei Tage pro Woche im [Homeoffice].|I work from home two days a week.
+Jahresurlaub|m|-|annual leave|Mein [Jahresurlaub] beträgt 30 Tage.|My annual leave is 30 days.
+Kinderarmut|f|-|child poverty|Die [Kinderarmut] ist gestiegen.|Child poverty has risen.
+Lebenshaltungskosten|f|Lebenshaltungskosten|cost of living|Die [Lebenshaltungskosten] in der Stadt sind hoch.|The cost of living in the city is high.
+Mindestlohn|m|Mindestlöhne|minimum wage|Der [Mindestlohn] wurde erhöht.|The minimum wage has been raised.
+Nebenjob|m|Nebenjobs|side job|Als Student hatte ich einen [Nebenjob] im Café.|As a student I had a side job in a café.
+Personalmangel|m|-|staff shortage|In den Krankenhäusern herrscht [Personalmangel].|There's a staff shortage in hospitals.
+Quote|f|Quoten|quota, rate|Die [Quote] der Arbeitslosen liegt bei fünf Prozent.|The unemployment rate is five percent.
+Rentenalter|n|-|retirement age|Das [Rentenalter] soll steigen.|The retirement age is to rise.
+Ruf|m|Rufe|reputation; call|Die Firma hat einen guten [Ruf].|The company has a good reputation.
+Schwarzarbeit|f|-|undeclared work|[Schwarzarbeit] ist illegal.|Undeclared work is illegal.
+Tarifvertrag|m|Tarifverträge|collective agreement|Der neue [Tarifvertrag] bringt mehr Lohn.|The new collective agreement brings higher pay.
+Umschulung|f|Umschulungen|retraining|Nach dem Unfall machte er eine [Umschulung].|After the accident he retrained.
+Verdienst|m|Verdienste|earnings|Der [Verdienst] ist nicht schlecht.|The earnings aren't bad.
+Werdegang|m|Werdegänge|career, background|Erzählen Sie uns von Ihrem beruflichen [Werdegang].|Tell us about your career.
+Zeitarbeit|f|-|temporary work|Er arbeitet über eine Firma für [Zeitarbeit].|He works through a temp agency.
+Zuwanderung|f|-|immigration|Deutschland braucht [Zuwanderung].|Germany needs immigration.
+` } });

@@ -22,7 +22,6 @@ Einordnung|f|Einordnungen|classification, contextualisation|Die historische [Ein
 Einwand|m|Einwände|objection|Gegen diesen Vorschlag habe ich einen [Einwand].|I have an objection to this proposal.
 Erhebung|f|Erhebungen|survey; collection (of data)|Die [Erhebung] wurde an 2.000 Haushalten durchgeführt.|The survey was carried out in 2,000 households.
 Erörterung|f|Erörterungen|discussion (essay)|In der [Erörterung] werden Pro und Contra abgewogen.|In the discursive essay the pros and cons are weighed up.
-Fachgebiet|n|Fachgebiete|field of expertise|Das fällt nicht in mein [Fachgebiet].|That's not my field.
 Fachliteratur|f|-|specialist literature|Die [Fachliteratur] zu diesem Thema ist umfangreich.|The specialist literature on this topic is extensive.
 Fallstudie|f|Fallstudien|case study|Die [Fallstudie] zeigt typische Probleme auf.|The case study highlights typical problems.
 Fazit|n|Fazits|conclusion, summary|Als [Fazit] lässt sich festhalten, dass das Projekt gelungen ist.|In conclusion it can be said that the project was a success.
@@ -61,12 +60,10 @@ Vergleichbarkeit|f|-|comparability|Die [Vergleichbarkeit] der Daten ist eingesch
 Voraussage|f|Voraussagen|prediction|Langfristige [Voraussagen] sind schwierig.|Long-term predictions are difficult.
 Widerlegung|f|Widerlegungen|refutation|Die [Widerlegung] dieser These gelang erst später.|This thesis was only refuted later.
 Wirkung|f|Wirkungen|effect|Das Medikament zeigt keine [Wirkung].|The medicine shows no effect.
-Zielsetzung|f|Zielsetzungen|objective|Die [Zielsetzung] des Projekts ist ehrgeizig.|The objective of the project is ambitious.
 Zitat|n|Zitate|quotation|Das [Zitat] stammt von Goethe.|The quotation is by Goethe.
 Zusammenfassung|f|Zusammenfassungen|summary|Am Ende folgt eine kurze [Zusammenfassung].|A short summary follows at the end.
 Abweichung|f|Abweichungen|deviation, discrepancy|Es gibt deutliche [Abweichungen] vom Plan.|There are clear deviations from the plan.
 Analogie|f|Analogien|analogy|Die [Analogie] hinkt.|The analogy is flawed.
-Anwendung|f|Anwendungen|application, use|Die praktische [Anwendung] der Theorie ist schwierig.|Applying the theory in practice is difficult.
 Ausgangslage|f|Ausgangslagen|initial situation|Die [Ausgangslage] ist schwierig.|The initial situation is difficult.
 Auswertung|f|Auswertungen|evaluation, analysis|Die [Auswertung] der Daten dauert noch an.|The analysis of the data is still ongoing.
 Beschaffenheit|f|-|nature, composition|Die [Beschaffenheit] des Bodens ist entscheidend.|The composition of the soil is crucial.
@@ -111,7 +108,6 @@ Koryphäe|f|Koryphäen|leading authority|Sie gilt als [Koryphäe] auf ihrem Gebi
 Lehrstuhl|m|Lehrstühle|professorship, chair|Er hat einen [Lehrstuhl] für Soziologie.|He holds a chair in sociology.
 Publikation|f|Publikationen|publication|Ihre neueste [Publikation] wurde viel zitiert.|Her latest publication has been widely cited.
 Fachzeitschrift|f|Fachzeitschriften|specialist journal|Der Artikel erschien in einer renommierten [Fachzeitschrift].|The article appeared in a renowned journal.
-Doktorarbeit|f|Doktorarbeiten|doctoral thesis|Er schreibt an seiner [Doktorarbeit].|He is writing his doctoral thesis.
 Promotion|f|Promotionen|doctorate|Nach der [Promotion] ging sie in die Industrie.|After her doctorate she went into industry.
 Gelehrte|m|Gelehrten|scholar|Der [Gelehrte] sprach zwölf Sprachen.|The scholar spoke twelve languages.
 Kenntnisstand|m|-|level of knowledge|Nach heutigem [Kenntnisstand] ist das Mittel unbedenklich.|According to current knowledge the drug is safe.

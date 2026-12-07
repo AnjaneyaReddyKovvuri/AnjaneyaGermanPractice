@@ -125,3 +125,16 @@ ul.rev li { margin: 4px 0; }
 .dl .who { font-weight: 600; font-size: 14px; color: var(--muted); }
 .spk2 { border: 0; background: none; cursor: pointer; padding: 0 3px; font-size: 16px; }
 @media (max-width: 560px) { .dl { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Verbfamilien */
+.fam .famhead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.fv { border-left: 3px solid var(--line); padding: 6px 10px; margin: 6px 0; border-radius: 0 8px 8px 0; background: var(--bg); }
+.fv.hit { border-left-color: var(--accent); background: var(--hi); }
+.fvw { font-size: 18px; }
+.pfx { color: #d9822b; } .pfx.in { color: #2fa37a; }
+.sepdot { color: var(--muted); font-weight: 400; margin: 0 1px; }
+.senses { margin: 4px 0 0; padding-left: 22px; } .senses li { margin: 4px 0; }
+.lvbadge.sepb { border-color: #d9822b; color: #d9822b; } .lvbadge.insb { border-color: #2fa37a; color: #2fa37a; }
+.lvbadge.dualb { border-color: var(--accent); color: var(--accent); } .lvbadge.reflb { background: var(--hi); }
+.pinfo ul { margin: 4px 0 0; padding-left: 20px; }
+details summary { cursor: pointer; margin: 6px 0; }

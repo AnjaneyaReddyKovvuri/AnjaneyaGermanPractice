@@ -152,6 +152,7 @@ const MODULES = [
   { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
   { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
   { id: 'it', icon: '💼', t: 'IT & Beruf', d: 'Projekte, Deadlines, Stundenzettel, Management, Architektur, Betrieb – hören & sprechen' },
+  { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
@@ -220,7 +221,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -679,6 +680,150 @@ function itOverview() {
   $('#b').onclick = itMenu;
 }
 
+// ================= Verbfamilien (prefix verbs) =================
+const INSEP = ['be', 'emp', 'ent', 'er', 'ge', 'miss', 'ver', 'zer'];
+let _fam = null;
+function FAM() {
+  if (_fam) return _fam;
+  const fams = [], verbs = [], byVerb = {};
+  for (const block of (window.FAMILY_RAW || [])) {
+    let cur = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) {
+        const [root, en, pp] = l.slice(1).trim().split('|');
+        cur = fams.find(f => f.root === root);
+        if (!cur) { cur = { root, en, pp, members: [] }; fams.push(cur); }
+        continue;
+      }
+      if (!cur) continue;
+      const f = l.split('|'); if (f.length < 4) continue;
+      let [verb, en, ex, exEn] = f;
+      const refl = verb.startsWith('sich ');
+      const bare = verb.replace(/^sich /, '');
+      const plain = bare.replace(/·/g, '');
+      const sep = bare.includes('·');
+      const key = cur.root + ':' + bare;
+      let v = byVerb[key];
+      if (!v) {
+        const parts = bare.split('·'), sepPart = sep ? parts.slice(0, -1).join('') : '', rest = parts[parts.length - 1];
+        const insep = rest.endsWith(cur.root) ? rest.slice(0, rest.length - cur.root.length) : '';
+        const pp = cur.pp ? (insep ? sepPart + insep + cur.pp.replace(/^ge/, '') : sepPart + cur.pp) : '';
+        v = byVerb[key] = { id: 'vf:' + key, root: cur.root, fam: cur, verb: bare, plain, sep, prefix: (sepPart + insep) || '', sepPart, insep, pp, senses: [], isRoot: plain === cur.root };
+        verbs.push(v); cur.members.push(v);
+      }
+      const m = ex.match(/\[([^\]]+)\]/);
+      v.senses.push({ refl, label: (refl ? 'sich ' : '') + plain, en, ex, exPlain: ex.replace(/[\[\]]/g, ''), exEn, blank: m ? m[1] : plain });
+    }
+  }
+  // dual verbs: same plain spelling separable AND inseparable
+  for (const f of fams) for (const v of f.members) v.dual = f.members.some(o => o !== v && o.plain === v.plain);
+  _fam = { fams: fams.sort((a, b) => a.root.localeCompare(b.root, 'de')), verbs };
+  return _fam;
+}
+const famLabel = v => v.sep ? `<span class="pfx">${esc(v.verb.split('·').slice(0, -1).join(''))}</span><span class="sepdot">|</span>${esc(v.verb.split('·').pop())}` :
+  (v.prefix ? `<span class="pfx in">${esc(v.prefix)}</span>${esc(v.plain.slice(v.prefix.length))}` : esc(v.plain));
+const famTypeBadge = v => v.isRoot ? '<span class="lvbadge">Grundverb</span>' : v.sep ? '<span class="lvbadge sepb">trennbar</span>' : '<span class="lvbadge insb">untrennbar</span>';
+function famVerbHtml(v, hi) {
+  return `<div class="fv ${hi ? 'hit' : ''}" id="fv-${esc(v.plain)}-${v.sep ? 's' : 'i'}">
+    <div class="fvh">${star(v.id)} <b class="fvw">${famLabel(v)}</b> ${spk(v.plain)} ${famTypeBadge(v)}${v.dual ? ' <span class="lvbadge dualb" title="Gibt es trennbar und untrennbar – mit unterschiedlicher Bedeutung">⚡ beide Formen</span>' : ''}${v.pp ? ` <span class="muted small">· Partizip II: <b>${esc(v.pp)}</b></span>` : ''}</div>
+    <ol class="senses">${v.senses.map(s => `<li>${s.refl ? '<span class="lvbadge reflb">sich</span> ' : ''}<b>${esc(s.en)}</b>
+      <div class="small">${esc(s.exPlain)} ${spk(s.exPlain)} <span class="en">– ${esc(s.exEn)}</span></div></li>`).join('')}</ol></div>`;
+}
+function famView(f, hiVerb) {
+  const sorted = list => list.sort((a, b) => a.plain.localeCompare(b.plain, 'de'));
+  const root = f.members.filter(v => v.isRoot), sep = sorted(f.members.filter(v => !v.isRoot && v.sep)), ins = sorted(f.members.filter(v => !v.isRoot && !v.sep));
+  return `<div class="card inner fam">
+    <div class="famhead"><span class="big">${esc(f.root)}</span> ${spk(f.root)} <span class="muted">${esc(f.en)}</span> <span class="muted small">· ${f.members.length} Verben</span></div>
+    ${root.map(v => famVerbHtml(v, hiVerb === v)).join('')}
+    ${sep.length ? `<h3>✂️ Trennbar <span class="muted small">(Präfix betont, trennt sich ab: „Ich stelle … <u>ab</u>“, Partizip mit -ge-)</span></h3>${sep.map(v => famVerbHtml(v, hiVerb === v)).join('')}` : ''}
+    ${ins.length ? `<h3>🔒 Untrennbar <span class="muted small">(Stamm betont, Präfix bleibt dran, Partizip ohne ge-)</span></h3>${ins.map(v => famVerbHtml(v, hiVerb === v)).join('')}` : ''}
+  </div>`;
+}
+let famState = { q: '', pfx: '' };
+function famMenu() {
+  const F = FAM(), PI = window.PREFIX_INFO || {};
+  const prefixes = Object.keys(PI);
+  const nSenses = F.verbs.reduce((a, v) => a + v.senses.length, 0);
+  menu('🌳 Verbfamilien', `${F.fams.length} Grundverben · ${F.verbs.length} Verben · ${nSenses} Bedeutungen. Suche ein Verb (z. B. „verstellen“ oder „promise“) und sieh die ganze Familie.`, [
+    { t: '🔎 Familien durchsuchen', d: 'Verb oder englische Bedeutung eingeben, nach Präfix filtern', f: () => famBrowse() },
+    { t: '🧩 Welches Präfix passt?', d: 'Bedeutung lesen → richtiges Verb der Familie wählen', f: famRound('pick') },
+    { t: '🎧 Hören → Bedeutung', d: 'Satz mit Präfixverb hören, Bedeutung wählen', f: famRound('listen') },
+    { t: '✏️ Lückentext', d: 'Welches Verb der Familie fehlt im Satz?', f: famRound('gap') },
+    { t: '🕰️ Partizip II bilden', d: 'abgestellt oder verstellt? Trennbar vs. untrennbar', f: famRound('pp') },
+    { t: '🎲 Gemischt', f: famRound('mixed') },
+    { t: '🔀 Doppelte Bedeutungen', d: 'sich versprechen vs. versprechen, um·fahren vs. umfahren …', f: famRound('mixed', v => v.senses.length > 1 || v.dual) },
+  ], `<div class="chips small">${prefixes.map(p => `<button class="chip" data-p="${p}">${p}-</button>`).join('')}</div>`);
+  $$('.chips .chip[data-p]').forEach(b => b.onclick = () => famBrowse('', b.dataset.p));
+}
+function famRound(mode, filter) {
+  return () => { const f = () => { const pool = FAM().verbs.filter(v => !v.isRoot && (!filter || filter(v)) && v.fam.members.length > 2); run('Verbfamilien', pickN(pool, S.len, x => x.id).map(v => famQ(v, mode)), f); }; f(); };
+}
+function famQ(v, mode) {
+  const kind = mode === 'mixed' ? rnd(['pick', 'listen', 'gap', 'pick', 'listen', 'pp']) : mode;
+  const s = rnd(v.senses), sib = v.fam.members;
+  const others = sib.filter(o => o !== v);
+  const base = { key: v.id, reveal: famVerbHtml(v) + `<p class="small"><a href="#" class="famlink" data-root="${esc(v.root)}">🌳 Ganze Familie „${esc(v.root)}“ ansehen</a></p>`,
+    sum: `${esc(s.label)} <span class="muted">– ${esc(s.en)}</span>`, sumSay: s.label };
+  const sibSenses = others.flatMap(o => o.senses.map(x => x.en));
+  if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: `🎧 Hör zu: Was bedeutet „${esc(s.label)}“ hier?`, play: s.exPlain, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(s.exPlain)}</span></div>`, options: distinct(s.en, sibSenses.concat(FAM().verbs.flatMap(o => o.senses.map(x => x.en)))), answer: s.en });
+  if (kind === 'gap') return Object.assign(base, { kind: 'mc', head: `✏️ Welches Verb der Familie „${esc(v.root)}“ passt?`, play: s.exPlain,
+    prompt: `<div class="sent">${gapOf(s.ex)}</div><div class="en">${esc(s.exEn)}</div>`,
+    options: distinct(s.blank, others.map(o => famForm(o, v, s))), answer: s.blank, sayAfter: s.exPlain });
+  if (kind === 'pp' && v.pp) return Object.assign(base, { kind: 'type', head: `🕰️ Partizip II von „${esc(v.plain)}“`, play: v.plain,
+    prompt: `<div class="big">${esc(v.plain)}</div><div class="sub">${esc(s.en)} · Grundverb: ${esc(v.root)} → ${esc(v.fam.pp)}</div>`,
+    accept: [v.pp], sayAnswer: v.pp, ph: 'Partizip II …' });
+  return Object.assign(base, { kind: 'mc', head: `🧩 Welches Verb bedeutet das? <span class="muted">(Familie „${esc(v.root)}“)</span>`,
+    prompt: `<div class="sent en">${esc(s.en)}</div>${s.refl ? '<div class="muted small">(reflexiv)</div>' : ''}`,
+    options: distinct(s.label, others.map(o => (s.refl ? 'sich ' : '') + o.plain)), answer: s.label, sayAfter: s.label });
+}
+// wrong options in the same grammatical shape as the gap: infinitive, Partizip II or zu-infinitive
+const zuInf = v => v.sep ? v.verb.split('·').slice(0, -1).join('') + 'zu' + v.verb.split('·').pop() : 'zu ' + v.plain;
+function famForm(o, v, s) {
+  const b = s.blank;
+  if (b === v.plain) return o.plain;
+  if (v.pp && b === v.pp) return o.pp || o.plain;
+  if (b === zuInf(v) || b === zuInf(v).replace(/^zu /, '')) return zuInf(o).replace(/^zu /, b.startsWith('zu ') ? 'zu ' : '');
+  return o.plain;
+}
+function famBrowse(q = famState.q, pfx = famState.pfx) {
+  famState = { q, pfx };
+  const F = FAM(), PI = window.PREFIX_INFO || {};
+  view(`<section class="card"><h2>🌳 Verbfamilien</h2>
+    <div class="set"><input id="fq" placeholder="Verb oder Bedeutung suchen: verstellen, stellen, promise …" value="${esc(q)}" style="flex:1;min-width:220px"><button class="btn ghost" id="fclr">✕</button></div>
+    <div class="chips small" id="fpx"><button class="chip ${pfx ? '' : 'on'}" data-p="">alle Präfixe</button>${Object.keys(PI).map(p => `<button class="chip ${pfx === p ? 'on' : ''}" data-p="${p}">${p}-</button>`).join('')}</div>
+    <div id="fpinfo"></div>
+    <details class="small"><summary>Alle Grundverben (${F.fams.length})</summary><div class="chips small">${F.fams.map(f => `<button class="chip" data-r="${esc(f.root)}">${esc(f.root)}</button>`).join('')}</div></details>
+    <div id="fcnt" class="muted small"></div><div id="fres"></div>
+    <button class="btn" id="fb">← Zurück</button></section>`);
+  const draw = () => {
+    const nq = norm(famState.q.trim()), p = famState.pfx;
+    $('#fpinfo').innerHTML = p && PI[p] ? `<div class="note pinfo"><b>${esc(p)}-</b> · ${PI[p].type}<ul>${PI[p].uses.map(u => `<li>${u}</li>`).join('')}</ul></div>` : '';
+    const prefOk = v => !p || v.sepPart === p || v.insep === p || ((p === 'her' || p === 'hin') && v.sepPart.startsWith(p));
+    let fams;
+    if (nq) {
+      fams = F.fams.filter(f => norm(f.root).includes(nq) || f.members.some(v => (norm(v.plain).includes(nq) || v.senses.some(s => norm(s.en).includes(nq))) && prefOk(v)));
+      fams.sort((a, b) => (norm(b.root) === nq) - (norm(a.root) === nq) || (b.members.some(v => norm(v.plain) === nq)) - (a.members.some(v => norm(v.plain) === nq)));
+    } else fams = p ? F.fams.filter(f => f.members.some(prefOk)) : [];
+    if (p && !nq) {
+      const vs = F.verbs.filter(v => !v.isRoot && prefOk(v)).sort((a, b) => a.plain.localeCompare(b.plain, 'de'));
+      $('#fcnt').textContent = `${vs.length} Verben mit ${p}-`;
+      $('#fres').innerHTML = vs.map(v => famVerbHtml(v) + `<p class="small muted" style="margin:-4px 0 10px 12px">aus der Familie <a href="#" class="famlink" data-root="${esc(v.root)}">${esc(v.root)}</a></p>`).join('');
+    } else if (nq) {
+      $('#fcnt').textContent = fams.length ? `${fams.length} Familie(n) gefunden` : 'Nichts gefunden – versuch das Grundverb (z. B. „stellen“).';
+      $('#fres').innerHTML = fams.slice(0, 12).map(f => famView(f, f.members.find(v => norm(v.plain) === nq))).join('');
+      const hit = $('.fv.hit'); if (hit && hit.scrollIntoView) hit.scrollIntoView({ block: 'center' });
+    } else { $('#fcnt').textContent = 'Tipp: Gib ein Verb ein oder wähle ein Präfix bzw. ein Grundverb.'; $('#fres').innerHTML = ''; }
+  };
+  $('#fq').oninput = () => { famState.q = $('#fq').value; draw(); };
+  $('#fclr').onclick = () => famBrowse('', '');
+  $$('#fpx .chip').forEach(b => b.onclick = () => famBrowse(famState.q, b.dataset.p));
+  $$('[data-r]').forEach(b => b.onclick = () => famBrowse(b.dataset.r, ''));
+  $('#fb').onclick = famMenu;
+  draw();
+}
+document.addEventListener('click', e => { const a = e.target.closest('.famlink'); if (a) { e.preventDefault(); famBrowse(a.dataset.root, ''); } });
+
 // ================= Redewendungen (idioms) =================
 let _idioms = null;
 function IDIOMS() {
@@ -1018,6 +1163,7 @@ function reviewStart() {
   window.IT.phrases.forEach(p => byKey[p.id] = () => phraseQ(p, 'mixed'));
   window.IT.talks.forEach(t => byKey[t.id] = () => talkQ(t));
   IDIOMS().forEach(d => byKey[d.id] = () => idiomQ(d, 'mixed'));
+  FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));

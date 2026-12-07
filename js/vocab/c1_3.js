@@ -102,3 +102,77 @@ Sitte|f|Sitten|custom, morals|Andere Länder, andere [Sitten].|When in Rome, do 
 Klischee|n|Klischees|cliché, stereotype|Der Film bedient jedes [Klischee].|The film serves up every cliché.
 Tabu|n|Tabus|taboo|Über Geld zu sprechen ist oft ein [Tabu].|Talking about money is often a taboo.
 ` } });
+// C1 – Ergänzung: Natur, Wissenschaft, Kunst, Sprache
+VOCAB_MORE.push({ lv: 'C1', d: { n: `
+Aggregatzustand|m|Aggregatzustände|state of matter|Wasser hat drei [Aggregatzustände].|Water has three states of matter.
+Auslese|f|Auslesen|selection|Die natürliche [Auslese] treibt die Evolution an.|Natural selection drives evolution.
+Bestäubung|f|-|pollination|Bienen sind wichtig für die [Bestäubung].|Bees are important for pollination.
+Erbgut|n|-|genetic material|Das [Erbgut] wurde vollständig entschlüsselt.|The genetic material has been fully decoded.
+Evolution|f|-|evolution|Die [Evolution] dauert Millionen Jahre.|Evolution takes millions of years.
+Fossil|n|Fossilien|fossil|Im Stein fand man ein [Fossil].|A fossil was found in the stone.
+Gezeiten|f|Gezeiten|tides|Die [Gezeiten] werden vom Mond beeinflusst.|The tides are influenced by the moon.
+Himmelskörper|m|Himmelskörper|celestial body|Der Mond ist ein [Himmelskörper].|The moon is a celestial body.
+Lebewesen|n|Lebewesen|living being|Alle [Lebewesen] brauchen Wasser.|All living beings need water.
+Nährstoff|m|Nährstoffe|nutrient|Der Boden enthält wenig [Nährstoffe].|The soil contains few nutrients.
+Niederschlag|m|Niederschläge|precipitation|Im Herbst gibt es viel [Niederschlag].|There's a lot of precipitation in autumn.
+Organismus|m|Organismen|organism|Der menschliche [Organismus] ist komplex.|The human organism is complex.
+Säugetier|n|Säugetiere|mammal|Der Wal ist ein [Säugetier].|The whale is a mammal.
+Sauerstoff|m|-|oxygen|Pflanzen produzieren [Sauerstoff].|Plants produce oxygen.
+Schwerkraft|f|-|gravity|Die [Schwerkraft] hält uns auf der Erde.|Gravity keeps us on earth.
+Strahlung|f|Strahlungen|radiation|Die [Strahlung] ist gesundheitsschädlich.|The radiation is harmful to health.
+Vulkanausbruch|m|Vulkanausbrüche|volcanic eruption|Der [Vulkanausbruch] legte den Flugverkehr lahm.|The volcanic eruption paralysed air traffic.
+Zelle|f|Zellen|cell|Der Körper besteht aus Milliarden [Zellen].|The body consists of billions of cells.
+Ausdrucksweise|f|Ausdrucksweisen|way of expressing oneself|Seine [Ausdrucksweise] ist sehr gewählt.|His way of expressing himself is very refined.
+Fachjargon|m|-|jargon|Bitte erklären Sie das ohne [Fachjargon].|Please explain that without jargon.
+Fremdwort|n|Fremdwörter|foreign word|Der Text enthält viele [Fremdwörter].|The text contains many foreign words.
+Mundart|f|Mundarten|dialect|In Bayern wird oft [Mundart] gesprochen.|Dialect is often spoken in Bavaria.
+Redewendung|f|Redewendungen|idiom, phrase|Diese [Redewendung] kenne ich nicht.|I don't know this idiom.
+Sprachgebrauch|m|-|usage|Im allgemeinen [Sprachgebrauch] bedeutet das etwas anderes.|In general usage that means something else.
+Sprichwort|n|Sprichwörter|proverb|Wie das [Sprichwort] sagt: Übung macht den Meister.|As the proverb says: practice makes perfect.
+Umgangssprache|f|-|colloquial language|In der [Umgangssprache] sagt man das anders.|You say that differently in colloquial language.
+Wortspiel|n|Wortspiele|pun|Der Titel ist ein [Wortspiel].|The title is a pun.
+Wortwahl|f|-|choice of words|Achten Sie auf Ihre [Wortwahl].|Watch your choice of words.
+Anspielung|f|Anspielungen|allusion|Das war eine [Anspielung] auf seinen Fehler.|That was an allusion to his mistake.
+Bildhauer|m|Bildhauer|sculptor|Der [Bildhauer] arbeitet mit Marmor.|The sculptor works with marble.
+Dichtung|f|Dichtungen|poetry, literature; seal|Die [Dichtung] der Romantik ist voller Sehnsucht.|Romantic poetry is full of longing.
+Kulisse|f|Kulissen|backdrop, scenery|Hinter den [Kulissen] wird heftig gestritten.|Behind the scenes there's fierce arguing.
+Lyrik|f|-|poetry|Sie liest am liebsten [Lyrik].|She prefers reading poetry.
+Meisterwerk|n|Meisterwerke|masterpiece|Der Roman gilt als [Meisterwerk].|The novel is regarded as a masterpiece.
+Pinselstrich|m|Pinselstriche|brushstroke|Mit wenigen [Pinselstrichen] entstand ein Porträt.|A portrait emerged with a few brushstrokes.
+Satire|f|Satiren|satire|Die [Satire] nimmt die Politik aufs Korn.|The satire takes aim at politics.
+Schauplatz|m|Schauplätze|scene, setting|[Schauplatz] des Romans ist Wien.|The novel is set in Vienna.
+Spannungsbogen|m|Spannungsbögen|dramatic arc|Der [Spannungsbogen] des Films ist gelungen.|The film's dramatic arc is well done.
+Strophe|f|Strophen|verse, stanza|Das Gedicht hat vier [Strophen].|The poem has four stanzas.
+Verfilmung|f|Verfilmungen|film adaptation|Die [Verfilmung] ist besser als das Buch.|The film adaptation is better than the book.
+Wendung|f|Wendungen|turn, twist; phrase|Die Geschichte nimmt eine überraschende [Wendung].|The story takes a surprising turn.
+Zeitzeugnis|n|Zeitzeugnisse|historical document|Das Tagebuch ist ein wichtiges [Zeitzeugnis].|The diary is an important historical document.
+Ästhetik|f|-|aesthetics|Die [Ästhetik] des Designs überzeugt.|The aesthetics of the design are convincing.
+Erhabenheit|f|-|sublimity|Die [Erhabenheit] der Berge beeindruckte ihn.|The sublimity of the mountains impressed him.
+Muse|f|Musen|muse|Sie war die [Muse] des Malers.|She was the painter's muse.
+Vernissage|f|Vernissagen|private view, opening|Zur [Vernissage] kamen viele Gäste.|Many guests came to the opening.
+`, adj: `
+ätzend|corrosive; awful (colloquial)|Die Warterei ist echt [ätzend].|The waiting is really awful.
+anorganisch|inorganic|Das ist eine [anorganische] Verbindung.|That's an inorganic compound.
+artgerecht|appropriate to the species|Die Tiere werden [artgerecht] gehalten.|The animals are kept in a species-appropriate way.
+erblich|hereditary|Die Krankheit ist [erblich].|The disease is hereditary.
+gentechnisch|genetic(ally)|[Gentechnisch] veränderte Pflanzen sind umstritten.|Genetically modified plants are controversial.
+klimatisch|climatic|Die [klimatischen] Bedingungen sind extrem.|The climatic conditions are extreme.
+ökologisch|ecological|Das Projekt ist [ökologisch] sinnvoll.|The project makes ecological sense.
+radioaktiv|radioactive|Der Müll ist [radioaktiv].|The waste is radioactive.
+unberührt|untouched|Die Landschaft ist noch [unberührt].|The landscape is still untouched.
+artikuliert|articulate|Sie ist sehr [artikuliert].|She is very articulate.
+bildhaft|vivid, figurative|Er erzählt sehr [bildhaft].|He narrates very vividly.
+doppeldeutig|ambiguous|Die Bemerkung war [doppeldeutig].|The remark was ambiguous.
+eloquent|eloquent|Er ist ein [eloquenter] Redner.|He's an eloquent speaker.
+gehoben|elevated, refined|Der Text ist in [gehobener] Sprache verfasst.|The text is written in elevated language.
+geistreich|witty, clever|Das war eine [geistreiche] Antwort.|That was a witty answer.
+ironisch|ironic|Das war [ironisch] gemeint.|That was meant ironically.
+lyrisch|lyrical|Der Film ist sehr [lyrisch].|The film is very lyrical.
+pointiert|pointed, incisive|Sie formuliert sehr [pointiert].|She expresses herself very incisively.
+poetisch|poetic|Er hat eine [poetische] Sprache.|He has a poetic way of speaking.
+redegewandt|eloquent|Die Anwältin ist sehr [redegewandt].|The lawyer is very eloquent.
+sarkastisch|sarcastic|Er antwortete [sarkastisch].|He answered sarcastically.
+schwülstig|bombastic, pompous|Der Stil ist [schwülstig].|The style is bombastic.
+umgangssprachlich|colloquial|Das ist ein [umgangssprachlicher] Ausdruck.|That's a colloquial expression.
+wortgewandt|articulate|Er ist sehr [wortgewandt].|He's very articulate.
+` } });

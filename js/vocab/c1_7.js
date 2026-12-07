@@ -134,3 +134,80 @@ Vorfreude|f|-|anticipation|Die [Vorfreude] ist die schönste Freude.|Anticipatio
 Weltschmerz|m|-|world-weariness|Der junge Dichter litt an [Weltschmerz].|The young poet suffered from world-weariness.
 Zwischenbilanz|f|Zwischenbilanzen|interim review|Nach einem Jahr ziehen wir eine [Zwischenbilanz].|After a year we take stock.
 ` } });
+// C1 – Ergänzung: Verben und Adverbien
+VOCAB_MORE.push({ lv: 'C1', d: { v: `
+abschotten|to seal off, isolate|Die Firma hat sich vom Markt [abgeschottet].|The company sealed itself off from the market.
+anbandeln|to flirt, start a romance|Er versucht, mit ihr [anzubandeln].|He's trying to start something with her.
+anerziehen|to instil (through upbringing)|Höflichkeit wurde ihm [anerzogen].|Politeness was instilled in him.
+aufoktroyieren|to impose|Man kann den Menschen keine Kultur [aufoktroyieren].|You can't impose a culture on people.
+aufpolieren|to polish up|Die Firma will ihr Image [aufpolieren].|The company wants to polish up its image.
+ausdiskutieren|to discuss thoroughly|Das müssen wir in Ruhe [ausdiskutieren].|We need to discuss that thoroughly.
+ausfeilen|to polish, refine|Das Konzept muss noch [ausgefeilt] werden.|The concept still needs refining.
+aushöhlen|to erode, undermine|Der Datenschutz wurde Schritt für Schritt [ausgehöhlt].|Data protection was eroded step by step.
+auskundschaften|to scout out|Wir haben die Lage [ausgekundschaftet].|We scouted out the situation.
+ausmerzen|to eradicate|Die Fehler müssen [ausgemerzt] werden.|The errors must be eradicated.
+beeiden|to swear to|Der Zeuge hat seine Aussage [beeidet].|The witness swore to his statement.
+befähigen|to enable, qualify|Die Ausbildung [befähigt] zur Leitung eines Betriebs.|The training qualifies you to run a business.
+beglaubigen|to certify|Die Kopie muss [beglaubigt] werden.|The copy must be certified.
+behelligen|to bother|Ich will Sie nicht weiter [behelligen].|I don't want to bother you further.
+beschneiden|to curtail, cut|Die Rechte wurden [beschnitten].|The rights were curtailed.
+besänftigen|to soothe|Sie konnte ihn [besänftigen].|She managed to soothe him.
+dezimieren|to decimate|Die Krankheit hat die Bestände [dezimiert].|The disease decimated the stocks.
+diffamieren|to defame|Er fühlt sich [diffamiert].|He feels defamed.
+echauffieren|to get worked up|Er hat sich über die Kritik [echauffiert].|He got worked up about the criticism.
+eindeutschen|to Germanise|Das Wort wurde [eingedeutscht].|The word was Germanised.
+einschüchtern|to intimidate|Lass dich nicht [einschüchtern]!|Don't be intimidated!
+entwürdigen|to degrade|Die Gefangenen wurden [entwürdigt].|The prisoners were degraded.
+erblassen|to turn pale|Bei der Nachricht [erblasste] sie.|She turned pale at the news.
+erstarren|to freeze, stiffen|Vor Schreck ist er [erstarrt].|He froze in shock.
+fabulieren|to fabricate, make up stories|Er [fabuliert] gern über seine Erlebnisse.|He likes to embroider stories about his experiences.
+fingieren|to fake|Der Unfall war [fingiert].|The accident was faked.
+frohlocken|to rejoice|Die Opposition [frohlockt] über das Ergebnis.|The opposition is rejoicing over the result.
+grassieren|to be rampant|Die Grippe [grassiert] in der Stadt.|Flu is rampant in the city.
+hätscheln|to pamper|Das Kind wird zu sehr [gehätschelt].|The child is pampered too much.
+hofieren|to court, fawn over|Der Investor wird von allen [hofiert].|The investor is being courted by everyone.
+kolportieren|to spread (rumours)|Die Zeitung [kolportiert] Gerüchte.|The newspaper is spreading rumours.
+lamentieren|to lament, moan|Er [lamentiert] über die Steuern.|He moans about taxes.
+monopolisieren|to monopolise|Die Firma will den Markt [monopolisieren].|The company wants to monopolise the market.
+negieren|to negate, deny|Man kann das Problem nicht [negieren].|You can't deny the problem.
+paktieren|to make a pact|Die Partei hat mit Extremisten [paktiert].|The party made a pact with extremists.
+parieren|to obey; parry|Die Soldaten müssen [parieren].|The soldiers have to obey.
+polemisieren|to polemicise|Er [polemisiert] gegen die Regierung.|He polemicises against the government.
+postulieren|to postulate|Die Theorie [postuliert] einen Zusammenhang.|The theory postulates a connection.
+schwadronieren|to blather|Er [schwadroniert] über Dinge, von denen er nichts versteht.|He blathers on about things he knows nothing about.
+stigmatisieren|to stigmatise|Psychisch Kranke werden oft [stigmatisiert].|The mentally ill are often stigmatised.
+tabuisieren|to make taboo|Das Thema wird oft [tabuisiert].|The topic is often treated as taboo.
+torpedieren|to torpedo, sabotage|Die Opposition hat den Plan [torpediert].|The opposition torpedoed the plan.
+trivialisieren|to trivialise|Man darf das Leid nicht [trivialisieren].|The suffering must not be trivialised.
+verifizieren|to verify|Die Angaben konnten nicht [verifiziert] werden.|The details could not be verified.
+verballhornen|to parody, garble|Der Name wurde [verballhornt].|The name was garbled.
+verunglimpfen|to disparage|Er wurde in der Presse [verunglimpft].|He was disparaged in the press.
+zelebrieren|to celebrate (ceremonially)|Sie [zelebriert] jede Mahlzeit.|She makes a ceremony of every meal.
+`, adv: `
+abseits|aside, off|Er stand etwas [abseits].|He stood somewhat apart.
+allerorts|everywhere|[Allerorts] wird über das Thema diskutiert.|The topic is being discussed everywhere.
+alsbald|forthwith, soon|Er wurde [alsbald] entlassen.|He was soon dismissed.
+andeutungsweise|by way of a hint|Er hat es nur [andeutungsweise] erwähnt.|He only hinted at it.
+auswendig|by heart|Sie kann das Gedicht [auswendig].|She knows the poem by heart.
+beileibe|by no means|Das ist [beileibe] kein Einzelfall.|That's by no means an isolated case.
+bestimmungsgemäß|as intended|Das Geld wurde [bestimmungsgemäß] verwendet.|The money was used as intended.
+dergestalt|in such a way|Er hat den Text [dergestalt] verändert, dass …|He changed the text in such a way that …
+eigenhändig|personally, with one's own hand|Er hat den Brief [eigenhändig] unterschrieben.|He signed the letter personally.
+fürwahr|truly|Das ist [fürwahr] eine Leistung.|That is truly an achievement.
+geradewegs|straight, directly|Er ging [geradewegs] auf sie zu.|He went straight up to her.
+haufenweise|in heaps|Es gab [haufenweise] Beschwerden.|There were heaps of complaints.
+hinterrücks|from behind, treacherously|Er wurde [hinterrücks] angegriffen.|He was attacked from behind.
+mitnichten|by no means|Das ist [mitnichten] so einfach.|That's by no means so simple.
+nunmehr|now, henceforth|Das Gesetz gilt [nunmehr] bundesweit.|The law now applies nationwide.
+probehalber|on a trial basis|Wir testen das [probehalber].|We're testing it on a trial basis.
+schleunigst|as quickly as possible|Wir müssen [schleunigst] handeln.|We have to act as quickly as possible.
+schlimmstenfalls|at worst|[Schlimmstenfalls] verlieren wir den Auftrag.|At worst we lose the contract.
+stichwortartig|in note form|Schreiben Sie es [stichwortartig] auf.|Write it down in note form.
+tagtäglich|day in, day out|Er arbeitet [tagtäglich] zwölf Stunden.|He works twelve hours day in, day out.
+unentwegt|incessantly|Das Telefon klingelt [unentwegt].|The phone rings incessantly.
+unversehens|unexpectedly|[Unversehens] stand er vor der Tür.|Suddenly he was at the door.
+vorsorglich|as a precaution|Wir haben [vorsorglich] gekündigt.|We gave notice as a precaution.
+wahlweise|alternatively, as desired|Sie können [wahlweise] bar oder mit Karte zahlen.|You can pay either in cash or by card.
+weitestgehend|to the greatest possible extent|Die Arbeiten sind [weitestgehend] abgeschlossen.|The work is largely complete.
+widerstandslos|without resistance|Er ließ sich [widerstandslos] festnehmen.|He let himself be arrested without resistance.
+` } });

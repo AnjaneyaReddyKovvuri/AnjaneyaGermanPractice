@@ -141,3 +141,73 @@ Sozialleistung|f|Sozialleistungen|social benefit|Er ist auf [Sozialleistungen] a
 Umverteilung|f|-|redistribution|Die Partei fordert eine stärkere [Umverteilung].|The party calls for more redistribution.
 Wohlstandsgefälle|n|-|prosperity gap|Das [Wohlstandsgefälle] zwischen Nord und Süd wächst.|The prosperity gap between north and south is growing.
 ` } });
+// C1 – Nomen (Ergänzung)
+VOCAB_MORE.push({ lv: 'C1', d: { n: `
+Abgeltung|f|-|settlement, compensation|Zur [Abgeltung] aller Ansprüche zahlt die Firma 5.000 Euro.|In settlement of all claims the company pays 5,000 euros.
+Abschlag|m|Abschläge|discount, deduction; instalment|Bei vorzeitiger Rente gibt es [Abschläge].|There are deductions for early retirement.
+Abschreibung|f|Abschreibungen|depreciation, write-off|Die [Abschreibung] mindert den Gewinn.|Depreciation reduces profit.
+Anlage|f|Anlagen|investment; facility; enclosure|In der [Anlage] finden Sie meinen Lebenslauf.|Please find my CV enclosed.
+Ausverkauf|m|Ausverkäufe|clearance sale; sell-off|Der [Ausverkauf] beginnt morgen.|The clearance sale starts tomorrow.
+Bankwesen|n|-|banking|Er arbeitet im [Bankwesen].|He works in banking.
+Bargeldverkehr|m|-|cash transactions|Der [Bargeldverkehr] nimmt ab.|Cash transactions are declining.
+Bausparvertrag|m|Bausparverträge|building savings contract|Sie hat einen [Bausparvertrag] abgeschlossen.|She took out a building savings contract.
+Bürgschaft|f|Bürgschaften|guarantee, surety|Der Staat übernimmt eine [Bürgschaft].|The state is providing a guarantee.
+Darlehen|n|Darlehen|loan|Das [Darlehen] muss in zehn Jahren zurückgezahlt werden.|The loan must be repaid within ten years.
+Defizit|n|Defizite|deficit|Das [Defizit] im Haushalt ist gewachsen.|The budget deficit has grown.
+Devisen|f|Devisen|foreign currency|Das Land braucht dringend [Devisen].|The country urgently needs foreign currency.
+Einlage|f|Einlagen|deposit; insert|Die [Einlagen] sind bis 100.000 Euro gesichert.|Deposits are protected up to 100,000 euros.
+Erlös|m|Erlöse|proceeds|Der [Erlös] geht an eine Stiftung.|The proceeds go to a foundation.
+Fehlbetrag|m|Fehlbeträge|deficit, shortfall|Es gibt einen [Fehlbetrag] von 2.000 Euro.|There's a shortfall of 2,000 euros.
+Finanzierung|f|Finanzierungen|financing|Die [Finanzierung] ist noch nicht gesichert.|The financing is not yet secured.
+Fiskus|m|-|treasury, tax authorities|Der [Fiskus] profitiert von der Inflation.|The treasury profits from inflation.
+Fördermittel|n|Fördermittel|funding, grants|Wir haben [Fördermittel] beantragt.|We have applied for funding.
+Geldanlage|f|Geldanlagen|investment|Immobilien gelten als sichere [Geldanlage].|Property is seen as a safe investment.
+Geldpolitik|f|-|monetary policy|Die Zentralbank ändert ihre [Geldpolitik].|The central bank is changing its monetary policy.
+Gewinnspanne|f|Gewinnspannen|profit margin|Die [Gewinnspanne] ist gering.|The profit margin is small.
+Großkonzern|m|Großkonzerne|large corporation|[Großkonzerne] zahlen oft wenig Steuern.|Large corporations often pay little tax.
+Gutschrift|f|Gutschriften|credit (note)|Sie erhalten eine [Gutschrift] über 50 Euro.|You'll receive a credit of 50 euros.
+Hypothek|f|Hypotheken|mortgage|Das Haus ist mit einer [Hypothek] belastet.|The house is mortgaged.
+Immobilie|f|Immobilien|property, real estate|Die Preise für [Immobilien] sind stark gestiegen.|Property prices have risen sharply.
+Kapitalmarkt|m|Kapitalmärkte|capital market|Das Unternehmen besorgt sich Geld am [Kapitalmarkt].|The company raises money on the capital market.
+Kursverlust|m|Kursverluste|price loss (shares)|Die Aktie erlitt schwere [Kursverluste].|The share suffered heavy losses.
+Leitzins|m|Leitzinsen|base rate|Die Notenbank hat den [Leitzins] erhöht.|The central bank raised the base rate.
+Liquidität|f|-|liquidity|Die [Liquidität] des Unternehmens ist gefährdet.|The company's liquidity is at risk.
+Mitgift|f|Mitgiften|dowry|Früher bekam die Braut eine [Mitgift].|In the past the bride received a dowry.
+Notenbank|f|Notenbanken|central bank|Die [Notenbank] reagiert auf die Inflation.|The central bank is reacting to inflation.
+Pfand|n|Pfänder|deposit, pledge|Auf die Flasche gibt es 25 Cent [Pfand].|There's a 25-cent deposit on the bottle.
+Pfändung|f|Pfändungen|seizure (of assets)|Ihm droht die [Pfändung] seines Gehalts.|He faces having his wages garnished.
+Ratenzahlung|f|Ratenzahlungen|payment by instalments|Eine [Ratenzahlung] ist möglich.|Payment by instalments is possible.
+Spekulant|m|Spekulanten|speculator|[Spekulanten] treiben die Preise in die Höhe.|Speculators are driving prices up.
+Sparguthaben|n|Sparguthaben|savings balance|Die Inflation frisst das [Sparguthaben] auf.|Inflation eats up savings.
+Staatshaushalt|m|Staatshaushalte|national budget|Der [Staatshaushalt] ist ausgeglichen.|The national budget is balanced.
+Stiftung|f|Stiftungen|foundation|Die [Stiftung] fördert junge Künstler.|The foundation supports young artists.
+Teilhaber|m|Teilhaber|partner (business)|Er ist [Teilhaber] einer Kanzlei.|He's a partner in a law firm.
+Treuhänder|m|Treuhänder|trustee|Ein [Treuhänder] verwaltet das Vermögen.|A trustee manages the assets.
+Umlage|f|Umlagen|levy, apportionment|Die Kosten werden per [Umlage] verteilt.|The costs are apportioned by levy.
+Verschuldung|f|-|indebtedness|Die [Verschuldung] der Haushalte steigt.|Household debt is rising.
+Vorschuss|m|Vorschüsse|advance (payment)|Ich habe um einen [Vorschuss] gebeten.|I asked for an advance.
+Wertpapier|n|Wertpapiere|security (finance)|Er investiert in [Wertpapiere].|He invests in securities.
+Zahlungsunfähigkeit|f|-|insolvency|Die Firma steht vor der [Zahlungsunfähigkeit].|The company is facing insolvency.
+Zinssatz|m|Zinssätze|interest rate|Der [Zinssatz] liegt bei drei Prozent.|The interest rate is three percent.
+Zollgebühr|f|Zollgebühren|customs duty|Für das Paket fallen [Zollgebühren] an.|Customs duties are payable on the parcel.
+Absolvent|m|Absolventen|graduate|Viele [Absolventen] finden schnell eine Stelle.|Many graduates find a job quickly.
+Bildungsweg|m|Bildungswege|educational path|Er hat den zweiten [Bildungsweg] eingeschlagen.|He went back to education as an adult.
+Curriculum|n|Curricula|curriculum|Das [Curriculum] wird überarbeitet.|The curriculum is being revised.
+Dozent|m|Dozenten|lecturer|Der [Dozent] spricht sehr schnell.|The lecturer speaks very fast.
+Exmatrikulation|f|Exmatrikulationen|de-registration (university)|Nach der Prüfung folgt die [Exmatrikulation].|De-registration follows the exam.
+Fachhochschule|f|Fachhochschulen|university of applied sciences|Sie studiert an einer [Fachhochschule].|She studies at a university of applied sciences.
+Förderunterricht|m|-|remedial lessons|Er bekommt [Förderunterricht] in Mathe.|He gets extra help in maths.
+Hochbegabung|f|-|giftedness|Bei dem Kind wurde eine [Hochbegabung] festgestellt.|The child was found to be highly gifted.
+Immatrikulation|f|Immatrikulationen|enrolment|Die [Immatrikulation] erfolgt online.|Enrolment is online.
+Kommilitone|m|Kommilitonen|fellow student|Ich lerne mit meinen [Kommilitonen].|I study with my fellow students.
+Leistungsnachweis|m|Leistungsnachweise|certificate of achievement|Für den Kurs gibt es einen [Leistungsnachweis].|There's a certificate for the course.
+Pflichtfach|n|Pflichtfächer|compulsory subject|Latein ist kein [Pflichtfach] mehr.|Latin is no longer a compulsory subject.
+Prüfungsangst|f|-|exam anxiety|Viele Studierende leiden unter [Prüfungsangst].|Many students suffer from exam anxiety.
+Referat|n|Referate|presentation, paper|Ich halte morgen ein [Referat] über Kant.|Tomorrow I'm giving a presentation on Kant.
+Regelstudienzeit|f|-|standard period of study|Nur wenige schaffen es in der [Regelstudienzeit].|Only a few finish within the standard period.
+Seminararbeit|f|Seminararbeiten|seminar paper|Die [Seminararbeit] umfasst 15 Seiten.|The seminar paper is 15 pages long.
+Studienabbrecher|m|Studienabbrecher|university dropout|Die Zahl der [Studienabbrecher] ist hoch.|The number of dropouts is high.
+Wahlfach|n|Wahlfächer|elective subject|Als [Wahlfach] habe ich Spanisch gewählt.|I chose Spanish as an elective.
+Wissensvermittlung|f|-|knowledge transfer|Die [Wissensvermittlung] erfolgt digital.|Knowledge is transferred digitally.
+Zulassung|f|Zulassungen|admission; registration|Die [Zulassung] zum Studium ist beschränkt.|Admission to the course is restricted.
+` } });

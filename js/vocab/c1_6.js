@@ -127,3 +127,68 @@ zukunftsweisend|forward-looking|Das ist ein [zukunftsweisendes] Projekt.|That's 
 zweckmäßig|expedient, practical|Die Einrichtung ist schlicht und [zweckmäßig].|The furnishings are simple and practical.
 zwiespältig|ambivalent, mixed|Ich habe [zwiespältige] Gefühle dabei.|I have mixed feelings about it.
 ` } });
+// C1 – Verben (Ergänzung)
+VOCAB_MORE.push({ lv: 'C1', d: { v: `
+abblocken|to block, fend off|Er hat alle Fragen [abgeblockt].|He fended off all questions.
+abflauen|to subside|Der Sturm ist [abgeflaut].|The storm has subsided.
+abkupfern|to copy, crib|Er hat die Idee einfach [abgekupfert].|He simply copied the idea.
+abspeisen|to fob off|Man hat uns mit leeren Versprechen [abgespeist].|We were fobbed off with empty promises.
+abstumpfen|to become desensitised|Durch die vielen Nachrichten sind viele [abgestumpft].|Many have become desensitised by all the news.
+abwimmeln|to get rid of, brush off|Die Hotline hat mich [abgewimmelt].|The hotline brushed me off.
+abwiegeln|to play down, placate|Der Sprecher versuchte [abzuwiegeln].|The spokesman tried to play it down.
+anheizen|to fuel|Die Äußerungen haben den Konflikt [angeheizt].|The remarks fuelled the conflict.
+anpöbeln|to accost, insult|Er wurde auf der Straße [angepöbelt].|He was verbally abused in the street.
+aufbauschen|to blow out of proportion|Die Medien haben den Vorfall [aufgebauscht].|The media blew the incident out of proportion.
+aufbegehren|to rebel|Die Arbeiter haben gegen die Missstände [aufbegehrt].|The workers rebelled against the abuses.
+aufmucken|to grumble, protest|Niemand wagte [aufzumucken].|No one dared to protest.
+ausbaden|to take the rap for|Die Fehler der Manager müssen die Mitarbeiter [ausbaden].|The employees have to pay for the managers' mistakes.
+ausharren|to hold out|Die Menschen mussten stundenlang in den Kellern [ausharren].|People had to hold out in the cellars for hours.
+ausplaudern|to blab, let slip|Er hat das Geheimnis [ausgeplaudert].|He let the secret slip.
+ausrutschen|to slip|Sie ist auf dem Eis [ausgerutscht].|She slipped on the ice.
+bekräftigen|to reaffirm, confirm|Die Regierung hat ihre Haltung [bekräftigt].|The government reaffirmed its position.
+belächeln|to smile at (condescendingly)|Seine Idee wurde anfangs [belächelt].|His idea was initially laughed off.
+beschwören|to swear; conjure up|Er [beschwört] die Einheit der Partei.|He invokes the unity of the party.
+bestechen|to bribe; impress|Der Beamte ließ sich [bestechen].|The official accepted bribes.
+bevormunden|to patronise|Die Bürger wollen nicht [bevormundet] werden.|Citizens don't want to be patronised.
+blamieren|to embarrass|Ich habe mich total [blamiert].|I totally embarrassed myself.
+brüskieren|to snub|Er hat seine Gastgeber [brüskiert].|He snubbed his hosts.
+durchgreifen|to take drastic action|Die Polizei hat hart [durchgegriffen].|The police took tough action.
+einbläuen|to drum into|Das hat man uns schon in der Schule [eingebläut].|That was drummed into us at school.
+eintrichtern|to drum into|Die Eltern haben ihm Höflichkeit [eingetrichtert].|His parents drummed politeness into him.
+entgleisen|to derail; go off the rails|Die Diskussion ist völlig [entgleist].|The discussion completely went off the rails.
+ergründen|to fathom, get to the bottom of|Man versucht, die Ursache zu [ergründen].|They are trying to get to the bottom of the cause.
+erschleichen|to obtain by trickery|Er hat sich das Vertrauen [erschlichen].|He wormed his way into their confidence.
+feilen|to polish, file|Sie [feilt] noch an ihrer Rede.|She's still polishing her speech.
+foppen|to tease|Sie haben ihn mit der Geschichte [gefoppt].|They teased him with the story.
+herumdrucksen|to hum and haw|Hör auf [herumzudrucksen] und sag die Wahrheit!|Stop humming and hawing and tell the truth!
+hinhalten|to put off, stall|Man hat uns monatelang [hingehalten].|We were stalled for months.
+kleinreden|to play down|Man sollte die Gefahr nicht [kleinreden].|The danger shouldn't be played down.
+kokettieren|to flirt, play with|Er [kokettiert] mit seinem Alter.|He makes a show of his age.
+mauscheln|to wheel and deal|Hinter den Kulissen wurde [gemauschelt].|There was wheeling and dealing behind the scenes.
+nachäffen|to ape, mimic|Er hat den Lehrer [nachgeäfft].|He mimicked the teacher.
+nörgeln|to nag, moan|Er [nörgelt] ständig an allem herum.|He constantly moans about everything.
+pfuschen|to botch, bungle|Bei der Reparatur wurde [gepfuscht].|The repair was botched.
+prahlen|to boast|Er [prahlt] mit seinem neuen Auto.|He's boasting about his new car.
+schikanieren|to bully, harass|Er wurde von seinem Chef [schikaniert].|He was bullied by his boss.
+schmeicheln|to flatter|Er versucht, dem Chef zu [schmeicheln].|He's trying to flatter the boss.
+schwänzen|to skip (school)|Er hat die Schule [geschwänzt].|He skipped school.
+sticheln|to make digs|Sie [stichelt] ständig gegen ihn.|She's constantly making digs at him.
+stöbern|to rummage, browse|Ich [stöbere] gern in alten Büchern.|I like browsing through old books.
+tüfteln|to tinker, puzzle over|Er [tüftelt] an einer neuen Lösung.|He's tinkering with a new solution.
+übertrumpfen|to outdo|Sie will ihre Konkurrenten [übertrumpfen].|She wants to outdo her competitors.
+umgarnen|to ensnare, charm|Er hat die Investoren [umgarnt].|He charmed the investors.
+verdauen|to digest|Diese Nachricht muss ich erst [verdauen].|I need to digest this news first.
+verdutzen|to baffle|Seine Antwort hat alle [verdutzt].|His answer baffled everyone.
+vergraulen|to put off, drive away|Mit seiner Art hat er die Kunden [vergrault].|He drove the customers away with his manner.
+verpatzen|to mess up|Ich habe die Prüfung [verpatzt].|I messed up the exam.
+verplappern|to blurt out|Fast hätte ich mich [verplappert].|I almost let it slip.
+verschlafen|to oversleep|Ich habe heute [verschlafen].|I overslept today.
+verscherzen|to forfeit (goodwill)|Er hat es sich mit allen [verscherzt].|He has fallen out with everyone.
+versumpfen|to get bogged down; stay out late|Wir sind gestern in der Kneipe [versumpft].|We stayed out late in the pub yesterday.
+vertrösten|to put off (with promises)|Man hat mich auf nächste Woche [vertröstet].|I was put off until next week.
+verzetteln|to get bogged down in details|Wir dürfen uns nicht [verzetteln].|We mustn't get bogged down.
+wursteln|to muddle along|Die Regierung [wurstelt] weiter vor sich hin.|The government continues to muddle along.
+zaudern|to dither|Er hat zu lange [gezaudert].|He dithered too long.
+zermürben|to wear down|Die ständige Kritik hat ihn [zermürbt].|The constant criticism wore him down.
+zurechtweisen|to rebuke|Der Chef hat ihn öffentlich [zurechtgewiesen].|The boss rebuked him publicly.
+` } });

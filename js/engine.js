@@ -7,11 +7,18 @@ const lines = s => s.split('\n').map(l => l.trim()).filter(l => l && !l.startsWi
 
 // ---------- Vocabulary ----------
 const VOCAB = [];
-for (const lv of LEVELS) {
-  const d = window.VOCAB_RAW[lv];
-  for (const pos of Object.keys(d)) {
-    for (const l of lines(d[pos])) {
+// Sources: core lists (data_vocab.js) first, then the large lists in js/vocab/*.js (window.VOCAB_MORE).
+const SRC = [];
+for (const lv of LEVELS) for (const pos of Object.keys(window.VOCAB_RAW[lv])) SRC.push([lv, pos, window.VOCAB_RAW[lv][pos]]);
+for (const b of (window.VOCAB_MORE || [])) for (const pos of Object.keys(b.d)) SRC.push([b.lv, pos, b.d[pos]]);
+const SEEN = new Set();
+for (const [lv, pos, txt] of SRC) {
+  {
+    for (const l of lines(txt)) {
       const f = l.split('|');
+      if (f.length < (pos === 'n' ? 6 : 4)) continue;
+      const key = pos + ':' + f[0].toLowerCase();
+      if (SEEN.has(key)) continue; SEEN.add(key);
       let it;
       if (pos === 'n') {
         const [word, g, pl, en, ex, exEn] = f;

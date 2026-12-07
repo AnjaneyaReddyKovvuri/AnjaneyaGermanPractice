@@ -958,8 +958,8 @@ function wordList() {
   const draw = () => {
     const q = norm($('#q').value), fp = $('#fp').value, fl = $('#fl').value, ff = $('#ff').checked;
     const rows = ALLV().filter(x => (ff ? FAV.has(x.id) : true) && (fl ? x.level === fl : (ff || inLv(x))) && (!fp || x.pos === fp) && (!q || norm(x.de + ' ' + x.en).includes(q)));
-    $('#cnt').textContent = rows.length + ' Wörter';
-    $('#wl').innerHTML = rows.map(x => {
+    $('#cnt').textContent = rows.length + ' Wörter' + (rows.length > 300 ? ' – die ersten 300 werden angezeigt, suche oder filtere für mehr' : '');
+    $('#wl').innerHTML = rows.slice(0, 300).map(x => {
       const p = P[x.id]; const st = !p ? '' : p.b >= 3 ? '🟢' : p.w > p.c ? '🔴' : '🟡';
       return `<tr><td>${star(x.id)} ${st} <b>${esc(x.de)}</b> ${spk(x.de)}${x.pos === 'n' && x.plural ? `<div class="muted small">Pl. die ${esc(x.plural)}</div>` : ''}</td><td>${esc(x.en)}<div class="muted small">${POSLBL[x.pos]} · ${x.topic ? window.IT.TOPICS[x.topic] : x.level}</div></td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}<div class="muted">${esc(x.exEn)}</div></td></tr>`;
     }).join('');

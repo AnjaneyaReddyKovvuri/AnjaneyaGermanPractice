@@ -1,0 +1,993 @@
+// Deutsch-Trainer – UI, audio, quiz engine and practice modules.
+(function () {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+// ================= Storage & settings =================
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dt_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dt_' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+};
+const S = Object.assign({ levels: ['B1', 'B2'], rate: 0.95, voice: '', vary: false, autoplay: true, len: 15, audioFirst: true, theme: 'auto' }, store.get('settings', {}));
+const saveS = () => store.set('settings', S);
+const P = store.get('progress', {});
+const H = store.get('hist', {});
+const inLv = x => S.levels.includes(x.level);
+// Merkliste (priority list of words to memorise)
+const FAV = new Set(store.get('fav', []));
+const saveFav = () => store.set('fav', [...FAV]);
+const ALLV = () => G.VOCAB.concat(window.IT.vocab);
+const favItems = () => ALLV().filter(x => FAV.has(x.id));
+function setFav(id, on) {
+  on ? FAV.add(id) : FAV.delete(id); saveFav();
+  document.querySelectorAll('.star').forEach(b => { if (b.dataset.id === id) { b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; } });
+}
+
+// Leitner-style spaced repetition
+const INTERVALS = [0, 1, 3, 7, 16, 35];
+function record(key, ok) {
+  if (key) {
+    const p = P[key] || { b: 0, c: 0, w: 0, d: 0 };
+    if (ok) { p.c++; p.b = Math.min(5, p.b + 1); } else { p.w++; p.b = 0; }
+    p.d = Date.now() + INTERVALS[p.b] * 864e5; p.t = Date.now();
+    P[key] = p; store.set('progress', P);
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  H[day] = H[day] || { q: 0, ok: 0 }; H[day].q++; if (ok) H[day].ok++;
+  store.set('hist', H);
+}
+function pick(pool, n, keyFn = x => x.id) {
+  const now = Date.now();
+  return pool.map(x => {
+    const p = P[keyFn(x)]; let pr = Math.random() * 1.5;
+    if (!p) pr += 1.2; else { if (p.d <= now) pr += 2; if (p.w > p.c) pr += 1; pr -= p.b * 0.35; }
+    return [pr, x];
+  }).sort((a, b) => b[0] - a[0]).slice(0, n).map(a => a[1]);
+}
+// fill up to n by cycling if the pool is small
+function pickN(pool, n, keyFn) { let r = pick(pool, n, keyFn); while (r.length && r.length < n) r = r.concat(pick(pool, n - r.length, keyFn)); return r; }
+
+// ================= Audio (Web Speech API) =================
+const A = {
+  voices: [], en: null,
+  load() {
+    if (!('speechSynthesis' in window)) return;
+    const all = speechSynthesis.getVoices();
+    this.voices = all.filter(v => /^de([-_]|$)/i.test(v.lang));
+    this.en = all.find(v => /^en[-_]GB/i.test(v.lang)) || all.find(v => /^en/i.test(v.lang));
+    const sel = $('#voiceSel'); if (sel) fillVoices(sel);
+  },
+  best() {
+    if (!this.voices.length) return null;
+    if (S.vary) return rnd(this.voices);
+    return this.voices.find(v => v.voiceURI === S.voice) || this.voices.find(v => /natural|online/i.test(v.name)) ||
+      this.voices.find(v => /google/i.test(v.name)) || this.voices[0];
+  },
+  utter(text, lang, rate, voice, pitch) {
+    const u = new SpeechSynthesisUtterance(text);
+    if (lang === 'en') { u.lang = 'en-GB'; if (this.en) u.voice = this.en; u.rate = 1; }
+    else { u.lang = 'de-DE'; const v = voice || this.best(); if (v) u.voice = v; u.rate = Math.max(0.3, Math.min(2, (rate || 1) * S.rate)); }
+    if (pitch) u.pitch = pitch;
+    return u;
+  },
+  // n distinct "speakers": different installed voices if available, otherwise pitch variations
+  voiceSet(n) {
+    const b = this.best();
+    const others = this.voices.filter(v => v !== b).sort((x, y) => (/natural|online/i.test(y.name) ? 1 : 0) - (/natural|online/i.test(x.name) ? 1 : 0));
+    const out = [{ voice: b, pitch: 1 }];
+    for (let i = 1; i < n; i++) { const v = others[i - 1]; out.push(v ? { voice: v, pitch: 1 } : { voice: b, pitch: [1, 0.72, 1.3][i % 3] }); }
+    return out;
+  },
+  say(text, o = {}) {
+    if (!('speechSynthesis' in window)) { toast('Dein Browser unterstützt keine Sprachausgabe.'); return; }
+    speechSynthesis.cancel();
+    const sp = o.vi ? this.voiceSet(o.vi + 1)[o.vi] : o.sp || {};
+    const u = this.utter(text, o.lang || 'de', o.rate, sp.voice, sp.pitch);
+    if (o.onend) u.onend = o.onend;
+    setTimeout(() => speechSynthesis.speak(u), 60);
+  },
+  queue(list, o = {}) {
+    speechSynthesis.cancel();
+    const voice = this.best(); let i = 0; this._stop = false;
+    const next = () => {
+      if (this._stop || i >= list.length) { o.done && o.done(); return; }
+      const idx = i++; o.each && o.each(idx);
+      const it = list[idx], sp = typeof it === 'object' ? (o.voices || [])[it.vi] || {} : {};
+      const u = this.utter(typeof it === 'object' ? it.t : it, 'de', o.rate, sp.voice || voice, sp.pitch);
+      u.onend = () => setTimeout(next, o.gap ?? 350);
+      speechSynthesis.speak(u);
+    };
+    setTimeout(next, 60);
+  },
+  stop() { this._stop = true; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+};
+if ('speechSynthesis' in window) { A.load(); speechSynthesis.onvoiceschanged = () => A.load(); }
+
+const spk = (t, lang = 'de') => `<span class="spkw"><button class="spk" data-t="${esc(t)}" data-l="${lang}" title="Anhören">🔊</button>` +
+  (lang === 'de' ? `<button class="spk" data-t="${esc(t)}" data-l="de" data-r="0.7" title="Langsam anhören">🐢</button>` : '') + '</span>';
+document.addEventListener('click', e => {
+  const b = e.target.closest('.spk'); if (b) { e.preventDefault(); A.say(b.dataset.t, { lang: b.dataset.l, rate: +b.dataset.r || 1 }); }
+  const h = e.target.closest('.hid'); if (h) h.classList.remove('hid');
+  const st = e.target.closest('.star');
+  if (st) { e.preventDefault(); e.stopPropagation(); const on = !FAV.has(st.dataset.id); setFav(st.dataset.id, on); toast(on ? '⭐ Zur Merkliste hinzugefügt' : 'Von der Merkliste entfernt'); }
+});
+const star = id => `<button class="star ${FAV.has(id) ? 'on' : ''}" data-id="${esc(id)}" title="Merkliste: zum Auswendiglernen markieren">${FAV.has(id) ? '★' : '☆'}</button>`;
+
+// ================= Text comparison =================
+const norm = s => String(s).toLowerCase().replace(/[.,!?;:„“”"'’()–—-]/g, ' ')
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
+const normStrict = s => String(s).toLowerCase().replace(/[.,!?;:„“”"'’()–—-]/g, ' ').replace(/\s+/g, ' ').trim();
+function wordDiff(target, input) {
+  const T = target.split(/\s+/).filter(Boolean), I = input.split(/\s+/).filter(Boolean);
+  const tn = T.map(norm), inn = I.map(norm);
+  const m = T.length, n = I.length, L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = tn[i] && tn[i] === inn[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0, hits = 0;
+  while (i < m || j < n) {
+    if (i < m && j < n && tn[i] === inn[j]) { out.push(`<span class="dw ok">${esc(T[i])}</span>`); hits++; i++; j++; }
+    else if (j < n && (i >= m || L[i][j + 1] >= L[i + 1][j])) { out.push(`<span class="dw extra">${esc(I[j])}</span>`); j++; }
+    else { out.push(`<span class="dw miss">${esc(T[i])}</span>`); i++; }
+  }
+  const tw = tn.filter(Boolean).length || 1;
+  return { html: out.join(' '), ratio: hits / Math.max(tw, I.length), perfect: hits === tw && I.length === T.length };
+}
+
+// ================= Views =================
+const app = () => $('#app');
+function view(html) { A.stop(); app().innerHTML = html; window.scrollTo(0, 0); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+const umlautBar = `<div class="uml">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(c => `<button type="button" class="ukey" data-c="${c}">${c}</button>`).join('')}</div>`;
+document.addEventListener('mousedown', e => {
+  const k = e.target.closest('.ukey'); if (!k) return; e.preventDefault();
+  const inp = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) ? document.activeElement : $('#ans input, #ans textarea');
+  if (!inp) return; const s = inp.selectionStart ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + k.dataset.c + inp.value.slice(inp.selectionEnd ?? s); inp.focus(); inp.selectionStart = inp.selectionEnd = s + 1;
+});
+
+const MODULES = [
+  { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
+  { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
+  { id: 'it', icon: '💼', t: 'IT & Beruf', d: 'Projekte, Deadlines, Stundenzettel, Management, Architektur, Betrieb – hören & sprechen' },
+  { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
+  { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
+  { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
+  { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akk, Dat, Gen, Wechselpräpositionen' },
+  { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
+  { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
+  { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
+  { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
+  { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
+  { id: 'table', icon: '📋', t: 'Verbtabellen', d: 'Komplette Konjugationstabellen zum Anhören' },
+  { id: 'stats', icon: '📈', t: 'Fortschritt', d: 'Statistik und Lernstand' },
+];
+
+function home() {
+  const today = H[new Date().toISOString().slice(0, 10)] || { q: 0, ok: 0 };
+  const due = Object.values(P).filter(p => p.d <= Date.now() && p.w > 0).length;
+  view(`
+  <section class="card">
+    <h2>Niveau wählen</h2>
+    <div class="chips" id="lvChips">${G.LEVELS.map(l => `<button class="chip ${S.levels.includes(l) ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}</div>
+    <p class="muted small">Mehrere Stufen kombinierbar. Heute: <b>${today.q}</b> Aufgaben, ${today.q ? Math.round(today.ok / today.q * 100) : 0}% richtig${due ? ` · <b>${due}</b> Fehler zum Wiederholen fällig` : ''}.</p>
+  </section>
+  <section class="grid">${MODULES.map(m => `<button class="tile" data-m="${m.id}"><span class="ic">${m.icon}</span><b>${m.t}</b><span>${m.d}</span></button>`).join('')}</section>
+  <section class="card">
+    <h2>🔊 Audio & Einstellungen</h2>
+    <div class="set">
+      <label>Stimme <select id="voiceSel"></select></label>
+      <label>Tempo <input type="range" id="rate" min="0.5" max="1.4" step="0.05" value="${S.rate}"> <span id="rateV">${S.rate.toFixed(2)}×</span></label>
+      <button class="btn" id="testV">▶ Test</button>
+    </div>
+    <div class="set">
+      <label class="ck"><input type="checkbox" id="vary" ${S.vary ? 'checked' : ''}> Stimmen abwechseln (trainiert das Hören verschiedener Sprecher)</label>
+      <label class="ck"><input type="checkbox" id="autoplay" ${S.autoplay ? 'checked' : ''}> Audio automatisch abspielen</label>
+      <label class="ck"><input type="checkbox" id="audioFirst" ${S.audioFirst ? 'checked' : ''}> Hören zuerst: deutschen Text verdecken, bis du klickst</label>
+      <label>Aufgaben pro Runde <select id="len">${[10, 15, 20, 30, 50].map(n => `<option ${n === S.len ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    </div>
+    <p class="muted small" id="voiceTip"></p>
+  </section>`);
+  $$('#lvChips .chip').forEach(b => b.onclick = () => {
+    const l = b.dataset.l; S.levels = S.levels.includes(l) ? S.levels.filter(x => x !== l) : S.levels.concat(l);
+    if (!S.levels.length) S.levels = [l];
+    S.levels.sort(); saveS(); home();
+  });
+  $$('.tile').forEach(t => t.onclick = () => go(t.dataset.m));
+  const ft = $('.tile[data-m="fav"] b'); if (ft) ft.textContent = `Merkliste (${FAV.size})`;
+  fillVoices($('#voiceSel'));
+  $('#voiceSel').onchange = e => { S.voice = e.target.value; saveS(); A.say('Hallo! So klingt diese Stimme.'); };
+  $('#rate').oninput = e => { S.rate = +e.target.value; $('#rateV').textContent = S.rate.toFixed(2) + '×'; saveS(); };
+  $('#testV').onclick = () => A.say('Guten Tag! Heute üben wir Deutsch. Hören ist der Schlüssel zum Verstehen.');
+  ['vary', 'autoplay', 'audioFirst'].forEach(k => $('#' + k).onchange = e => { S[k] = e.target.checked; saveS(); });
+  $('#len').onchange = e => { S.len = +e.target.value; saveS(); };
+}
+function fillVoices(sel) {
+  if (!sel) return;
+  const vs = A.voices;
+  sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.voiceURI)}" ${v === A.best() && !S.vary ? 'selected' : ''}>${esc(v.name)} (${v.lang})</option>`).join('')
+    : '<option>Keine deutsche Stimme gefunden</option>';
+  const tip = $('#voiceTip');
+  if (tip) tip.innerHTML = !vs.length
+    ? '⚠️ Keine deutsche Stimme installiert. Windows: Einstellungen → Zeit & Sprache → Sprache → „Deutsch“ hinzufügen (mit Sprachausgabe). Oder Microsoft Edge / Google Chrome verwenden.'
+    : (vs.some(v => /natural|online/i.test(v.name)) ? `✅ ${vs.length} deutsche Stimmen gefunden, inkl. natürlicher Neural-Stimmen.` :
+      `${vs.length} deutsche Stimme(n). Tipp: In <b>Microsoft Edge</b> gibt es sehr natürliche Stimmen („Katja Online (Natural)“, „Conrad“, „Amala“ …) – ideal fürs Hörtraining.`);
+}
+
+function go(m) {
+  ({ it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+     write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
+}
+function menu(title, intro, opts, extraHtml = '') {
+  view(`<section class="card"><h2>${title}</h2><p class="muted">${intro} <span class="lvbadge">${S.levels.join(' + ')}</span></p>${extraHtml}
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${o.t}</b><span>${o.d || ''}</span></button>`).join('')}</div></section>`);
+  $$('.opt').forEach(b => b.onclick = () => opts[+b.dataset.i].f());
+}
+
+// ================= Quiz session =================
+let SES = null;
+function run(title, qs, again) {
+  qs = qs.filter(Boolean);
+  if (!qs.length) { toast('Keine passenden Aufgaben für diese Niveaus.'); return; }
+  SES = { title, qs, i: 0, ok: 0, wrong: [], again };
+  showQ();
+}
+function showQ() {
+  const q = SES.qs[SES.i]; q.done = false;
+  const hasPlay = !!q.play;
+  view(`<section class="card quiz">
+    <div class="qtop"><span>${esc(SES.title)}</span><span>${SES.i + 1} / ${SES.qs.length} · ✓ ${SES.ok}</span></div>
+    <div class="bar"><div style="width:${SES.i / SES.qs.length * 100}%"></div></div>
+    <div class="qhead">${q.head}${q.level ? ` <span class="lvbadge">${q.level}</span>` : ''}</div>
+    ${hasPlay ? `<div class="playrow"><button class="btn play" id="rep">🔊 Abspielen</button><button class="btn" id="slow">🐢 Langsam</button>${q.playOnly ? '<span class="muted small">Nur hören – der Text erscheint nach der Antwort.</span>' : ''}</div>` : ''}
+    <div class="prompt">${q.prompt || ''}</div>
+    <div id="ans"></div>
+    <div id="fb" class="fb"></div>
+    <div class="actions"><button class="btn primary" id="go">Prüfen</button><button class="btn ghost" id="skip">Weiß nicht</button><span class="sp"></span><button class="btn ghost" id="quit">Beenden</button></div>
+    <p class="keys muted small">Tasten: Enter = prüfen/weiter · 1–4 = Antwort wählen · Alt+R = wiederholen · Alt+S = langsam</p>
+  </section>`);
+  if (hasPlay) {
+    $('#rep').onclick = () => A.say(q.play, { vi: q.playVoice });
+    $('#slow').onclick = () => A.say(q.play, { rate: 0.7, vi: q.playVoice });
+    if (S.autoplay || q.playOnly) A.say(q.play, { vi: q.playVoice });
+  }
+  const ans = $('#ans');
+  if (q.kind === 'mc') {
+    ans.innerHTML = `<div class="mc">${q.options.map((o, i) => `<button class="mco" data-i="${i}"><span class="k">${i + 1}</span>${esc(o)}</button>`).join('')}</div>`;
+    $('#go').style.display = 'none';
+    $$('.mco').forEach(b => b.onclick = () => answerMC(+b.dataset.i));
+  } else if (q.kind === 'type' || q.kind === 'dict' || q.kind === 'free') {
+    const big = q.kind !== 'type';
+    ans.innerHTML = (q.mic ? `<div class="playrow"><button class="btn mic" id="mic">🎤 Sprechen</button><span class="muted small">Sprich deine Antwort – oder tippe sie unten ein.</span></div>` : '') + (big ? `<textarea id="inp" rows="3" placeholder="${esc(q.ph || 'Schreib hier …')}" autocomplete="off" spellcheck="false"></textarea>`
+      : `<input id="inp" placeholder="${esc(q.ph || 'Antwort …')}" autocomplete="off" autocapitalize="off" spellcheck="false">`) + umlautBar;
+    if (q.mic) $('#mic').onclick = () => listenMic(q); else setTimeout(() => $('#inp') && $('#inp').focus(), 30);
+  } else if (q.kind === 'order') {
+    q.built = [];
+    ans.innerHTML = `<div class="built" id="built"><span class="muted small">Klicke die Wörter in der richtigen Reihenfolge …</span></div><div class="pool" id="pool"></div>`;
+    const pool = $('#pool'), built = $('#built');
+    const toks = shuffle(q.tokens.map((t, i) => ({ t, i })));
+    pool.innerHTML = toks.map(o => `<button class="tok" data-i="${o.i}">${esc(o.t)}</button>`).join('');
+    pool.onclick = e => { const b = e.target.closest('.tok'); if (!b || q.done) return; if (!q.built.length) built.innerHTML = ''; q.built.push(b); built.appendChild(b); };
+    built.onclick = e => { const b = e.target.closest('.tok'); if (!b || q.done) return; q.built = q.built.filter(x => x !== b); pool.appendChild(b); };
+  } else if (q.kind === 'speak') {
+    ans.innerHTML = `<button class="btn mic" id="mic">🎤 Aufnehmen & nachsprechen</button><div id="heard" class="muted"></div>`;
+    $('#go').textContent = 'Auswerten'; $('#mic').onclick = () => listenMic(q);
+  }
+  $('#go').onclick = () => { if (q.done) next(); else check(); };
+  $('#skip').onclick = () => {
+    if (q.done) return;
+    let h = '';
+    if (q.kind === 'type') h = `<div>Richtig: <b>${esc(q.accept[0])}</b> ${spk(q.sayAnswer || q.accept[0])}</div>`;
+    else if (q.kind === 'dict' || q.kind === 'speak') h = `<div class="ex">${esc(q.target)} ${spk(q.target)}</div>`;
+    else if (q.kind === 'order') h = `<div>Richtig: <b>${esc(q.tokens.join(' '))}</b> ${spk(q.tokens.join(' '))}</div>`;
+    else if (q.kind === 'free') h = modelHtml(q);
+    else if (q.kind === 'mc') $$('.mco').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); });
+    finish(false, h);
+  };
+  $('#quit').onclick = summary;
+}
+function answerMC(i) {
+  const q = SES.qs[SES.i]; if (q.done) return;
+  const ok = q.options[i] === q.answer;
+  $$('.mco').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+  finish(ok);
+}
+function check() {
+  const q = SES.qs[SES.i]; const inp = $('#inp');
+  if (q.kind === 'type') {
+    const v = inp.value.trim(); if (!v) return;
+    let ok, note = '';
+    if (q.checkFn) { const r = q.checkFn(v); ok = r === true || r.ok; note = r.note || ''; }
+    else {
+      const nv = norm(q.strip ? v.replace(q.strip, '') : v);
+      ok = q.accept.some(a => norm(a) === nv);
+      if (ok && !q.accept.some(a => normStrict(a) === normStrict(q.strip ? v.replace(q.strip, '') : v))) note = '<div class="note">Fast perfekt – achte auf ä/ö/ü/ß.</div>';
+      if (!ok && q.missingArticle && nv === norm(q.missingArticle)) note = '<div class="note">Der Artikel fehlt! Lerne Nomen immer mit Artikel.</div>';
+    }
+    inp.disabled = true;
+    finish(ok, (ok ? '' : `<div>Richtig: <b>${esc(q.accept[0])}</b> ${spk(q.sayAnswer || q.accept[0])}</div><div class="muted small">Deine Antwort: ${esc(v)}</div>`) + note, !ok);
+  } else if (q.kind === 'dict') {
+    const v = inp.value.trim(); if (!v) return;
+    const d = wordDiff(q.target, v); inp.disabled = true;
+    finish(d.perfect, `<div class="diff">${d.html}</div><div class="muted small">Grün = richtig · Rot = fehlt/falsch · Durchgestrichen = zu viel. ${Math.round(d.ratio * 100)}% der Wörter erkannt.</div>`, !d.perfect);
+  } else if (q.kind === 'free') {
+    const v = inp.value.trim(); if (!v) return; inp.disabled = true;
+    q.done = true;
+    let html = '';
+    if (q.target) { const d = wordDiff(q.target, v); html += `<div class="muted small">Vergleich mit der Musterlösung (${Math.round(d.ratio * 100)}% Übereinstimmung – andere Formulierungen können auch richtig sein):</div><div class="diff">${d.html}</div>`; }
+    if (q.mustContain) { const has = norm(v).includes(norm(q.mustContain)); html += `<div class="note">${has ? '✓ Zielwort verwendet.' : '✗ Das Zielwort „' + esc(q.mustContain) + '…“ fehlt.'}</div>`; }
+    html += modelHtml(q);
+    $('#fb').innerHTML = html + `<div class="self">Wie war deine Antwort? <button class="btn good" id="sg1">✓ Richtig</button><button class="btn bad" id="sg0">✗ Falsch</button></div>`;
+    $('#go').style.display = 'none'; $('#skip').style.display = 'none';
+    if (S.autoplay && q.sayAfter) A.say(q.sayAfter);
+    $('#sg1').onclick = () => { q.done = false; finish(true, html); };
+    $('#sg0').onclick = () => { q.done = false; finish(false, html); };
+  } else if (q.kind === 'order') {
+    if (q.built.length < q.tokens.length) { toast('Benutze alle Wörter.'); return; }
+    const got = q.built.map(b => q.tokens[+b.dataset.i]).join(' ');
+    const ok = norm(got) === norm(q.tokens.join(' '));
+    q.built.forEach((b, k) => b.classList.add(norm(b.textContent) === norm(q.tokens[k]) ? 'right' : 'wrong'));
+    finish(ok, ok ? '' : `<div>Richtig: <b>${esc(q.tokens.join(' '))}</b></div>`);
+  } else if (q.kind === 'speak') {
+    const v = q.heard || ''; if (!v) { toast('Erst aufnehmen (🎤).'); return; }
+    const d = wordDiff(q.target, v);
+    finish(d.ratio >= 0.85, `<div class="diff">${d.html}</div><div class="muted small">${Math.round(d.ratio * 100)}% erkannt.</div>`, d.ratio < 0.85);
+  }
+}
+function modelHtml(q) { return q.model ? `<div class="model">Musterlösung: <b>${esc(q.model)}</b> ${spk(q.model)}${q.modelEn ? `<div class="en">${esc(q.modelEn)}</div>` : ''}</div>` : ''; }
+function finish(ok, html = '', allowOverride = false) {
+  const q = SES.qs[SES.i]; if (q.done) return; q.done = true; q.ok = ok;
+  if (ok) SES.ok++; else SES.wrong.push(q);
+  record(q.key, ok);
+  $$('.hid').forEach(h => h.classList.remove('hid'));
+  $('#fb').innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '✓ Richtig!' : '✗ Leider falsch.'}</div>${html}${q.reveal || ''}` +
+    (allowOverride ? '<button class="btn small ghost" id="ovr">Ich hatte doch recht</button>' : '');
+  const g = $('#go'); g.style.display = ''; g.textContent = 'Weiter →'; g.focus();
+  $('#skip').style.display = 'none';
+  if (q.sayAfter && S.autoplay) A.say(q.sayAfter);
+  const o = $('#ovr'); if (o) o.onclick = () => { q.ok = true; SES.ok++; SES.wrong = SES.wrong.filter(x => x !== q); record(q.key, true); o.remove(); $('.verdict').className = 'verdict good'; $('.verdict').textContent = '✓ Als richtig gewertet'; };
+}
+function next() { SES.i++; if (SES.i >= SES.qs.length) summary(); else showQ(); }
+function summary() {
+  const done = SES.qs.filter(q => q.done).length, pct = done ? Math.round(SES.ok / done * 100) : 0;
+  const wrong = SES.wrong;
+  view(`<section class="card"><h2>${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'} Ergebnis: ${SES.ok} / ${done} (${pct}%)</h2>
+    ${wrong.length ? `<h3>Das solltest du wiederholen:</h3><ul class="rev">${wrong.map(q => `<li>${q.sum || q.head} ${q.sumSay ? spk(q.sumSay) : ''}</li>`).join('')}</ul>` : '<p>Keine Fehler – ausgezeichnet!</p>'}
+    <div class="actions">${wrong.length ? '<button class="btn primary" id="redo">Fehler nochmal üben</button>' : ''}${wrong.some(q => /^v:/.test(q.key || '')) ? '<button class="btn" id="favw">⭐ Falsche Wörter zur Merkliste</button>' : ''}${SES.again ? '<button class="btn" id="again">Neue Runde</button>' : ''}<button class="btn ghost" id="home2">Menü</button></div></section>`);
+  const w = wrong.map(q => Object.assign({}, q, { done: false }));
+  if ($('#redo')) $('#redo').onclick = () => run(SES.title + ' (Fehler)', shuffle(w), SES.again);
+  if ($('#again')) $('#again').onclick = SES.again;
+  if ($('#favw')) $('#favw').onclick = () => { const ids = wrong.map(q => q.key).filter(k => /^v:/.test(k || '')); ids.forEach(k => setFav(k, true)); toast(`⭐ ${new Set(ids).size} Wörter auf der Merkliste`); $('#favw').remove(); };
+  $('#home2').onclick = home;
+}
+document.addEventListener('keydown', e => {
+  if (!SES || !$('.quiz')) return;
+  const q = SES.qs[SES.i];
+  if (e.altKey && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); if (q.play) A.say(q.play, { vi: q.playVoice }); return; }
+  if (e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (q.play) A.say(q.play, { rate: 0.7, vi: q.playVoice }); return; }
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !document.activeElement.disabled;
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return; // native click handles it
+  if (e.key === 'Enter' && !e.shiftKey) {
+    if (q.done) { e.preventDefault(); if ($('#go').style.display !== 'none') next(); }
+    else if (typing || q.kind === 'order' || q.kind === 'speak') { e.preventDefault(); check(); }
+    return;
+  }
+  if (!typing && q.kind === 'mc' && !q.done && /^[1-9]$/.test(e.key) && +e.key <= q.options.length) answerMC(+e.key - 1);
+});
+
+// speech recognition for "Nachsprechen"
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function recognize(btn, onText, onDone) {
+  if (!SR) { toast('Spracherkennung gibt es nur in Chrome/Edge – du kannst die Antwort auch tippen.'); return; }
+  const r = new SR(); r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 1;
+  const label = btn.textContent; btn.classList.add('rec'); btn.textContent = '🔴 Ich höre zu …';
+  let text = '';
+  r.onresult = e => { text = Array.from(e.results).map(x => x[0].transcript).join(' '); onText(text); };
+  r.onerror = e => toast('Mikrofon-Fehler: ' + e.error + (location.protocol === 'file:' ? ' (Tipp: über http://localhost:8000 öffnen)' : ''));
+  r.onend = () => { btn.classList.remove('rec'); btn.textContent = label.includes('Nochmal') ? label : '🎤 Nochmal'; onDone && onDone(text); };
+  A.stop(); r.start();
+}
+function listenMic(q) {
+  if (q.kind === 'free') {
+    const inp = $('#inp'), before = inp.value ? inp.value.trim() + ' ' : '';
+    recognize($('#mic'), t => { inp.value = before + t; });
+    return;
+  }
+  recognize($('#mic'), t => { q.heard = t; $('#heard').textContent = '„' + t + '“'; }, t => { if (t) check(); });
+}
+
+// ================= Helpers for question building =================
+const gapOf = s => esc(s).replace(/\[[^\]]+\]/, '<span class="gap">_____</span>');
+const hideIf = (html, cond) => cond ? `<span class="hid" title="Klicken zum Anzeigen">${html}</span>` : html;
+function distinct(correct, candidates, n = 3) {
+  const seen = new Set([norm(correct)]), out = [];
+  for (const c of shuffle(candidates)) { const k = norm(c); if (!seen.has(k)) { seen.add(k); out.push(c); } if (out.length >= n) break; }
+  return shuffle([correct, ...out]);
+}
+const exBlock = it => `<div class="ex">${esc(it.exPlain)} ${spk(it.exPlain)}<div class="en">${esc(it.exEn)} ${spk(it.exEn, 'en')}</div></div>`;
+const wordInfo = it => `<div class="winfo">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)} – ${esc(it.en)}${it.pos === 'n' ? `<span class="muted"> · Plural: ${it.plural ? 'die ' + esc(it.plural) : '—'}</span>` : ''}</div>${exBlock(it)}`;
+const poolOf = it => it.topic ? window.IT.vocab : G.VOCAB;
+const POSLBL = { n: 'Nomen', v: 'Verb', adj: 'Adjektiv', adv: 'Adverb' };
+
+// ================= Vocabulary =================
+const VQ = {
+  mc_de_en(it) {
+    return { kind: 'mc', head: 'Was bedeutet das?', play: it.de, level: it.level,
+      prompt: `<div class="big">${hideIf(esc(it.de), S.audioFirst)}</div><div class="sub">${POSLBL[it.pos]}</div>`,
+      options: distinct(it.en, poolOf(it).filter(x => x.pos === it.pos).map(x => x.en)), answer: it.en, reveal: wordInfo(it) };
+  },
+  mc_en_de(it) {
+    return { kind: 'mc', head: 'Wie sagt man das auf Deutsch?', level: it.level,
+      prompt: `<div class="big en">${esc(it.en)}</div><div class="sub">${POSLBL[it.pos]}</div>`,
+      options: distinct(it.de, poolOf(it).filter(x => x.pos === it.pos).map(x => x.de)), answer: it.de, sayAfter: it.de, reveal: wordInfo(it) };
+  },
+  listen_mean(it) {
+    return { kind: 'mc', head: '🎧 Hör zu: Was bedeutet das Wort?', play: it.de, playOnly: true, level: it.level,
+      prompt: `<div class="big"><span class="hid">${esc(it.de)}</span></div>`,
+      options: distinct(it.en, poolOf(it).filter(x => x.pos === it.pos).map(x => x.en)), answer: it.en, reveal: wordInfo(it) };
+  },
+  listen_sentence(it) {
+    return { kind: 'mc', head: '🎧 Hör zu: Was bedeutet der Satz?', play: it.exPlain, playOnly: true, level: it.level,
+      prompt: `<div class="sent"><span class="hid">${esc(it.exPlain)}</span></div>`,
+      options: distinct(it.exEn, poolOf(it).filter(x => x.level === it.level).map(x => x.exEn)), answer: it.exEn, reveal: wordInfo(it) };
+  },
+  gap_mc(it) {
+    return { kind: 'mc', head: 'Welches Wort passt in die Lücke?', level: it.level,
+      prompt: `<div class="sent">${gapOf(it.ex)}</div><div class="en small">${esc(it.exEn)}</div>`,
+      options: distinct(it.blank, poolOf(it).filter(x => x.pos === it.pos && x.level === it.level).map(x => x.blank)), answer: it.blank,
+      sayAfter: it.exPlain, reveal: wordInfo(it) };
+  },
+  listen_gap(it) {
+    return { kind: 'type', head: '🎧 Hör zu und ergänze das fehlende Wort', play: it.exPlain, level: it.level,
+      prompt: `<div class="sent">${gapOf(it.ex)}</div><div class="sub">Hinweis: <span class="hid">${esc(it.en)}</span></div>`,
+      accept: [it.blank], ph: 'Das fehlende Wort …', reveal: wordInfo(it) };
+  },
+  type_de(it) {
+    const acc = [it.de]; if (it.de.startsWith('sich ')) acc.push(it.de.slice(5));
+    return { kind: 'type', head: 'Schreib das deutsche Wort' + (it.pos === 'n' ? ' (mit Artikel!)' : ''), level: it.level,
+      prompt: `<div class="big en">${esc(it.en)}</div><div class="sub">${POSLBL[it.pos]} · Tipp: <span class="hid">${esc(it.word.replace(/^sich /, '')[0])}…</span></div>`,
+      accept: acc, missingArticle: it.pos === 'n' ? it.word : null, ph: it.pos === 'n' ? 'der/die/das + Nomen' : 'Wort …', sayAfter: it.de, reveal: wordInfo(it) };
+  },
+  article(it) {
+    return { kind: 'mc', head: 'Der, die oder das?', play: it.word, level: it.level,
+      prompt: `<div class="big">${esc(it.word)}</div><div class="sub">${esc(it.en)}</div>`,
+      options: ['der', 'die', 'das'], answer: G.ART[it.gender], sayAfter: it.de + (it.plural ? ', die ' + it.plural : ''), reveal: wordInfo(it) };
+  },
+  plural(it) {
+    return { kind: 'type', head: 'Wie heißt der Plural?', play: it.de, level: it.level,
+      prompt: `<div class="big">${esc(it.de)} → die …</div><div class="sub">${esc(it.en)}</div>`,
+      accept: [it.plural, 'die ' + it.plural], ph: 'Pluralform', sayAfter: 'die ' + it.plural, reveal: wordInfo(it) };
+  },
+  dict(it) {
+    return { kind: 'dict', head: '🎧 Diktat: Schreib den ganzen Satz', play: it.exPlain, playOnly: true, level: it.level,
+      target: it.exPlain, ph: 'Schreib, was du hörst …', reveal: exBlock(it) };
+  },
+  translate(it) {
+    return { kind: 'free', head: '✍️ Übersetze ins Deutsche', level: it.level,
+      prompt: `<div class="sent en">${esc(it.exEn)}</div><div class="sub">Benutze: <span class="hid">${esc(it.de)}</span></div>`,
+      target: it.exPlain, model: it.exPlain, sayAfter: it.exPlain, ph: 'Deine Übersetzung …' };
+  },
+  order(it) {
+    return { kind: 'order', head: '🧱 Bring die Wörter in die richtige Reihenfolge', level: it.level,
+      prompt: `<div class="en">${esc(it.exEn)}</div>`, tokens: it.exPlain.split(' '), sayAfter: it.exPlain, reveal: exBlock(it) };
+  },
+  compose(it) {
+    return { kind: 'free', head: '✍️ Schreib einen eigenen Satz mit diesem Wort', play: it.de, level: it.level,
+      prompt: `<div class="big">${esc(it.de)}</div><div class="sub">${esc(it.en)}</div>`,
+      mustContain: it.word.replace(/^sich /, '').slice(0, Math.max(4, it.word.replace(/^sich /, '').length - 3)),
+      model: it.exPlain, modelEn: it.exEn, ph: 'Dein Satz …' };
+  }
+};
+const VMODES = {
+  mixed: ['mc_de_en', 'mc_en_de', 'listen_mean', 'listen_sentence', 'gap_mc', 'listen_gap', 'type_de', 'article', 'plural', 'dict', 'listen_gap', 'listen_mean'],
+  mc: ['mc_de_en', 'mc_en_de', 'gap_mc', 'article', 'listen_mean', 'listen_sentence'],
+  write: ['type_de', 'listen_gap', 'plural', 'translate', 'order'],
+  listen: ['listen_mean', 'listen_sentence', 'listen_gap', 'dict'],
+  cards: ['mc_de_en']
+};
+function vqFor(it, types) {
+  const ok = types.filter(t => (t !== 'article' || it.pos === 'n') && (t !== 'plural' || (it.pos === 'n' && it.plural)));
+  const t = rnd(ok);
+  return Object.assign(VQ[t](it), { key: it.id, sum: `<b>${esc(it.de)}</b> – ${esc(it.en)}`, sumSay: it.de });
+}
+function vocabRound(pos, mode, favOnly) {
+  const f = () => {
+    const pool = favOnly ? favItems() : G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos));
+    run(favOnly ? '⭐ Merkliste' : 'Wortschatz', pickN(pool, S.len).map(it => vqFor(it, VMODES[mode])), f);
+  };
+  f();
+}
+function vocabMenu() {
+  let pos = 'all';
+  const posBtns = `<div class="chips" id="pos">${[['all', 'Alle'], ['n', 'Nomen'], ['v', 'Verben'], ['adj', 'Adjektive'], ['adv', 'Adverbien']].map(([k, l]) => `<button class="chip ${k === 'all' ? 'on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>`;
+  menu('📚 Wortschatz', 'Wähle Wortart und Übungsart.', [
+    { t: '🎲 Gemischt', d: 'Alle Übungstypen – Hören, Wählen, Schreiben', f: () => vocabRound(pos, 'mixed') },
+    { t: '☑️ Multiple Choice', d: 'Bedeutung, Lücken, Artikel', f: () => vocabRound(pos, 'mc') },
+    { t: '✍️ Schreiben', d: 'Wörter, Plural, Lücken, Übersetzung, Satzbau', f: () => vocabRound(pos, 'write') },
+    { t: '🎧 Nur Hören', d: 'Hörverstehen, Lückendiktat, Diktat', f: () => vocabRound(pos, 'listen') },
+    { t: '🃏 Karteikarten', d: 'Klassisch umdrehen & selbst bewerten', f: () => flashcards(pos) },
+  ], posBtns);
+  $$('#pos .chip').forEach(b => b.onclick = () => { pos = b.dataset.p; $$('#pos .chip').forEach(x => x.classList.toggle('on', x === b)); });
+}
+function flashcards(pos, favOnly) {
+  const items = favOnly ? shuffle(favItems()) : pickN(G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos)), S.len);
+  let i = 0, ok = 0;
+  const show = () => {
+    if (i >= items.length) { view(`<section class="card"><h2>Fertig! ${ok} / ${items.length} gewusst</h2><div class="actions"><button class="btn primary" id="a">Neue Runde</button><button class="btn ghost" id="h">Menü</button></div></section>`); $('#a').onclick = () => flashcards(pos, favOnly); $('#h').onclick = home; return; }
+    const it = items[i];
+    view(`<section class="card quiz"><div class="qtop"><span>Karteikarten</span><span>${i + 1} / ${items.length}</span></div>
+      <div class="flash" id="fc"><div class="big">${star(it.id)} ${esc(it.de)}</div><div class="sub">${POSLBL[it.pos]} · ${it.level}</div><div class="muted">Klicken zum Umdrehen</div></div>
+      <div id="back"></div></section>`);
+    A.say(it.de);
+    $('#fc').onclick = e => {
+      if (e.target.closest('.star')) return;
+      $('#fc').onclick = null;
+      $('#back').innerHTML = `<div class="card inner">${wordInfo(it)}</div><div class="actions"><button class="btn good" id="y">✓ Gewusst</button><button class="btn bad" id="n">✗ Nicht gewusst</button></div>`;
+      if (S.autoplay) A.say(it.exPlain);
+      $('#y').onclick = () => { record(it.id, true); ok++; i++; show(); };
+      $('#n').onclick = () => { record(it.id, false); i++; show(); };
+    };
+  };
+  show();
+}
+
+// ================= Merkliste =================
+function favMenu() {
+  const items = favItems();
+  const list = items.length ? `<table class="wl">${items.map(x => {
+      const p = P[x.id]; const st = !p ? '⚪' : p.b >= 3 ? '🟢' : p.w > p.c ? '🔴' : '🟡';
+      return `<tr><td>${st} <b>${esc(x.de)}</b> ${spk(x.de)}<div class="muted small">${esc(x.en)} · ${x.level}</div></td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}</td><td><button class="btn small ghost rm" data-id="${esc(x.id)}" title="Entfernen">✕</button></td></tr>`;
+    }).join('')}</table>
+    <div class="actions"><button class="btn" id="playAll">▶ Alle anhören</button><button class="btn ghost bad" id="clr">Liste leeren</button></div>`
+    : '<p>Deine Merkliste ist noch leer. Klicke auf ☆ neben einem Wort – in der <b>Wortliste</b>, auf <b>Karteikarten</b> oder in der Auflösung nach jeder Aufgabe. Nach einer Runde kannst du auch alle falschen Wörter auf einmal hinzufügen.</p>';
+  const need = f => () => items.length ? f() : toast('Füge zuerst Wörter hinzu (☆).');
+  menu(`⭐ Merkliste (${items.length})`, 'Wörter, die du dir unbedingt merken willst – unabhängig vom gewählten Niveau. Kleine Listen werden in jeder Runde mehrfach mit verschiedenen Übungstypen abgefragt. 🟢 sicher · 🟡 in Arbeit · 🔴 schwierig', [
+    { t: '🎲 Gemischt', d: 'Hören, Wählen, Schreiben', f: need(() => vocabRound('all', 'mixed', true)) },
+    { t: '🃏 Karteikarten', d: 'Alle Wörter der Liste einmal durch', f: need(() => flashcards('all', true)) },
+    { t: '☑️ Multiple Choice', f: need(() => vocabRound('all', 'mc', true)) },
+    { t: '✍️ Schreiben', d: 'Wort, Plural, Lücke, Übersetzung, Satzbau', f: need(() => vocabRound('all', 'write', true)) },
+    { t: '🎧 Nur Hören', d: 'Hörverstehen, Lückendiktat, Diktat', f: need(() => vocabRound('all', 'listen', true)) },
+    { t: '🔎 Wörter hinzufügen', d: 'Zur Wortliste mit ☆', f: wordList },
+  ], '');
+  $('.card').insertAdjacentHTML('beforeend', '<h3>Deine Wörter</h3>' + list);
+  $$('.rm').forEach(b => b.onclick = () => { setFav(b.dataset.id, false); favMenu(); });
+  if ($('#clr')) $('#clr').onclick = () => { if (confirm('Merkliste wirklich leeren?')) { FAV.clear(); saveFav(); favMenu(); } };
+  if ($('#playAll')) $('#playAll').onclick = () => A.queue(items.map(x => x.de + '. ' + x.exPlain), { gap: 700 });
+}
+
+// ================= IT & Beruf =================
+let itTopic = store.get('itTopic', 'all');
+const inTopic = x => itTopic === 'all' || x.topic === itTopic;
+function phraseQ(p, mode) {
+  const kind = mode === 'mixed' ? rnd(['listen', 'dict', 'order', 'say']) : mode;
+  const base = { key: p.id, level: 'IT', sum: esc(p.de) + ` <span class="muted">– ${esc(p.en)}</span>`, sumSay: p.de,
+    reveal: `<div class="ex">${star(p.id)} ${esc(p.de)} ${spk(p.de)}<div class="en">${esc(p.en)}</div></div>` };
+  if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: '🎧 Hör zu: Was bedeutet das?', play: p.de, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(p.de)}</span></div>`, options: distinct(p.en, window.IT.phrases.map(x => x.en)), answer: p.en });
+  if (kind === 'dict') return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.de, playOnly: true, target: p.de });
+  if (kind === 'order') return Object.assign(base, { kind: 'order', head: '🧱 Bau den Satz', prompt: `<div class="en">${esc(p.en)}</div>`, tokens: p.de.split(' '), sayAfter: p.de });
+  if (kind === 'shadow') return Object.assign(base, { kind: 'speak', head: '🗣️ Hör zu und sprich nach', play: p.de,
+    prompt: `<div class="sent">${hideIf(esc(p.de), S.audioFirst)}</div><div class="en small">${esc(p.en)}</div>`, target: p.de });
+  return Object.assign(base, { kind: 'free', mic: true, head: '🗣️ Sag es auf Deutsch', prompt: `<div class="sent en">${esc(p.en)}</div>`,
+    target: p.de, model: p.de, sayAfter: p.de, ph: 'Sprich (🎤) oder schreib deine Antwort …' });
+}
+function talkQ(t) {
+  return { kind: 'free', mic: true, key: t.id, level: 'IT', head: `🗣️ Antworte: ${esc(t.who)} spricht mit dir`, play: t.says, playVoice: 1,
+    prompt: `<div class="sent">${esc(t.who)}: <span class="hid">„${esc(t.says)}“</span></div><div class="note">Deine Aufgabe: ${esc(t.hint)}</div>`,
+    target: t.model, model: t.model, sayAfter: t.model, ph: 'Sprich (🎤) oder schreib deine Antwort …',
+    sum: `${esc(t.who)}: „${esc(t.says)}“ → ${esc(t.model)}`, sumSay: t.model };
+}
+function itMenu() {
+  const T = window.IT.TOPICS;
+  const cnt = arr => arr.filter(inTopic).length;
+  const chips = `<div class="chips" id="itT"><button class="chip ${itTopic === 'all' ? 'on' : ''}" data-t="all">Alle Themen</button>${Object.entries(T).map(([k, v]) => `<button class="chip ${itTopic === k ? 'on' : ''}" data-t="${k}">${v}</button>`).join('')}</div>`;
+  const R = (title, pool, mk, key) => () => { const f = () => { const p = pool().filter(inTopic); if (!p.length) return toast('Keine Inhalte für dieses Thema.'); run(title, pickN(p, S.len, key).map(mk), f); }; f(); };
+  menu('💼 IT & Beruf', `Deutsch im Software-Alltag. Thema wählen, dann üben. <span class="muted small">${cnt(window.IT.dialogs)} Dialoge · ${cnt(window.IT.talks)} Sprechsituationen · ${cnt(window.IT.phrases)} Redemittel · ${cnt(window.IT.vocab)} Fachwörter</span>`, [
+    { t: '🎭 Dialoge & Rollenspiele', d: 'Echte Gespräche mit mehreren Stimmen hören, Fragen beantworten, dann selbst eine Rolle sprechen', f: itDialogs },
+    { t: '🗣️ Sprechen: Antworte im Gespräch', d: 'Chef, Kollegin oder Betrieb fragt dich etwas – du antwortest per Mikrofon', f: R('Sprechsituationen', () => window.IT.talks, talkQ, x => x.id) },
+    { t: '💬 Redemittel gemischt', d: 'Hören, Diktat, Satzbau, auf Deutsch sagen', f: R('Redemittel', () => window.IT.phrases, p => phraseQ(p, 'mixed'), x => x.id) },
+    { t: '🎧 Redemittel hören', d: 'Satz hören, Bedeutung wählen', f: R('Redemittel hören', () => window.IT.phrases, p => phraseQ(p, 'listen'), x => x.id) },
+    { t: '📝 Redemittel-Diktat', f: R('Redemittel-Diktat', () => window.IT.phrases, p => phraseQ(p, 'dict'), x => x.id) },
+    { t: '🔁 Nachsprechen (Shadowing)', d: 'Hören und mit dem Mikrofon nachsprechen', f: R('Nachsprechen', () => window.IT.phrases, p => phraseQ(p, 'shadow'), x => x.id) },
+    { t: '🌍 Auf Deutsch sagen', d: 'Englischer Satz → du sagst/schreibst ihn auf Deutsch', f: R('Auf Deutsch sagen', () => window.IT.phrases, p => phraseQ(p, 'say'), x => x.id) },
+    { t: '🔤 Fachwortschatz', d: 'IT-Wörter: Hören, Wählen, Schreiben', f: R('IT-Fachwortschatz', () => window.IT.vocab, it => vqFor(it, VMODES.mixed), x => x.id) },
+    { t: '📖 Übersicht', d: 'Alle Wörter & Redemittel zum Anhören und Markieren (☆)', f: itOverview },
+  ], chips);
+  $$('#itT .chip').forEach(b => b.onclick = () => { itTopic = b.dataset.t; store.set('itTopic', itTopic); itMenu(); });
+}
+function itDialogs() {
+  const ds = window.IT.dialogs.filter(inTopic);
+  menu('🎭 Dialoge & Rollenspiele', 'Zuerst ohne Text hören und die Fragen beantworten. Danach eine Rolle übernehmen und selbst sprechen.', ds.map(d => {
+    const p = P[d.id];
+    return { t: `${esc(d.title)}${p ? ` <span class="muted small">✓ ${p.c}× gelöst</span>` : ''}`, d: window.IT.TOPICS[d.topic] + ' · ' + d.speakers.join(', '), f: () => dialogView(d) };
+  }));
+}
+function dialogView(d) {
+  const vs = A.voiceSet(d.speakers.length);
+  const vi = who => d.speakers.indexOf(who);
+  const items = d.lines.map(l => ({ t: l.text, vi: vi(l.who) }));
+  const qs = d.qs.map(q => ({ q: q[0], answer: q[1], opts: shuffle(q.slice(1)) }));
+  view(`<section class="card"><h2>🎭 ${esc(d.title)}</h2><p class="muted">${window.IT.TOPICS[d.topic]}</p>
+    <div class="playrow"><button class="btn play" id="all">▶ Gespräch abspielen</button><button class="btn" id="allS">🐢 Langsam</button><button class="btn" id="stop">■ Stopp</button><button class="btn ghost" id="tr">Text zeigen</button></div>
+    <p class="muted small">1) Nur hören · 2) Fragen beantworten · 3) Text zeigen & einzelne Sätze nachhören · 4) Rollenspiel</p>
+    <div class="dlg" id="dlg">${d.lines.map((l, i) => `<div class="dl s${vi(l.who) % 3}" data-i="${i}"><span class="who">${esc(l.who)}</span><span><button class="spk" data-i="${i}" data-sl="1">🔊</button><button class="spk" data-i="${i}" data-sl="0.7">🐢</button> <span class="hid">${esc(l.text)}</span></span></div>`).join('')}</div>
+    <h3>Fragen</h3>${qs.map((q, k) => `<div class="tq" data-k="${k}"><p><b>${k + 1}. ${esc(q.q)}</b> ${spk(q.q)}</p><div class="mc">${q.opts.map(o => `<button class="mco">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <div id="tres"></div>
+    <h3>🎭 Rollenspiel</h3><p class="muted small">Die App spricht die anderen Rollen, du sprichst deine (laut oder mit 🎤).</p>
+    <div class="actions">${d.speakers.map(s => `<button class="btn rp" data-s="${esc(s)}">Ich bin ${esc(s)}</button>`).join('')}</div>
+    <div class="actions"><button class="btn ghost" id="b">← Zurück</button></div></section>`);
+  // line buttons use the speaker's own voice (override the generic .spk handler)
+  $$('#dlg .spk').forEach(b => { b.classList.remove('spk'); b.classList.add('spk2'); b.onclick = () => { const it = items[+b.dataset.i]; A.say(it.t, { sp: vs[it.vi], rate: +b.dataset.sl }); }; });
+  const hl = i => $$('#dlg .dl').forEach((x, k) => x.classList.toggle('now', k === i));
+  $('#all').onclick = () => A.queue(items, { voices: vs, each: hl, done: () => hl(-1), gap: 500 });
+  $('#allS').onclick = () => A.queue(items, { voices: vs, rate: 0.75, each: hl, done: () => hl(-1), gap: 500 });
+  $('#stop').onclick = () => { A.stop(); hl(-1); };
+  $('#tr').onclick = () => $$('#dlg .hid').forEach(h => h.classList.remove('hid'));
+  $('#b').onclick = itDialogs;
+  $$('.rp').forEach(b => b.onclick = () => rolePlay(d, b.dataset.s));
+  let answered = 0, right = 0;
+  $$('.tq').forEach(div => {
+    const q = qs[+div.dataset.k];
+    $$('.mco', div).forEach(b => b.onclick = () => {
+      if (div.dataset.done) return; div.dataset.done = 1; answered++;
+      const ok = b.textContent === q.answer; if (ok) right++;
+      $$('.mco', div).forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      record(null, ok);
+      if (answered === qs.length) { record(d.id, right === qs.length); $('#tres').innerHTML = `<div class="verdict ${right === qs.length ? 'good' : 'bad'}">${right} / ${qs.length} richtig</div><p class="muted">Jetzt „Text zeigen“ und das Gespräch nochmal hören – danach das Rollenspiel!</p>`; }
+    });
+  });
+  if (S.autoplay) setTimeout(() => $('#all').click(), 300);
+}
+function rolePlay(d, me) {
+  const vs = A.voiceSet(d.speakers.length), vi = who => d.speakers.indexOf(who);
+  let i = 0, token = {};
+  view(`<section class="card"><h2>🎭 Rollenspiel: ${esc(d.title)}</h2><p>Du bist <b>${esc(me)}</b>. Hör zu, und wenn du dran bist, sprich deinen Satz. Deinen Text kannst du verdeckt anschauen, wenn du Hilfe brauchst.</p>
+    <div class="dlg" id="rp"></div><div id="turn"></div><div class="actions"><button class="btn ghost" id="b">← Zurück zum Dialog</button></div></section>`);
+  const cur = token;
+  $('#b').onclick = () => { token = null; dialogView(d); };
+  const add = (l, mine) => $('#rp').insertAdjacentHTML('beforeend', `<div class="dl s${vi(l.who) % 3} ${mine ? 'me' : ''}"><span class="who">${esc(l.who)}${mine ? ' (du)' : ''}</span><span>${esc(l.text)}</span></div>`);
+  const step = () => {
+    if (token !== cur) return;
+    if (i >= d.lines.length) { $('#turn').innerHTML = `<div class="verdict good">🎉 Gespräch beendet!</div><div class="actions"><button class="btn primary" id="again">Nochmal</button>${d.speakers.filter(s => s !== me).map(s => `<button class="btn rp2" data-s="${esc(s)}">Rolle wechseln: ${esc(s)}</button>`).join('')}</div>`; $('#again').onclick = () => rolePlay(d, me); $$('.rp2').forEach(b => b.onclick = () => rolePlay(d, b.dataset.s)); record(null, true); return; }
+    const l = d.lines[i];
+    if (l.who !== me) {
+      add(l, false); $('#turn').innerHTML = `<p class="muted">🔊 ${esc(l.who)} spricht …</p>`;
+      A.say(l.text, { sp: vs[vi(l.who)], onend: () => { i++; setTimeout(step, 300); } });
+      return;
+    }
+    $('#turn').innerHTML = `<div class="card inner"><b>Du bist dran!</b> <span class="muted small">(Hilfe: <span class="hid">${esc(l.text)}</span>)</span>
+      <div class="playrow"><button class="btn mic" id="rpMic">🎤 Sprechen</button><button class="btn primary" id="rpDone">Gesagt ✓ – weiter</button></div><div id="rpHeard" class="muted"></div></div>`;
+    $('#rpMic').onclick = () => recognize($('#rpMic'), t => { $('#rpHeard').textContent = '„' + t + '“'; }, t => {
+      if (!t) return; const df = wordDiff(l.text, t);
+      $('#rpHeard').innerHTML = `<div class="diff">${df.html}</div><div class="small">${Math.round(df.ratio * 100)}% wie im Original (eigene Formulierungen sind auch okay)</div>`;
+    });
+    $('#rpDone').onclick = () => { add(l, true); $('#turn').innerHTML = '<p class="muted">🔊 So klingt es im Original …</p>'; A.say(l.text, { sp: vs[vi(l.who)], onend: () => { i++; setTimeout(step, 300); } }); };
+  };
+  step();
+}
+function itOverview() {
+  const T = window.IT.TOPICS, topics = Object.keys(T).filter(k => itTopic === 'all' || k === itTopic);
+  view(`<section class="card"><h2>📖 IT & Beruf – Übersicht</h2><p class="muted small">☆ = auf die Merkliste setzen</p>${topics.map(k => `<h3>${T[k]}</h3>
+    <table class="wl">${window.IT.vocab.filter(x => x.topic === k).map(x => `<tr><td>${star(x.id)} <b>${esc(x.de)}</b> ${spk(x.de)}${x.plural ? `<div class="muted small">Pl. die ${esc(x.plural)}</div>` : ''}</td><td>${esc(x.en)}</td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}</td></tr>`).join('')}</table>
+    <p><b>Redemittel</b></p><table class="wl">${window.IT.phrases.filter(x => x.topic === k).map(x => `<tr><td>${esc(x.de)} ${spk(x.de)}</td><td class="muted">${esc(x.en)}</td></tr>`).join('')}</table>`).join('')}
+    <button class="btn" id="b">← Zurück</button></section>`);
+  $('#b').onclick = itMenu;
+}
+
+// ================= Conjugation =================
+const TENSE_GROUPS = ['praes', 'praet', 'perf', 'plusq', 'fut1', 'fut2', 'k2', 'k2v', 'k1', 'imp', 'pass_praes', 'pass_praet', 'pass_perf'];
+function tenseTable(v, t, hi) {
+  const { forms } = G.conjugate(v, t);
+  return `<table class="ct"><caption>${G.TENSES[t]} ${spk(forms.map((f, i) => f ? G.speakForm(t, i, f) : '').filter(Boolean).join('. '))}</caption>` +
+    forms.map((f, i) => f ? `<tr class="${i === hi ? 'hi' : ''}"><td class="muted">${G.personLabel(t, i)}</td><td>${esc(f)}</td><td>${spk(G.speakForm(t, i, f))}</td></tr>` : '').join('') + '</table>';
+}
+function conjQ(v, t, mode) {
+  const { forms, alts } = G.conjugate(v, t);
+  const idx = forms.map((f, i) => f ? i : -1).filter(i => i >= 0); const i = rnd(idx);
+  const form = forms[i], say = G.speakForm(t, i, form);
+  const kind = mode === 'type' ? 'type' : mode === 'listen' ? rnd(['listen', 'dict']) : rnd(['type', 'type', 'listen', 'dict']);
+  const base = { key: v.id + ':' + t, level: v.level, sum: `<b>${esc(v.inf)}</b> · ${G.TENSES[t]} · ${G.personLabel(t, i)}: ${esc(form)}`, sumSay: say,
+    reveal: `<div class="winfo"><b>${esc(v.inf)}</b> – ${esc(v.en)} · Partizip II: ${esc(v.part)} (${v.aux})</div>` + tenseTable(v, t, i) };
+  if (kind === 'type') return Object.assign(base, { kind: 'type', head: 'Konjugiere das Verb',
+    prompt: `<div class="big">${esc(v.inf)}</div><div class="sub">${esc(v.en)}</div><div class="tags"><span class="tag">${G.TENSES[t]}</span><span class="tag">${G.personLabel(t, i)}</span></div>`,
+    accept: [form, ...alts[i]], strip: /^(ich|du|er|sie|es|wir|ihr|man)\s+/i, ph: 'Verbform (ohne Pronomen)', sayAnswer: say, sayAfter: say });
+  if (kind === 'dict') return Object.assign(base, { kind: 'type', head: '🎧 Hör zu und schreib die Verbform (mit Pronomen)', play: say, playOnly: true,
+    accept: [say.replace(/!$/, '')], ph: 'z.B. wir sind gefahren', sayAfter: say });
+  const cands = G.tensesFor(v).filter(t2 => t2 !== t && t2 !== 'imp' && G.conjugate(v, t2).forms[i] && G.conjugate(v, t2).forms[i] !== form);
+  const opts = shuffle([t, ...shuffle(cands).slice(0, 3)]).map(x => G.TENSES[x]);
+  return Object.assign(base, { kind: 'mc', head: '🎧 Welche Zeitform hörst du?', play: say, playOnly: true,
+    prompt: `<div class="big"><span class="hid">${esc(say)}</span></div>`, options: opts, answer: G.TENSES[t] });
+}
+function conjMenu() {
+  const sel = new Set(store.get('tenses', ['praes', 'praet', 'perf', 'k2']));
+  const extra = `<div class="chips" id="tn">${TENSE_GROUPS.map(t => `<button class="chip ${sel.has(t) ? 'on' : ''}" data-t="${t}">${G.TENSES[t]}</button>`).join('')}</div>
+    <p class="muted small">Zeitformen wählen (Passiv nur 3. Person transitiver Verben). Verben: ${G.VERBS.filter(inLv).length} auf deinen Niveaus – stark, schwach, gemischt, trennbar, reflexiv, Modalverben.</p>`;
+  const round = mode => {
+    const f = () => {
+      const ts = [...sel]; if (!ts.length) { toast('Wähle mindestens eine Zeitform.'); return; }
+      const verbs = G.VERBS.filter(v => inLv(v) && G.tensesFor(v).some(t => ts.includes(t)));
+      const qs = pickN(verbs, S.len).map(v => { const av = G.tensesFor(v).filter(t => ts.includes(t)); return conjQ(v, rnd(av), mode); });
+      run('Konjugation', qs, f);
+    };
+    f();
+  };
+  menu('🔁 Konjugation', 'Trainiere Verbformen schriftlich und nach Gehör.', [
+    { t: '🎲 Gemischt', d: 'Schreiben + Hören', f: () => round('mixed') },
+    { t: '✍️ Formen schreiben', d: 'Infinitiv + Zeit + Person → Form', f: () => round('type') },
+    { t: '🎧 Formen hören', d: 'Zeitform erkennen & Formen mitschreiben', f: () => round('listen') },
+  ], extra);
+  $$('#tn .chip').forEach(b => b.onclick = () => { const t = b.dataset.t; sel.has(t) ? sel.delete(t) : sel.add(t); b.classList.toggle('on'); store.set('tenses', [...sel]); });
+}
+function verbTables() {
+  const verbs = G.VERBS.filter(inLv).sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
+  view(`<section class="card"><h2>📋 Verbtabellen</h2><p class="muted">Wähle ein Verb – jede Form kannst du anhören. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
+    <input id="vs" placeholder="Verb suchen …" list="vl"><datalist id="vl">${verbs.map(v => `<option value="${esc(v.inf)}">`).join('')}</datalist>
+    <div class="chips small" id="vchips">${verbs.map(v => `<button class="chip" data-v="${esc(v.inf)}">${esc(v.inf)}</button>`).join('')}</div><div id="vt"></div></section>`);
+  const showV = inf => {
+    const v = G.VERBS.find(x => x.inf === inf); if (!v) return;
+    $('#vt').innerHTML = `<h3>${esc(v.inf)} – ${esc(v.en)} <span class="lvbadge">${v.level}</span></h3><p class="muted">Präteritum: ${esc(G.conjugate(v, 'praet').forms[2])} · Partizip II: ${esc(v.part)} · Hilfsverb: ${v.aux}</p>
+      <div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`;
+    A.say(v.inf); $('#vt').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#vs').onchange = e => showV(e.target.value);
+  $$('#vchips .chip').forEach(b => b.onclick = () => showV(b.dataset.v));
+}
+
+// ================= Adjective endings =================
+function declQ(mode) {
+  const d = G.makeDecl();
+  const kind = mode === 'listen' ? 'listen' : mode === 'type' ? 'type' : rnd(['type', 'mc', 'listen']);
+  const gname = { m: 'maskulin', f: 'feminin', n: 'neutral', pl: 'Plural' }[d.g];
+  const T = G.END[d.type];
+  const table = `<table class="ct small"><caption>Endungen ${d.typeName}</caption><tr><td></td><td>m</td><td>f</td><td>n</td><td>Pl</td></tr>` +
+    G.CASES.map((c, i) => `<tr><td class="muted">${c.slice(0, 3)}</td>${['m', 'f', 'n', 'pl'].map(g => `<td class="${g === d.g && i === d.c ? 'hi' : ''}">-${T[g][i]}</td>`).join('')}</tr>`).join('') + '</table>';
+  const base = { key: null, sum: esc(d.sentence), sumSay: d.sentence, sayAfter: d.sentence,
+    reveal: `<div class="ex">${esc(d.sentence)} ${spk(d.sentence)}</div><div class="note"><b>${d.caseName}</b> · ${gname} · ${d.typeName} → <b>-${d.ending}</b></div>${table}` };
+  const prompt = `<div class="sent">${d.gapHtml}</div><div class="sub">${esc(d.adj.w)} = ${esc(d.adj.en)} · ${esc(d.plural ? d.noun.pl : d.noun.w)} (${gname}) = ${esc(d.noun.en)}</div>`;
+  if (kind === 'type') return Object.assign(base, { kind: 'type', head: 'Ergänze die Adjektivendung', prompt, accept: [d.form, d.ending, '-' + d.ending], ph: 'Endung (z.B. en) oder ganzes Adjektiv' });
+  if (kind === 'mc') return Object.assign(base, { kind: 'mc', head: 'Welche Endung ist richtig?', prompt, options: ['-e', '-en', '-er', '-es', '-em'], answer: '-' + d.ending });
+  return Object.assign(base, { kind: 'mc', head: '🎧 Hör genau hin: Welche Endung hörst du?', play: d.sentence, prompt: `<div class="sent">${d.gapHtml}</div>`, options: ['-e', '-en', '-er', '-es', '-em'], answer: '-' + d.ending, sayAfter: null });
+}
+function declMenu() {
+  const round = mode => { const f = () => run('Adjektivendungen', Array.from({ length: S.len }, () => declQ(mode)), f); f(); };
+  menu('🧩 Adjektivendungen', 'Nach bestimmtem Artikel, nach ein/kein/mein, ohne Artikel – in allen vier Fällen.', [
+    { t: '🎲 Gemischt', d: 'Schreiben, Wählen, Hören', f: () => round('mixed') },
+    { t: '✍️ Endungen schreiben', f: () => round('type') },
+    { t: '🎧 Endungen hören', d: 'Die Endungen im gesprochenen Satz erkennen – sehr gutes Hörtraining!', f: () => round('listen') },
+  ]);
+}
+
+// ================= Prepositions =================
+function prepQ(p, mode) {
+  const listen = mode === 'listen' || (mode === 'mixed' && Math.random() < 0.4);
+  return { kind: 'mc', key: p.id, level: p.level, head: listen ? '🎧 Hör zu: Welche Form passt?' : 'Welche Form passt in die Lücke?',
+    play: listen ? p.plain : null, prompt: `<div class="sent">${gapOf(p.s)}</div><div class="en small">${esc(p.en)}</div>`,
+    options: shuffle([p.answer, ...p.wrong]), answer: p.answer, sayAfter: listen ? null : p.plain,
+    reveal: `<div class="ex">${esc(p.plain)} ${spk(p.plain)}</div><div class="note">Kasus: <b>${esc(p.kase)}</b></div>`, sum: esc(p.plain) + ` <span class="muted">(${esc(p.kase)})</span>`, sumSay: p.plain };
+}
+function prepMenu() {
+  const round = mode => { const f = () => run('Präpositionen', pickN(G.PREPS.filter(inLv), S.len, x => x.id).map(p => prepQ(p, mode)), f); f(); };
+  menu('📍 Präpositionen & Kasus', 'Welcher Artikel/welche Endung folgt nach der Präposition?', [
+    { t: '🎲 Gemischt', f: () => round('mixed') }, { t: '☑️ Lesen & wählen', f: () => round('read') }, { t: '🎧 Hören & wählen', f: () => round('listen') },
+    { t: '📖 Übersicht', d: 'Alle Präpositionen nach Kasus', f: prepOverview }]);
+}
+function prepOverview() {
+  const groups = [['Akkusativ', 'durch, für, gegen, ohne, um, bis, entlang (nachgestellt)'], ['Dativ', 'aus, bei, mit, nach, seit, von, zu, gegenüber, ab, außer, entgegen, zufolge (nachgestellt)'],
+    ['Wechselpräpositionen (Wo? → Dat / Wohin? → Akk)', 'an, auf, hinter, in, neben, über, unter, vor, zwischen'],
+    ['Genitiv', 'wegen, trotz, während, (an)statt, innerhalb, außerhalb, aufgrund, angesichts, hinsichtlich, bezüglich, infolge, ungeachtet, zugunsten, mithilfe, anlässlich, oberhalb, unterhalb, seitens, mangels, laut']];
+  view(`<section class="card"><h2>📖 Präpositionen nach Kasus</h2>${groups.map(([k, v]) => `<h3>${k}</h3><p>${esc(v)} ${spk(v)}</p>`).join('')}<button class="btn" id="b">← Zurück</button></section>`);
+  $('#b').onclick = prepMenu;
+}
+
+// ================= Verb + preposition (Rektion) =================
+const PREP_SET = ['auf', 'an', 'über', 'für', 'mit', 'von', 'zu', 'um', 'nach', 'vor', 'bei', 'aus', 'unter', 'in'];
+function rekQ(r, mode) {
+  const kinds = mode === 'listen' ? ['listen'] : mode === 'type' ? ['type'] : ['mc', 'type', 'case', 'listen'];
+  const kind = rnd(kinds);
+  const base = { key: r.id, level: r.level, sum: `<b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase} – ${esc(r.en)}`, sumSay: r.plain,
+    reveal: `<div class="ex">${esc(r.plain)} ${spk(r.plain)}</div><div class="note"><b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} – ${esc(r.en)}</div>` };
+  const prompt = `<div class="sent">${gapOf(r.s)}</div><div class="sub">${esc(r.verb)} = ${esc(r.en)}</div>`;
+  if (kind === 'mc') return Object.assign(base, { kind: 'mc', head: 'Welche Präposition passt?', prompt, options: distinct(r.prep, PREP_SET), answer: r.prep, sayAfter: r.plain });
+  if (kind === 'type') return Object.assign(base, { kind: 'type', head: 'Schreib die Präposition', prompt, accept: [r.prep], sayAfter: r.plain, ph: 'Präposition' });
+  if (kind === 'case') return Object.assign(base, { kind: 'mc', head: 'Akkusativ oder Dativ?', play: r.verb + ' ' + r.prep,
+    prompt: `<div class="big">${esc(r.verb)} ${esc(r.prep)} + ?</div><div class="sub">${esc(r.en)}</div>`, options: ['Akkusativ', 'Dativ'], answer: r.kase === 'Akk' ? 'Akkusativ' : 'Dativ', sayAfter: r.plain });
+  return Object.assign(base, { kind: 'mc', head: '🎧 Hör zu: Welche Präposition hörst du?', play: r.plain, prompt: `<div class="sent">${gapOf(r.s)}</div>`, options: distinct(r.prep, PREP_SET), answer: r.prep });
+}
+function rekMenu() {
+  const round = mode => { const f = () => run('Verben mit Präpositionen', pickN(G.REKTION.filter(inLv), S.len, x => x.id).map(r => rekQ(r, mode)), f); f(); };
+  menu('🔗 Verben mit Präpositionen', 'Feste Verb-Präposition-Verbindungen sind der Schlüssel zu B2/C1.', [
+    { t: '🎲 Gemischt', d: 'Präposition, Kasus, Hören', f: () => round('mixed') }, { t: '✍️ Schreiben', f: () => round('type') }, { t: '🎧 Hören', f: () => round('listen') },
+    { t: '📖 Liste', d: 'Alle Verbindungen zum Anhören', f: () => listPage('🔗 Verben mit Präpositionen', G.REKTION.filter(inLv).map(r => [`<b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase}`, r.en, r.plain]), rekMenu) }]);
+}
+function listPage(title, rows, back) {
+  view(`<section class="card"><h2>${title}</h2><table class="wl">${rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="muted">${esc(b)}</td><td>${esc(c)} ${spk(c)}</td></tr>`).join('')}</table><button class="btn" id="b">← Zurück</button></section>`);
+  $('#b').onclick = back;
+}
+
+// ================= Conjunctions =================
+function cjQ(c, mode) {
+  const kind = mode === 'order' ? 'order' : mode === 'listen' ? 'listen' : rnd(['mc', 'mc', 'order', 'listen']);
+  const base = { key: c.id, level: c.level, sum: esc(c.plain), sumSay: c.plain,
+    reveal: `<div class="ex">${esc(c.plain)} ${spk(c.plain)}<div class="en">${esc(c.en)}</div></div><div class="note"><b>${esc(c.answer)}</b>: ${esc(window.CONJ_TYPES[c.type])}</div>` };
+  if (kind === 'order') return Object.assign(base, { kind: 'order', head: '🧱 Satzbau: Achte auf die Position des Verbs!', prompt: `<div class="en">${esc(c.en)}</div>`, tokens: c.plain.split(' '), sayAfter: c.plain });
+  const listen = kind === 'listen';
+  return Object.assign(base, { kind: 'mc', head: listen ? '🎧 Hör zu: Welche Konjunktion hörst du?' : 'Welcher Konnektor passt?', play: listen ? c.plain : null,
+    prompt: `<div class="sent">${gapOf(c.s)}</div>${listen ? '' : `<div class="en small">${esc(c.en)}</div>`}`, options: shuffle([c.answer, ...c.wrong]), answer: c.answer, sayAfter: listen ? null : c.plain });
+}
+function cjMenu() {
+  const round = mode => { const f = () => run('Konjunktionen', pickN(G.CONJ.filter(inLv), S.len, x => x.id).map(c => cjQ(c, mode)), f); f(); };
+  menu('🪢 Konjunktionen & Satzbau', 'Konnektoren richtig wählen und die Wortstellung beherrschen.', [
+    { t: '🎲 Gemischt', f: () => round('mixed') }, { t: '☑️ Konnektor wählen', f: () => round('mc') }, { t: '🧱 Satzbau', d: 'Verbposition nach weil / deshalb / denn …', f: () => round('order') },
+    { t: '🎧 Hören', f: () => round('listen') },
+    { t: '📖 Regeln', d: 'Übersicht zur Wortstellung', f: cjRules }]);
+}
+function cjRules() {
+  const ex = [['K', 'aber, denn, oder, sondern, und', 'Ich bleibe zu Hause, denn ich bin krank.'],
+    ['S', 'weil, dass, ob, obwohl, wenn, als, nachdem, bevor, während, damit, sodass, falls, sobald, seitdem, indem, sofern, zumal, obgleich, wohingegen', 'Ich bleibe zu Hause, weil ich krank bin.'],
+    ['A', 'deshalb, deswegen, trotzdem, dennoch, außerdem, folglich, infolgedessen, allerdings, stattdessen', 'Ich bin krank, deshalb bleibe ich zu Hause.'],
+    ['Z', 'sowohl … als auch, weder … noch, entweder … oder, nicht nur … sondern auch, zwar … aber, je … desto', 'Je mehr ich übe, desto besser spreche ich.'],
+    ['I', 'um … zu, ohne … zu, (an)statt … zu', 'Ich lerne Deutsch, um in Deutschland zu arbeiten.']];
+  view(`<section class="card"><h2>📖 Konnektoren & Wortstellung</h2>${ex.map(([k, l, s]) => `<h3>${esc(window.CONJ_TYPES[k])}</h3><p><b>${esc(l)}</b></p><div class="ex">${esc(s)} ${spk(s)}</div>`).join('')}<button class="btn" id="b">← Zurück</button></section>`);
+  $('#b').onclick = cjMenu;
+}
+
+// ================= Listening =================
+function sentencePool() {
+  const out = [];
+  G.VOCAB.filter(inLv).forEach(it => out.push({ de: it.exPlain, en: it.exEn, level: it.level, key: 'd:' + it.id }));
+  G.CONJ.filter(inLv).forEach(c => out.push({ de: c.plain, en: c.en, level: c.level, key: 'd:' + c.id }));
+  G.PREPS.filter(inLv).forEach(p => out.push({ de: p.plain, en: p.en, level: p.level, key: 'd:' + p.id }));
+  return out;
+}
+function dictQ(s) {
+  return { kind: 'dict', key: s.key, level: s.level, head: '🎧 Diktat: Schreib den ganzen Satz', play: s.de, playOnly: true, target: s.de, ph: 'Schreib, was du hörst …',
+    reveal: `<div class="ex">${esc(s.de)} ${spk(s.de)}<div class="en">${esc(s.en)}</div></div>`, sum: esc(s.de), sumSay: s.de };
+}
+function numQ(kind) {
+  const t = G.makeNumberTask(kind);
+  const digits = s => s.replace(/[^\d]/g, '');
+  const checkFn = v => {
+    let ok;
+    if (t.kind === 'price') ok = v.replace(/\s|€|euro/gi, '').replace('.', ',').replace(/,(\d)$/, ',$10') === t.answer || digits(v) === digits(t.answer);
+    else if (t.kind === 'time24' || t.kind === 'timeColl') {
+      const m = v.match(/(\d{1,2})\D+(\d{2})/) || v.match(/^(\d{1,2})()$/); const [h, mi] = t.answer.split(':').map(Number);
+      ok = !!m && +m[2] === mi && (+m[1] === h || (t.alt12 && (+m[1] === h + 12 || (h === 12 && +m[1] === 0))));
+    } else if (t.isDate) { const m = v.match(/(\d{1,2})\D+(\d{1,2})/); const [d, mo] = t.answer.split('.').map(Number); ok = !!m && +m[1] === d && +m[2] === mo; }
+    else ok = digits(v) === digits(t.answer);
+    return { ok };
+  };
+  return { kind: 'type', key: null, head: '🔢 Hör zu und schreib als Zahl: ' + t.label, play: t.say, playOnly: true, accept: [t.answer], checkFn, ph: t.label,
+    reveal: `<div class="ex">${esc(t.say)} ${spk(t.say)}</div><div class="muted small">Geschrieben: ${esc(t.words)}</div>`, sum: `${esc(t.answer)} – ${esc(t.words)}`, sumSay: t.say };
+}
+function listenMenu() {
+  menu('🎧 Hörtraining', 'Hören ist trainierbar! Tipp: Erst normal hören, dann 🐢 langsam, dann nochmal normal. Ändere das Tempo auf der Startseite.', [
+    { t: '📝 Diktat', d: 'Ganze Sätze hören und aufschreiben – die beste Hörübung', f: () => { const f = () => run('Diktat', pickN(sentencePool(), S.len, x => x.key).map(dictQ), f); f(); } },
+    { t: '💬 Hörverstehen', d: 'Satz hören, Bedeutung wählen', f: () => { const f = () => run('Hörverstehen', pickN(G.VOCAB.filter(inLv), S.len).map(it => Object.assign(VQ.listen_sentence(it), { key: 'ls:' + it.id, sum: esc(it.exPlain), sumSay: it.exPlain })), f); f(); } },
+    { t: '🕳️ Lückendiktat', d: 'Satz hören, fehlendes Wort schreiben', f: () => { const f = () => run('Lückendiktat', pickN(G.VOCAB.filter(inLv), S.len).map(it => Object.assign(VQ.listen_gap(it), { key: it.id, sum: esc(it.exPlain), sumSay: it.exPlain })), f); f(); } },
+    { t: '🔢 Zahlen, Preise, Uhrzeiten, Daten', d: 'Zahlen sind schwer zu hören – hier übst du sie gezielt', f: numMenu },
+    { t: '📻 Hörtexte', d: 'Durchsagen, Nachrichten, Interviews mit Fragen', f: textsMenu },
+    { t: '🗣️ Nachsprechen (Shadowing)', d: 'Hören, nachsprechen, Aussprache prüfen (Chrome/Edge + Mikrofon)', f: () => { const f = () => run('Nachsprechen', pickN(sentencePool(), S.len, x => x.key).map(s => ({ kind: 'speak', key: null, level: s.level, head: '🗣️ Hör zu und sprich nach', play: s.de, prompt: `<div class="sent">${hideIf(esc(s.de), S.audioFirst)}</div><div class="en small">${esc(s.en)}</div>`, target: s.de, sum: esc(s.de), sumSay: s.de })), f); f(); } },
+  ]);
+}
+function numMenu() {
+  const r = (kinds, title) => { const f = () => run(title, Array.from({ length: S.len }, () => numQ(kinds ? rnd(kinds) : null)), f); f(); };
+  menu('🔢 Zahlen & Zeiten hören', 'Schreib die gehörte Zahl in Ziffern.', [
+    { t: '🎲 Alles gemischt', f: () => r(null, 'Zahlen gemischt') },
+    { t: 'Zahlen 21–99 999', d: 'Achtung: „einundzwanzig“ = 21 (Einer vor Zehner!)', f: () => r(['num2', 'num3', 'num4'], 'Zahlen') },
+    { t: 'Preise', f: () => r(['price'], 'Preise') },
+    { t: 'Uhrzeiten', d: 'Offiziell (14 Uhr 35) und umgangssprachlich (Viertel vor acht, fünf nach halb …)', f: () => r(['time24', 'timeColl'], 'Uhrzeiten') },
+    { t: 'Jahreszahlen & Daten', f: () => r(['year', 'date'], 'Jahre & Daten') },
+    { t: 'Telefonnummern', f: () => r(['phone'], 'Telefonnummern') },
+  ]);
+}
+function textsMenu() {
+  const texts = window.LISTEN_TEXTS.filter(inLv);
+  menu('📻 Hörtexte', 'Hör den Text (ohne mitzulesen!) und beantworte die Fragen.', texts.map(t => {
+    const p = P['h:' + t.title];
+    return { t: `${t.title} <span class="lvbadge">${t.level}</span>${p ? ` <span class="muted small">✓ ${p.c}× geübt</span>` : ''}`, d: '', f: () => textView(t) };
+  }));
+}
+function textView(t) {
+  const sents = t.text.match(/[^.!?]+[.!?]+(\s*–)?/g).map(s => s.trim());
+  const qs = t.qs.map(q => ({ q: q[0], answer: q[1], opts: shuffle(q.slice(1)) }));
+  view(`<section class="card"><h2>📻 ${esc(t.title)} <span class="lvbadge">${t.level}</span></h2>
+    <div class="playrow"><button class="btn play" id="all">▶ Ganzer Text</button><button class="btn" id="allS">🐢 Langsam</button><button class="btn" id="stop">■ Stopp</button><button class="btn ghost" id="tr">Transkript zeigen</button></div>
+    <p class="muted small">Tipp: 1) Hören ohne Text · 2) Fragen beantworten · 3) Satz für Satz nachhören · 4) Transkript lesen und nochmal hören.</p>
+    <ol class="sents" id="sents">${sents.map((s, i) => `<li data-i="${i}"><button class="spk" data-t="${esc(s)}" data-l="de">🔊</button><button class="spk" data-t="${esc(s)}" data-l="de" data-r="0.7">🐢</button> <span class="hid">${esc(s)}</span></li>`).join('')}</ol>
+    <h3>Fragen</h3>${qs.map((q, k) => `<div class="tq" data-k="${k}"><p><b>${k + 1}. ${esc(q.q)}</b> ${spk(q.q)}</p><div class="mc">${q.opts.map(o => `<button class="mco">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <div id="tres"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const hl = i => $$('#sents li').forEach((li, k) => li.classList.toggle('now', k === i));
+  $('#all').onclick = () => A.queue(sents, { each: hl, done: () => hl(-1) });
+  $('#allS').onclick = () => A.queue(sents, { rate: 0.75, each: hl, done: () => hl(-1) });
+  $('#stop').onclick = () => { A.stop(); hl(-1); };
+  $('#tr').onclick = () => $$('#sents .hid').forEach(h => h.classList.remove('hid'));
+  $('#b').onclick = textsMenu;
+  let answered = 0, right = 0;
+  $$('.tq').forEach(div => {
+    const q = qs[+div.dataset.k];
+    $$('.mco', div).forEach(b => b.onclick = () => {
+      if (div.dataset.done) return; div.dataset.done = 1; answered++;
+      const ok = b.textContent === q.answer; if (ok) right++;
+      $$('.mco', div).forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      record(null, ok);
+      if (answered === qs.length) {
+        record('h:' + t.title, right === qs.length);
+        $('#tres').innerHTML = `<div class="verdict ${right === qs.length ? 'good' : 'bad'}">${right} / ${qs.length} richtig</div><p class="muted">Jetzt das Transkript öffnen und den Text Satz für Satz nachhören.</p>`;
+      }
+    });
+  });
+  if (S.autoplay) setTimeout(() => $('#all').click(), 300);
+}
+
+// ================= Writing =================
+function writeMenu() {
+  const items = () => G.VOCAB.filter(inLv);
+  menu('✍️ Schreiben', 'Aktiv schreiben festigt den Wortschatz. Bei freien Aufgaben bewertest du dich selbst anhand der Musterlösung.', [
+    { t: '🌍 Übersetzen', d: 'Englischer Satz → Deutsch', f: () => { const f = () => run('Übersetzen', pickN(items(), S.len).map(it => Object.assign(VQ.translate(it), { key: 'tr:' + it.id, sum: esc(it.exPlain), sumSay: it.exPlain })), f); f(); } },
+    { t: '🧱 Sätze bauen', d: 'Wörter in die richtige Reihenfolge bringen', f: () => { const f = () => run('Satzbau', pickN(items().concat(G.CONJ.filter(inLv).map(c => ({ id: c.id, exPlain: c.plain, exEn: c.en, level: c.level }))), S.len).map(it => Object.assign(VQ.order(it), { key: 'o:' + it.id, sum: esc(it.exPlain), sumSay: it.exPlain })), f); f(); } },
+    { t: '💡 Eigene Sätze', d: 'Schreib einen Satz mit dem Zielwort', f: () => { const f = () => run('Eigene Sätze', pickN(items(), S.len).map(it => Object.assign(VQ.compose(it), { key: null, sum: `<b>${esc(it.de)}</b> – ${esc(it.en)}`, sumSay: it.exPlain })), f); f(); } },
+    { t: '🔤 Wörter schreiben', d: 'Englisch → deutsches Wort (Nomen mit Artikel)', f: () => vocabRound('all', 'write') },
+  ]);
+}
+
+// ================= Review =================
+function reviewStart() {
+  const byKey = {};
+  ALLV().forEach(it => byKey[it.id] = () => vqFor(it, VMODES.mixed));
+  window.IT.phrases.forEach(p => byKey[p.id] = () => phraseQ(p, 'mixed'));
+  window.IT.talks.forEach(t => byKey[t.id] = () => talkQ(t));
+  G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
+  G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
+  G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
+  G.VERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
+  const keys = Object.entries(P).filter(([k, p]) => p.w > 0 && p.b < 3 && byKey[k]).sort((a, b) => (a[1].b - b[1].b) || (b[1].w - a[1].w)).map(([k]) => k);
+  if (!keys.length) { view(`<section class="card"><h2>♻️ Fehler wiederholen</h2><p>Noch keine Fehler gespeichert – übe zuerst ein paar Runden!</p><button class="btn" id="b">← Menü</button></section>`); $('#b').onclick = home; return; }
+  run('Fehler wiederholen', shuffle(keys.slice(0, S.len)).map(k => byKey[k]()), reviewStart);
+}
+
+// ================= Word list =================
+function wordList() {
+  view(`<section class="card"><h2>🔎 Wortliste</h2>
+    <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"><select id="fp"><option value="">Alle Wortarten</option><option value="n">Nomen</option><option value="v">Verben</option><option value="adj">Adjektive</option><option value="adv">Adverbien</option></select>
+    <select id="fl"><option value="">Meine Niveaus (${S.levels.join('+')})</option>${G.LEVELS.map(l => `<option>${l}</option>`).join('')}<option value="IT">IT & Beruf</option></select>
+    <label class="ck" style="width:auto"><input type="checkbox" id="ff"> nur ⭐ Merkliste</label></div>
+    <p class="muted small">Klicke ☆, um ein Wort auf deine Merkliste zu setzen.</p>
+    <div id="cnt" class="muted small"></div><table class="wl" id="wl"></table></section>`);
+  const draw = () => {
+    const q = norm($('#q').value), fp = $('#fp').value, fl = $('#fl').value, ff = $('#ff').checked;
+    const rows = ALLV().filter(x => (ff ? FAV.has(x.id) : true) && (fl ? x.level === fl : (ff || inLv(x))) && (!fp || x.pos === fp) && (!q || norm(x.de + ' ' + x.en).includes(q)));
+    $('#cnt').textContent = rows.length + ' Wörter';
+    $('#wl').innerHTML = rows.map(x => {
+      const p = P[x.id]; const st = !p ? '' : p.b >= 3 ? '🟢' : p.w > p.c ? '🔴' : '🟡';
+      return `<tr><td>${star(x.id)} ${st} <b>${esc(x.de)}</b> ${spk(x.de)}${x.pos === 'n' && x.plural ? `<div class="muted small">Pl. die ${esc(x.plural)}</div>` : ''}</td><td>${esc(x.en)}<div class="muted small">${POSLBL[x.pos]} · ${x.topic ? window.IT.TOPICS[x.topic] : x.level}</div></td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}<div class="muted">${esc(x.exEn)}</div></td></tr>`;
+    }).join('');
+  };
+  ['q', 'fp', 'fl'].forEach(id => $('#' + id).oninput = draw); $('#ff').onchange = draw; draw();
+}
+
+// ================= Stats =================
+function stats() {
+  const rows = G.LEVELS.map(l => {
+    const items = G.VOCAB.filter(x => x.level === l); const seen = items.filter(x => P[x.id]).length; const known = items.filter(x => P[x.id] && P[x.id].b >= 3).length;
+    return `<tr><td><b>${l}</b></td><td>${items.length}</td><td>${seen}</td><td>${known}</td><td><div class="bar sm"><div style="width:${known / items.length * 100}%"></div></div></td></tr>`;
+  }).join('');
+  const days = Object.keys(H).sort().slice(-14);
+  let streak = 0; for (let d = new Date(); H[d.toISOString().slice(0, 10)]; d.setDate(d.getDate() - 1)) streak++;
+  const tot = Object.values(H).reduce((a, h) => ({ q: a.q + h.q, ok: a.ok + h.ok }), { q: 0, ok: 0 });
+  const max = Math.max(1, ...days.map(d => H[d].q));
+  view(`<section class="card"><h2>📈 Fortschritt</h2>
+    <p>🔥 Serie: <b>${streak}</b> Tag(e) · Insgesamt <b>${tot.q}</b> Aufgaben, <b>${tot.q ? Math.round(tot.ok / tot.q * 100) : 0}%</b> richtig</p>
+    <h3>Wortschatz</h3><table class="wl"><tr class="muted"><td>Niveau</td><td>Wörter</td><td>geübt</td><td>sicher (3+ richtig)</td><td></td></tr>${rows}</table>
+    <h3>Letzte 14 Tage</h3><div class="chart">${days.map(d => `<div class="col" title="${d}: ${H[d].q} Aufgaben, ${H[d].ok} richtig"><div class="b" style="height:${H[d].q / max * 100}%"><div class="okb" style="height:${H[d].ok / H[d].q * 100}%"></div></div><span>${d.slice(8)}.${d.slice(5, 7)}</span></div>`).join('') || '<p class="muted">Noch keine Daten.</p>'}</div>
+    <div class="actions"><button class="btn" id="exp">Fortschritt exportieren</button><label class="btn">Importieren<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost bad" id="rst">Zurücksetzen</button></div></section>`);
+  $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ P, H, S, fav: [...FAV] })], { type: 'application/json' })); a.download = 'deutsch-trainer-fortschritt.json'; a.click(); };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); Object.assign(P, d.P || {}); Object.assign(H, d.H || {}); (d.fav || []).forEach(k => FAV.add(k)); saveFav(); store.set('progress', P); store.set('hist', H); toast('Importiert!'); stats(); }); };
+  $('#rst').onclick = () => { if (confirm('Wirklich den gesamten Fortschritt löschen?')) { Object.keys(P).forEach(k => delete P[k]); Object.keys(H).forEach(k => delete H[k]); store.set('progress', P); store.set('hist', H); stats(); } };
+}
+
+// ================= Boot =================
+$('#homeBtn').onclick = home;
+home();
+})();

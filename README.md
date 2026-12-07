@@ -1,0 +1,28 @@
+# Deutsch-Trainer B1 → B2 → C1
+
+A browser-based German practice tool focused on **listening**, with audio for every German text.
+
+## Start
+- **Easiest:** double-click `index.html` (open it in **Microsoft Edge** or Chrome).
+  From WSL: open `\\wsl$\<distro>\home/anjaneya/tools/AnjaneyaGermanPractice\index.html` in Windows Explorer.
+- **For the microphone exercise (Nachsprechen):** browsers only allow the mic on http(s), so run
+  `python3 -m http.server 8000` in this folder and open http://localhost:8000
+
+## Best audio
+Uses the browser's text-to-speech. **Microsoft Edge** has very natural neural German voices
+(Katja, Conrad, Amala, Killian, Seraphina …). Turn on "Stimmen abwechseln" to hear several speakers.
+If no German voice is listed: Windows Settings → Time & Language → Language → add German (with speech).
+
+## Modules
+Wortschatz (MC, gaps, articles, plurals, writing, dictation, flashcards) · Hörtraining (dictation, listening
+comprehension, gap dictation, numbers/prices/times/dates/phone numbers, listening texts, shadowing) ·
+Konjugation (13 tenses/moods incl. Konjunktiv I/II and passive, typed and by ear) · Adjektivendungen ·
+Präpositionen & Kasus · Verben mit Präpositionen · Konjunktionen & Satzbau · Schreiben · Fehler wiederholen
+(spaced repetition) · Wortliste · Verbtabellen · Fortschritt (export/import).
+
+## Add your own words
+Append lines to `js/data_vocab.js` (format is documented at the top of the file), e.g.
+`Anliegen|n|Anliegen|concern|Was ist Ihr [Anliegen]?|What is your concern?`
+Verbs for conjugation drills go in `VERBS_RAW` in `js/data_grammar.js`.
+
+Progress is stored in the browser's localStorage (use Fortschritt → export to back it up).

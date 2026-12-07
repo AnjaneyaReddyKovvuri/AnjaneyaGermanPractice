@@ -18,13 +18,11 @@ ausgereift|mature, fully developed|Die Technik ist noch nicht [ausgereift].|The 
 ausschließlich|exclusive|Das Angebot gilt [ausschließlich] für Mitglieder.|The offer is exclusively for members.
 autoritär|authoritarian|Das Land wird [autoritär] regiert.|The country is governed in an authoritarian way.
 banal|banal, trivial|Die Lösung war ganz [banal].|The solution was quite trivial.
-bedenklich|worrying, questionable|Der Zustand des Patienten ist [bedenklich].|The patient's condition is worrying.
 befangen|biased; self-conscious|Der Richter galt als [befangen].|The judge was considered biased.
 behutsam|careful, gentle|Man muss [behutsam] mit ihm umgehen.|You have to treat him gently.
 beiläufig|casual, incidental|Er erwähnte es nur [beiläufig].|He only mentioned it in passing.
 beklemmend|oppressive, eerie|In dem Raum herrschte eine [beklemmende] Stille.|An oppressive silence reigned in the room.
 bemerkenswert|remarkable|Das ist eine [bemerkenswerte] Leistung.|That's a remarkable achievement.
-beschwerlich|arduous|Der Aufstieg war [beschwerlich].|The climb was arduous.
 besonnen|level-headed|Sie hat in der Krise [besonnen] reagiert.|She reacted level-headedly in the crisis.
 bezeichnend|characteristic, telling|Es ist [bezeichnend], dass er nicht gekommen ist.|It's telling that he didn't come.
 bieder|conventional, staid|Das Design wirkt etwas [bieder].|The design looks a bit staid.
@@ -97,13 +95,10 @@ prägnant|concise, succinct|Fassen Sie es bitte [prägnant] zusammen.|Please sum
 redlich|honest, upright|Er hat sich [redlich] bemüht.|He made an honest effort.
 rentabel|profitable|Das Geschäft ist nicht mehr [rentabel].|The business is no longer profitable.
 rigoros|rigorous|Die Regeln werden [rigoros] durchgesetzt.|The rules are rigorously enforced.
-rücksichtslos|inconsiderate, ruthless|Er fährt [rücksichtslos].|He drives recklessly.
 sachkundig|expert, knowledgeable|Er hat uns [sachkundig] beraten.|He gave us expert advice.
 schleichend|creeping, gradual|Es ist ein [schleichender] Prozess.|It's a creeping process.
 schlüssig|conclusive, coherent|Die Argumentation ist [schlüssig].|The argument is coherent.
 schonungslos|unsparing, blunt|Der Bericht ist [schonungslos] ehrlich.|The report is brutally honest.
-skeptisch|sceptical|Ich bin da eher [skeptisch].|I'm rather sceptical about that.
-sorgfältig|careful|Bitte lesen Sie den Vertrag [sorgfältig].|Please read the contract carefully.
 spärlich|sparse, scanty|Die Informationen sind [spärlich].|The information is scanty.
 stichhaltig|valid, sound|Er hat keine [stichhaltigen] Argumente.|He has no sound arguments.
 stringent|stringent, rigorous|Die Argumentation ist [stringent].|The argumentation is rigorous.
@@ -114,7 +109,6 @@ trügerisch|deceptive|Die Ruhe ist [trügerisch].|The calm is deceptive.
 überfällig|overdue|Die Reform ist längst [überfällig].|The reform is long overdue.
 überschaubar|manageable, clear|Das Risiko ist [überschaubar].|The risk is manageable.
 überspitzt|exaggerated|Das ist [überspitzt] formuliert.|That's an exaggerated way of putting it.
-umständlich|cumbersome, long-winded|Das Verfahren ist sehr [umständlich].|The procedure is very cumbersome.
 unabdingbar|indispensable|Erfahrung ist [unabdingbar].|Experience is indispensable.
 unbedenklich|harmless, safe|Das Mittel ist gesundheitlich [unbedenklich].|The product is safe for health.
 unbeirrt|unwavering|Sie verfolgte [unbeirrt] ihr Ziel.|She pursued her goal unwaveringly.
@@ -133,7 +127,6 @@ vermeintlich|supposed, alleged|Der [vermeintliche] Experte hatte keine Ahnung.|T
 verpönt|frowned upon|Rauchen ist heute [verpönt].|Smoking is frowned upon today.
 versiert|experienced, skilled|Sie ist eine [versierte] Anwältin.|She is a skilled lawyer.
 verwerflich|reprehensible|Sein Handeln ist moralisch [verwerflich].|His actions are morally reprehensible.
-vorbildlich|exemplary|Ihr Verhalten war [vorbildlich].|Her behaviour was exemplary.
 vordergründig|superficial, ostensible|[Vordergründig] geht es um Geld.|Ostensibly it's about money.
 vorschnell|hasty, rash|Das war eine [vorschnelle] Entscheidung.|That was a rash decision.
 waghalsig|daredevil, reckless|Das war ein [waghalsiges] Manöver.|That was a reckless manoeuvre.
@@ -141,11 +134,8 @@ wegweisend|pioneering|Das Urteil ist [wegweisend].|The ruling is groundbreaking.
 widerwillig|reluctant|Er stimmte nur [widerwillig] zu.|He only agreed reluctantly.
 willkürlich|arbitrary|Die Auswahl war völlig [willkürlich].|The selection was completely arbitrary.
 zermürbend|wearing, gruelling|Das Warten ist [zermürbend].|The waiting is gruelling.
-zielstrebig|determined, purposeful|Sie arbeitet sehr [zielstrebig].|She works very purposefully.
 zögerlich|hesitant|Die Regierung reagierte [zögerlich].|The government reacted hesitantly.
 zukunftsweisend|forward-looking|Das ist ein [zukunftsweisendes] Projekt.|That's a forward-looking project.
-zulässig|permissible|Das ist rechtlich nicht [zulässig].|That's not legally permissible.
-zutreffend|accurate, applicable|Die Beschreibung ist [zutreffend].|The description is accurate.
 zweckmäßig|expedient, practical|Die Einrichtung ist schlicht und [zweckmäßig].|The furnishings are simple and practical.
 zwiespältig|ambivalent, mixed|Ich habe [zwiespältige] Gefühle dabei.|I have mixed feelings about it.
 ` } });

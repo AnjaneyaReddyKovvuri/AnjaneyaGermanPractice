@@ -143,3 +143,59 @@ Verhör|n|Verhöre|interrogation|Das [Verhör] dauerte sechs Stunden.|The interr
 Wiederholungstäter|m|Wiederholungstäter|repeat offender|Er ist ein bekannter [Wiederholungstäter].|He is a known repeat offender.
 Zeugenaussage|f|Zeugenaussagen|witness statement|Die [Zeugenaussagen] widersprechen sich.|The witness statements contradict each other.
 ` } });
+// C1 – Ergänzung: Nomen (Beziehungen, Arbeit, Alltag, Abstrakta)
+VOCAB_MORE.push({ lv: 'C1', d: { n: `
+Abfuhr|f|Abfuhren|rebuff; collection|Er hat sich eine klare [Abfuhr] eingehandelt.|He got a clear rebuff.
+Affront|m|Affronts|affront|Die Entscheidung ist ein [Affront] gegen die Mitglieder.|The decision is an affront to the members.
+Anbiederung|f|-|ingratiation|Seine [Anbiederung] an den Chef ist peinlich.|His ingratiation with the boss is embarrassing.
+Ansinnen|n|Ansinnen|request, demand|Ein solches [Ansinnen] weise ich zurück.|I reject such a demand.
+Arglist|f|-|malice, deceit|Er handelte mit [Arglist].|He acted with malice.
+Aufmüpfigkeit|f|-|rebelliousness|Die [Aufmüpfigkeit] der Jugend ist normal.|Youthful rebelliousness is normal.
+Bärendienst|m|-|disservice|Damit hast du ihm einen [Bärendienst] erwiesen.|You did him a disservice there.
+Befangenheit|f|-|bias; self-consciousness|Der Anwalt stellte einen Antrag wegen [Befangenheit].|The lawyer filed a motion for bias.
+Bevormundung|f|-|paternalism|Viele empfinden das Verbot als [Bevormundung].|Many regard the ban as paternalism.
+Bloßstellung|f|Bloßstellungen|exposure, humiliation|Die öffentliche [Bloßstellung] war demütigend.|The public humiliation was degrading.
+Demut|f|-|humility|Er nahm den Preis mit [Demut] entgegen.|He accepted the prize with humility.
+Demütigung|f|Demütigungen|humiliation|Die Niederlage war eine [Demütigung].|The defeat was a humiliation.
+Dünkel|m|-|conceit|Sein akademischer [Dünkel] stört viele.|His academic conceit bothers many.
+Eintracht|f|-|harmony, concord|Die Familie lebt in [Eintracht].|The family lives in harmony.
+Ehrfurcht|f|-|awe, reverence|Mit [Ehrfurcht] betrat er die Kirche.|He entered the church with reverence.
+Entrüstung|f|-|indignation|Die Nachricht löste [Entrüstung] aus.|The news caused indignation.
+Fürsorge|f|-|care, welfare|Die [Fürsorge] für die Kinder steht an erster Stelle.|Caring for the children comes first.
+Genugtuung|f|-|satisfaction|Mit [Genugtuung] nahm er das Urteil zur Kenntnis.|He took note of the verdict with satisfaction.
+Gönnerhaftigkeit|f|-|condescension|Ihre [Gönnerhaftigkeit] ärgert mich.|Her condescension annoys me.
+Häme|f|-|malicious glee|Nach seinem Scheitern gab es viel [Häme].|After his failure there was much malicious glee.
+Inbrunst|f|-|fervour|Sie sang mit großer [Inbrunst].|She sang with great fervour.
+Kränkbarkeit|f|-|sensitivity to slights|Seine [Kränkbarkeit] macht den Umgang schwer.|His sensitivity to slights makes dealing with him hard.
+Leutseligkeit|f|-|affability|Die [Leutseligkeit] des Politikers wirkt gespielt.|The politician's affability seems put on.
+Missgunst|f|-|resentment, envy|Ihr Erfolg weckte [Missgunst].|Her success aroused resentment.
+Nachgiebigkeit|f|-|indulgence, compliance|Zu viel [Nachgiebigkeit] schadet der Erziehung.|Too much indulgence harms upbringing.
+Niedertracht|f|-|vileness|Das war ein Akt der [Niedertracht].|That was an act of vileness.
+Rachsucht|f|-|vindictiveness|Aus [Rachsucht] verbreitete er Lügen.|He spread lies out of vindictiveness.
+Rücksichtnahme|f|-|consideration|Ich bitte um gegenseitige [Rücksichtnahme].|I ask for mutual consideration.
+Scheinheiligkeit|f|-|hypocrisy|Die [Scheinheiligkeit] der Debatte ist offensichtlich.|The hypocrisy of the debate is obvious.
+Schroffheit|f|-|brusqueness|Die [Schroffheit] seiner Antwort überraschte mich.|The brusqueness of his answer surprised me.
+Treuherzigkeit|f|-|ingenuousness|Mit großer [Treuherzigkeit] glaubte sie ihm.|She believed him with great ingenuousness.
+Unverfrorenheit|f|-|impudence|Was für eine [Unverfrorenheit]!|What impudence!
+Verbitterung|f|-|bitterness|Nach der Kündigung blieb [Verbitterung] zurück.|Bitterness remained after the dismissal.
+Vergebung|f|-|forgiveness|Sie bat um [Vergebung].|She asked for forgiveness.
+Zerknirschung|f|-|contrition|Er zeigte echte [Zerknirschung].|He showed genuine contrition.
+Zwietracht|f|-|discord|Er sät [Zwietracht] in der Familie.|He sows discord in the family.
+Abmachung|f|Abmachungen|agreement, deal|Wir haben eine [Abmachung] getroffen.|We made an agreement.
+Arbeitsunfähigkeit|f|-|incapacity for work|Die [Arbeitsunfähigkeit] muss ärztlich bescheinigt werden.|Incapacity for work must be certified by a doctor.
+Arbeitszeugnis|n|Arbeitszeugnisse|job reference|Das [Arbeitszeugnis] ist sehr positiv formuliert.|The job reference is very positively worded.
+Aufhebungsvertrag|m|Aufhebungsverträge|termination agreement|Er hat einen [Aufhebungsvertrag] unterschrieben.|He signed a termination agreement.
+Ausfallzeit|f|Ausfallzeiten|downtime|Die [Ausfallzeiten] müssen minimiert werden.|Downtime must be minimised.
+Dienstvertrag|m|Dienstverträge|service contract|Der [Dienstvertrag] läuft drei Jahre.|The service contract runs for three years.
+Jobsharing|n|-|job sharing|[Jobsharing] wird immer beliebter.|Job sharing is becoming more and more popular.
+Kurzarbeit|f|-|short-time work|Wegen der Krise gibt es [Kurzarbeit].|Because of the crisis there's short-time working.
+Personalabbau|m|-|staff cuts|Der [Personalabbau] trifft vor allem ältere Mitarbeiter.|The staff cuts hit older employees in particular.
+Quereinsteiger|m|Quereinsteiger|career changer|Die Schule sucht [Quereinsteiger].|The school is looking for career changers.
+Sabbatical|n|Sabbaticals|sabbatical|Sie nimmt ein [Sabbatical] von sechs Monaten.|She's taking a six-month sabbatical.
+Tarifverhandlung|f|Tarifverhandlungen|wage negotiation|Die [Tarifverhandlungen] sind gescheitert.|The wage negotiations have failed.
+Unternehmensleitung|f|-|company management|Die [Unternehmensleitung] hat den Umzug beschlossen.|Company management has decided on the move.
+Vertrauensarbeitszeit|f|-|trust-based working hours|Bei uns gilt [Vertrauensarbeitszeit].|We work on trust-based hours.
+Weisungsbefugnis|f|-|authority to give instructions|Sie hat [Weisungsbefugnis] gegenüber dem Team.|She has authority to give instructions to the team.
+Arbeitsverdichtung|f|-|work intensification|Die [Arbeitsverdichtung] führt zu Stress.|Work intensification leads to stress.
+Zielgerade|f|-|home straight|Das Projekt ist auf der [Zielgerade].|The project is on the home straight.
+` } });

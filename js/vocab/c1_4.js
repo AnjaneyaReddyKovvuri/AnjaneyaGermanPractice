@@ -27,7 +27,6 @@ aufrechterhalten|to maintain|Der Betrieb konnte nur mit Mühe [aufrechterhalten]
 aufwerfen|to raise (a question)|Der Bericht hat viele neue Fragen [aufgeworfen].|The report has raised many new questions.
 aufzeigen|to show, point out|Die Studie hat mögliche Lösungswege [aufgezeigt].|The study has pointed out possible solutions.
 ausarbeiten|to work out, draft|Die Kommission hat einen Plan [ausgearbeitet].|The commission has drawn up a plan.
-ausblenden|to fade out, ignore|Er hat die Risiken einfach [ausgeblendet].|He simply ignored the risks.
 ausklammern|to leave aside|Dieses Thema haben wir bewusst [ausgeklammert].|We deliberately left this topic aside.
 ausloten|to sound out, explore|Wir müssen die Möglichkeiten [ausloten].|We need to explore the possibilities.
 bagatellisieren|to play down|Man sollte das Problem nicht [bagatellisieren].|The problem should not be played down.
@@ -132,4 +131,45 @@ würdigen|to acknowledge, honour|Seine Verdienste wurden [gewürdigt].|His achie
 zuspitzen|to come to a head|Die Lage hat sich [zugespitzt].|The situation has come to a head.
 zustande kommen|to come about|Die Einigung ist nur knapp [zustande gekommen].|The agreement only just came about.
 zuweisen|to assign, allocate|Jedem Mitarbeiter wird eine Aufgabe [zugewiesen].|Each employee is assigned a task.
+` } });
+// C1 – Ergänzung: Verben, Nomen, Adjektive
+VOCAB_MORE.push({ lv: 'C1', d: { v: `
+abebben|to ebb away|Die Aufregung ist langsam [abgeebbt].|The excitement slowly ebbed away.
+abfangen|to intercept, cushion|Die Polizei hat den Brief [abgefangen].|The police intercepted the letter.
+abgewöhnen|to give up (a habit)|Ich habe mir das Rauchen [abgewöhnt].|I gave up smoking.
+abnutzen|to wear out|Die Reifen sind stark [abgenutzt].|The tyres are badly worn.
+absacken|to sag, slump|Die Kurse sind [abgesackt].|Share prices slumped.
+abschweifen|to digress|Er ist vom Thema [abgeschweift].|He digressed from the topic.
+abverlangen|to demand of|Das Projekt hat uns alles [abverlangt].|The project demanded everything of us.
+anlocken|to attract, lure|Das Fest hat viele Besucher [angelockt].|The festival attracted many visitors.
+annullieren|to annul|Die Ehe wurde [annulliert].|The marriage was annulled.
+anstrengen|to strain; file (lawsuit)|Er hat einen Prozess [angestrengt].|He filed a lawsuit.
+auferlegen|to impose|Man hat ihm strenge Auflagen [auferlegt].|Strict conditions were imposed on him.
+aufgehen|to rise; work out|Die Rechnung ist nicht [aufgegangen].|The plan didn't work out.
+aufkommen|to arise; pay for|Für den Schaden muss die Versicherung [aufkommen].|The insurance has to pay for the damage.
+begehen|to commit; celebrate|Er hat einen schweren Fehler [begangen].|He made a serious mistake.
+beschlagnahmen|to confiscate|Die Polizei hat die Waren [beschlagnahmt].|The police confiscated the goods.
+beschuldigen|to accuse|Man [beschuldigt] ihn des Diebstahls.|He is accused of theft.
+eingliedern|to integrate|Die Neuen wurden schnell [eingegliedert].|The newcomers were quickly integrated.
+heranwachsen|to grow up|Die Kinder sind auf dem Land [herangewachsen].|The children grew up in the countryside.
+hinterlegen|to deposit, leave|Der Schlüssel ist an der Rezeption [hinterlegt].|The key has been left at reception.
+nachahmen|to imitate|Dieses Verhalten wird oft [nachgeahmt].|This behaviour is often imitated.
+überführen|to convict; transfer|Der Täter wurde [überführt].|The perpetrator was convicted.
+verjähren|to become statute-barred|Die Tat ist [verjährt].|The offence is statute-barred.
+verklagen|to sue|Sie hat die Firma [verklagt].|She sued the company.
+verschweigen|to conceal|Er hat die Wahrheit [verschwiegen].|He concealed the truth.
+`, adj: `
+abtrünnig|renegade|Die [abtrünnige] Provinz erklärte ihre Unabhängigkeit.|The renegade province declared its independence.
+fristlos|without notice|Er wurde [fristlos] gekündigt.|He was dismissed without notice.
+geständig|confessing|Der Angeklagte ist [geständig].|The defendant has confessed.
+haftbar|liable|Der Hersteller ist [haftbar].|The manufacturer is liable.
+rechtskräftig|legally binding, final|Das Urteil ist [rechtskräftig].|The verdict is final.
+rechtswidrig|unlawful|Die Kündigung war [rechtswidrig].|The dismissal was unlawful.
+straffällig|delinquent|Er ist bereits [straffällig] geworden.|He has already committed offences.
+unbefugt|unauthorised|[Unbefugten] ist der Zutritt verboten.|No entry for unauthorised persons.
+unbescholten|of good repute|Er war bis dahin ein [unbescholtener] Bürger.|Until then he was a respectable citizen.
+verfassungswidrig|unconstitutional|Das Gesetz ist [verfassungswidrig].|The law is unconstitutional.
+vorbestraft|having a criminal record|Er ist nicht [vorbestraft].|He has no criminal record.
+widerrechtlich|illegal|Das Gebäude wurde [widerrechtlich] besetzt.|The building was illegally occupied.
+zurechnungsfähig|of sound mind|Der Täter ist voll [zurechnungsfähig].|The perpetrator is fully of sound mind.
 ` } });

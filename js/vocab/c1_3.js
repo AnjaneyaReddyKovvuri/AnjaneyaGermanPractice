@@ -62,14 +62,10 @@ Abholzung|f|-|deforestation|Die [Abholzung] des Regenwaldes schreitet voran.|The
 Artensterben|n|-|extinction of species|Das [Artensterben] beschleunigt sich.|The extinction of species is accelerating.
 Ausstoß|m|-|emissions, output|Der [Ausstoß] von CO2 muss sinken.|CO2 emissions must fall.
 Biodiversität|f|-|biodiversity|Die [Biodiversität] ist bedroht.|Biodiversity is threatened.
-Emission|f|Emissionen|emission|Die [Emissionen] des Verkehrs steigen.|Emissions from transport are rising.
 Energieträger|m|Energieträger|energy source|Erdgas ist ein fossiler [Energieträger].|Natural gas is a fossil energy source.
 Erneuerbare|f|Erneuerbaren|renewables|Der Anteil der [Erneuerbaren] am Strommix wächst.|The share of renewables in the electricity mix is growing.
 Ökosystem|n|Ökosysteme|ecosystem|Das [Ökosystem] ist aus dem Gleichgewicht.|The ecosystem is out of balance.
 Klimaschutz|m|-|climate protection|Der [Klimaschutz] hat höchste Priorität.|Climate protection has top priority.
-Kreislaufwirtschaft|f|-|circular economy|Die [Kreislaufwirtschaft] soll Abfall vermeiden.|The circular economy is meant to avoid waste.
-Lebensraum|m|Lebensräume|habitat|Viele Tiere verlieren ihren [Lebensraum].|Many animals are losing their habitat.
-Meeresspiegel|m|-|sea level|Der [Meeresspiegel] steigt jedes Jahr.|The sea level rises every year.
 Mikroplastik|n|-|microplastics|[Mikroplastik] wurde sogar im Trinkwasser gefunden.|Microplastics have even been found in drinking water.
 Nachhaltigkeitsziel|n|Nachhaltigkeitsziele|sustainability goal|Die Firma hat ihre [Nachhaltigkeitsziele] verfehlt.|The company missed its sustainability goals.
 Rodung|f|Rodungen|clearing (of forest)|Die [Rodung] des Waldes stieß auf Protest.|The clearing of the forest met with protest.
@@ -78,8 +74,6 @@ Umweltauflage|f|Umweltauflagen|environmental regulation|Die [Umweltauflagen] wer
 Wasserknappheit|f|-|water shortage|Viele Regionen leiden unter [Wasserknappheit].|Many regions suffer from water shortages.
 Wetterextrem|n|Wetterextreme|extreme weather event|[Wetterextreme] werden häufiger.|Extreme weather events are becoming more frequent.
 Endlager|n|Endlager|permanent repository (nuclear waste)|Die Suche nach einem [Endlager] dauert an.|The search for a permanent repository continues.
-Atomkraft|f|-|nuclear power|Deutschland ist aus der [Atomkraft] ausgestiegen.|Germany has phased out nuclear power.
-Windkraft|f|-|wind power|Die [Windkraft] wird weiter ausgebaut.|Wind power is being expanded further.
 Stromnetz|n|Stromnetze|power grid|Das [Stromnetz] muss modernisiert werden.|The power grid needs to be modernised.
 Bodenversiegelung|f|-|soil sealing|Die [Bodenversiegelung] erhöht die Hochwassergefahr.|Soil sealing increases the risk of flooding.
 Epoche|f|Epochen|epoch, era|Die Romantik ist eine [Epoche] der deutschen Literatur.|Romanticism is an era of German literature.
@@ -93,7 +87,6 @@ Rezeption|f|Rezeptionen|reception (of a work)|Die [Rezeption] des Werkes war zun
 Uraufführung|f|Uraufführungen|premiere|Die [Uraufführung] fand 1805 in Wien statt.|The premiere took place in Vienna in 1805.
 Vermächtnis|n|Vermächtnisse|legacy|Sein [Vermächtnis] lebt in seinen Werken weiter.|His legacy lives on in his works.
 Weltanschauung|f|Weltanschauungen|world view|Jeder hat seine eigene [Weltanschauung].|Everyone has their own world view.
-Aufklärung|f|-|Enlightenment; clarification|Kant ist ein zentraler Denker der [Aufklärung].|Kant is a central thinker of the Enlightenment.
 Ethik|f|-|ethics|Die [Ethik] der Gentechnik wird heftig diskutiert.|The ethics of genetic engineering are hotly debated.
 Moral|f|-|morality, morale|Die [Moral] der Truppe ist schlecht.|The troops' morale is poor.
 Tugend|f|Tugenden|virtue|Pünktlichkeit gilt als deutsche [Tugend].|Punctuality is regarded as a German virtue.

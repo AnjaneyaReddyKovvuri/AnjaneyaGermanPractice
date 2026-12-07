@@ -8,7 +8,6 @@ Aktionär|m|Aktionäre|shareholder|Die [Aktionäre] stimmten der Fusion zu.|The 
 Anleger|m|Anleger|investor|Die [Anleger] reagierten nervös auf die Nachricht.|Investors reacted nervously to the news.
 Aufsichtsrat|m|Aufsichtsräte|supervisory board|Der [Aufsichtsrat] hat den Vorstand entlastet.|The supervisory board approved the actions of the executive board.
 Ausschreibung|f|Ausschreibungen|tender, call for bids|Die Firma hat die [Ausschreibung] gewonnen.|The company won the tender.
-Bilanz|f|Bilanzen|balance sheet; assessment|Die [Bilanz] des Jahres fällt positiv aus.|The year's results are positive.
 Bonität|f|-|creditworthiness|Die Bank prüft die [Bonität] des Kunden.|The bank checks the customer's creditworthiness.
 Dienstleister|m|Dienstleister|service provider|Wir arbeiten mit einem externen [Dienstleister] zusammen.|We work with an external service provider.
 Dividende|f|Dividenden|dividend|Die [Dividende] wurde erhöht.|The dividend was increased.
@@ -63,32 +62,24 @@ Zulieferer|m|Zulieferer|supplier|Die Autoindustrie ist von ihren [Zulieferern] a
 Abkehr|f|-|turning away, departure|Die [Abkehr] von fossilen Brennstoffen ist beschlossen.|The move away from fossil fuels has been decided.
 Amtsweg|m|Amtswege|official channels|Der [Amtsweg] ist oft lang und kompliziert.|Going through official channels is often long and complicated.
 Anordnung|f|Anordnungen|order, instruction; arrangement|Auf [Anordnung] des Gerichts wurde das Haus geräumt.|The house was cleared by order of the court.
-Antragsteller|m|Antragsteller|applicant|Der [Antragsteller] muss persönlich erscheinen.|The applicant must appear in person.
-Aufsicht|f|-|supervision|Die Kinder dürfen nur unter [Aufsicht] schwimmen.|The children may only swim under supervision.
 Auflage|f|Auflagen|condition, requirement; edition|Die Genehmigung ist an strenge [Auflagen] gebunden.|The permit is subject to strict conditions.
 Ausnahmeregelung|f|Ausnahmeregelungen|exemption|Für Kleinbetriebe gibt es eine [Ausnahmeregelung].|There's an exemption for small businesses.
 Beamte|m|Beamten|civil servant|Ein [Beamter] kann nicht einfach gekündigt werden.|A civil servant can't simply be dismissed.
 Befugnis|f|Befugnisse|authority, power|Er hat nicht die [Befugnis], das zu entscheiden.|He doesn't have the authority to decide that.
-Bescheid|m|Bescheide|official notice, decision|Sie haben einen [Bescheid] vom Finanzamt bekommen.|You've received a notice from the tax office.
 Beschluss|m|Beschlüsse|resolution, decision|Der [Beschluss] wurde einstimmig gefasst.|The resolution was passed unanimously.
-Bestimmung|f|Bestimmungen|regulation, provision|Die neuen [Bestimmungen] treten im Juli in Kraft.|The new regulations come into force in July.
-Bürokratie|f|-|bureaucracy|Die [Bürokratie] bremst viele Projekte.|Bureaucracy slows down many projects.
 Datenschutzgrundverordnung|f|-|GDPR|Die [Datenschutzgrundverordnung] gilt seit 2018.|The GDPR has applied since 2018.
 Dienstweg|m|Dienstwege|official channels|Die Anfrage muss über den [Dienstweg] laufen.|The request has to go through official channels.
 Einspruch|m|Einsprüche|objection, appeal|Gegen den Bescheid können Sie [Einspruch] einlegen.|You can lodge an objection to the decision.
 Erlass|m|Erlasse|decree|Ein neuer [Erlass] regelt die Arbeitszeiten.|A new decree regulates working hours.
 Ermessen|n|-|discretion|Das liegt im [Ermessen] der Behörde.|That is at the discretion of the authority.
 Fristverlängerung|f|Fristverlängerungen|extension of a deadline|Ich habe eine [Fristverlängerung] beantragt.|I've applied for an extension.
-Genehmigung|f|Genehmigungen|permission, permit|Für den Umbau brauchen Sie eine [Genehmigung].|You need a permit for the conversion.
 Gesetzgeber|m|Gesetzgeber|legislator|Der [Gesetzgeber] muss hier nachbessern.|The legislator needs to make improvements here.
 Gesetzesentwurf|m|Gesetzesentwürfe|draft bill|Der [Gesetzesentwurf] wird im Parlament beraten.|The draft bill is being debated in parliament.
 Gleichbehandlung|f|-|equal treatment|Das Gesetz garantiert die [Gleichbehandlung] aller Bewerber.|The law guarantees equal treatment of all applicants.
 Grundgesetz|n|-|Basic Law (German constitution)|Die Würde des Menschen steht im [Grundgesetz].|Human dignity is enshrined in the Basic Law.
 Inkrafttreten|n|-|entry into force|Mit dem [Inkrafttreten] des Gesetzes ändert sich vieles.|With the law coming into force, a lot will change.
 Instanz|f|Instanzen|authority; court level|Das Urteil wurde in zweiter [Instanz] bestätigt.|The verdict was upheld on appeal.
-Klage|f|Klagen|lawsuit; complaint|Sie hat [Klage] gegen ihren Arbeitgeber eingereicht.|She has filed a lawsuit against her employer.
 Kläger|m|Kläger|plaintiff|Der [Kläger] verlangt Schadenersatz.|The plaintiff is demanding compensation.
-Angeklagte|m|Angeklagten|defendant, accused|Der [Angeklagte] bestreitet die Vorwürfe.|The defendant denies the allegations.
 Berufung|f|Berufungen|appeal; vocation|Der Anwalt hat [Berufung] eingelegt.|The lawyer has lodged an appeal.
 Bewährung|f|-|probation|Er wurde zu einem Jahr auf [Bewährung] verurteilt.|He was given a one-year suspended sentence.
 Freispruch|m|Freisprüche|acquittal|Das Verfahren endete mit einem [Freispruch].|The trial ended in an acquittal.
@@ -104,7 +95,6 @@ Tatbestand|m|Tatbestände|facts of the case; offence|Der [Tatbestand] der Erpres
 Urheberrecht|n|Urheberrechte|copyright|Das Foto ist durch das [Urheberrecht] geschützt.|The photo is protected by copyright.
 Verfassung|f|Verfassungen|constitution; state|Das Gesetz verstößt gegen die [Verfassung].|The law violates the constitution.
 Verjährung|f|-|statute of limitations|Die Tat ist wegen [Verjährung] nicht mehr strafbar.|The act is no longer punishable due to the statute of limitations.
-Verordnung|f|Verordnungen|regulation, ordinance|Die [Verordnung] gilt EU-weit.|The regulation applies EU-wide.
 Verstoß|m|Verstöße|violation, breach|Das ist ein klarer [Verstoß] gegen die Regeln.|That's a clear breach of the rules.
 Vollmacht|f|Vollmachten|power of attorney|Ich habe ihr eine [Vollmacht] erteilt.|I gave her power of attorney.
 Vorschriftsmäßigkeit|f|-|conformity with regulations|Der Prüfer kontrolliert die [Vorschriftsmäßigkeit] der Anlage.|The inspector checks the system's compliance with regulations.
@@ -134,7 +124,6 @@ Verbündete|m|Verbündeten|ally|Das Land sucht neue [Verbündete].|The country i
 Volksabstimmung|f|Volksabstimmungen|referendum|Über das Projekt entscheidet eine [Volksabstimmung].|A referendum will decide on the project.
 Wählerschaft|f|-|electorate|Die [Wählerschaft] ist gespalten.|The electorate is divided.
 Wahlbeteiligung|f|-|voter turnout|Die [Wahlbeteiligung] lag bei 76 Prozent.|Turnout was 76 percent.
-Zugeständnis|n|Zugeständnisse|concession|Beide Seiten mussten [Zugeständnisse] machen.|Both sides had to make concessions.
 Abrüstung|f|-|disarmament|Die Verhandlungen über [Abrüstung] stocken.|The disarmament talks have stalled.
 Aufrüstung|f|-|rearmament, arms build-up|Die [Aufrüstung] verschlingt Milliarden.|The arms build-up is swallowing billions.
 Embargo|n|Embargos|embargo|Gegen das Land wurde ein [Embargo] verhängt.|An embargo was imposed on the country.
@@ -147,7 +136,6 @@ Bürgerbeteiligung|f|-|citizen participation|Mehr [Bürgerbeteiligung] stärkt d
 Föderalismus|m|-|federalism|Der [Föderalismus] führt zu unterschiedlichen Regeln in den Ländern.|Federalism leads to different rules in the states.
 Staatsverschuldung|f|-|national debt|Die [Staatsverschuldung] hat einen Rekord erreicht.|National debt has reached a record.
 Steuerhinterziehung|f|-|tax evasion|Er wurde wegen [Steuerhinterziehung] verurteilt.|He was convicted of tax evasion.
-Steuerzahler|m|Steuerzahler|taxpayer|Am Ende zahlt der [Steuerzahler] die Rechnung.|In the end the taxpayer foots the bill.
 Wohlfahrtsstaat|m|Wohlfahrtsstaaten|welfare state|Der [Wohlfahrtsstaat] stößt an seine Grenzen.|The welfare state is reaching its limits.
 Grundeinkommen|n|-|basic income|Ein bedingungsloses [Grundeinkommen] wird diskutiert.|An unconditional basic income is being discussed.
 Mindestlohn|m|Mindestlöhne|minimum wage|Der [Mindestlohn] wurde erhöht.|The minimum wage was raised.

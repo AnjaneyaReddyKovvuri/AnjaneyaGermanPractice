@@ -166,6 +166,7 @@ const MODULES = [
 ];
 
 function home() {
+  setTimeout(() => { const b = document.getElementById('installBtn'); if (b) b.onclick = async () => { const e = window.__installEvt; window.__installEvt = null; e.prompt(); await e.userChoice; home(); }; }, 0);
   const today = H[new Date().toISOString().slice(0, 10)] || { q: 0, ok: 0 };
   const due = Object.values(P).filter(p => p.d <= Date.now() && p.w > 0).length;
   view(`
@@ -174,6 +175,7 @@ function home() {
     <div class="chips" id="lvChips">${G.LEVELS.map(l => `<button class="chip ${S.levels.includes(l) ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}</div>
     <p class="muted small">Mehrere Stufen kombinierbar. Heute: <b>${today.q}</b> Aufgaben, ${today.q ? Math.round(today.ok / today.q * 100) : 0}% richtig${due ? ` · <b>${due}</b> Fehler zum Wiederholen fällig` : ''}.</p>
   </section>
+  ${window.__installEvt ? `<section class="card"><button class="btn primary" id="installBtn">📲 Als App installieren</button> <span class="muted small">Eigenes Symbol auf dem Startbildschirm, funktioniert auch offline.</span></section>` : ''}
   <section class="grid">${MODULES.map(m => `<button class="tile" data-m="${m.id}"><span class="ic">${m.icon}</span><b>${m.t}</b><span>${m.d}</span></button>`).join('')}</section>
   <section class="card">
     <h2>🔊 Audio & Einstellungen</h2>
@@ -989,5 +991,7 @@ function stats() {
 
 // ================= Boot =================
 $('#homeBtn').onclick = home;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installEvt = e; if ($('#lvChips')) home(); });
+window.addEventListener('appinstalled', () => { window.__installEvt = null; toast('App installiert ✓'); });
 home();
 })();

@@ -3,7 +3,6 @@ window.VOCAB_MORE = window.VOCAB_MORE || [];
 VOCAB_MORE.push({ lv: 'C1', d: { adj: `
 abgeklärt|serene, worldly-wise|Mit seinen 80 Jahren wirkt er sehr [abgeklärt].|At 80 he seems very serene.
 abgedroschen|hackneyed|Das ist eine [abgedroschene] Phrase.|That's a hackneyed phrase.
-abgelegen|remote|Sie wohnen in einem [abgelegenen] Dorf.|They live in a remote village.
 abschätzig|disparaging|Er äußerte sich [abschätzig] über seine Kollegen.|He spoke disparagingly about his colleagues.
 absehbar|foreseeable|In [absehbarer] Zeit wird sich nichts ändern.|Nothing will change in the foreseeable future.
 abstrus|abstruse|Das ist eine völlig [abstruse] Theorie.|That's a completely abstruse theory.
@@ -19,7 +18,6 @@ ausschließlich|exclusive|Das Angebot gilt [ausschließlich] für Mitglieder.|Th
 autoritär|authoritarian|Das Land wird [autoritär] regiert.|The country is governed in an authoritarian way.
 banal|banal, trivial|Die Lösung war ganz [banal].|The solution was quite trivial.
 befangen|biased; self-conscious|Der Richter galt als [befangen].|The judge was considered biased.
-behutsam|careful, gentle|Man muss [behutsam] mit ihm umgehen.|You have to treat him gently.
 beiläufig|casual, incidental|Er erwähnte es nur [beiläufig].|He only mentioned it in passing.
 beklemmend|oppressive, eerie|In dem Raum herrschte eine [beklemmende] Stille.|An oppressive silence reigned in the room.
 bemerkenswert|remarkable|Das ist eine [bemerkenswerte] Leistung.|That's a remarkable achievement.
@@ -29,12 +27,10 @@ bieder|conventional, staid|Das Design wirkt etwas [bieder].|The design looks a b
 brisant|explosive, controversial|Das Thema ist politisch [brisant].|The topic is politically explosive.
 dezent|discreet, subtle|Sie trägt ein [dezentes] Parfüm.|She wears a subtle perfume.
 diffus|diffuse, vague|Er hatte ein [diffuses] Gefühl der Angst.|He had a vague feeling of fear.
-drastisch|drastic|Die Preise wurden [drastisch] erhöht.|Prices were raised drastically.
 dubios|dubious|Er hat Kontakte zu [dubiosen] Firmen.|He has contacts with dubious companies.
 dürftig|meagre, poor|Die Beweislage ist [dürftig].|The evidence is meagre.
 ebenbürtig|equal (in rank)|Die beiden Gegner sind sich [ebenbürtig].|The two opponents are evenly matched.
 eigenwillig|idiosyncratic, wilful|Der Künstler hat einen [eigenwilligen] Stil.|The artist has an idiosyncratic style.
-eindringlich|urgent, insistent|Die Ärzte warnen [eindringlich] vor den Risiken.|Doctors warn urgently of the risks.
 einschlägig|relevant, pertinent|Er hat [einschlägige] Erfahrung in der Branche.|He has relevant experience in the sector.
 einstimmig|unanimous|Der Beschluss fiel [einstimmig].|The decision was unanimous.
 eklatant|glaring, flagrant|Das ist ein [eklatanter] Verstoß gegen das Gesetz.|That's a flagrant breach of the law.
@@ -46,7 +42,6 @@ erschöpfend|exhaustive|Das Thema wurde [erschöpfend] behandelt.|The topic was 
 exorbitant|exorbitant|Die Mieten sind [exorbitant] gestiegen.|Rents have risen exorbitantly.
 explizit|explicit|Das wurde [explizit] verboten.|That was explicitly forbidden.
 fadenscheinig|flimsy, threadbare|Das ist eine [fadenscheinige] Ausrede.|That's a flimsy excuse.
-fahrlässig|negligent|Er hat [fahrlässig] gehandelt.|He acted negligently.
 fatal|disastrous, fatal|Das hätte [fatale] Folgen.|That would have disastrous consequences.
 flüchtig|fleeting, cursory; on the run|Ich kenne ihn nur [flüchtig].|I only know him slightly.
 folgenschwer|momentous, grave|Das war ein [folgenschwerer] Fehler.|That was a grave mistake.
@@ -54,19 +49,16 @@ förderlich|beneficial, conducive|Stress ist der Gesundheit nicht [förderlich].
 gängig|common, current|Das ist eine [gängige] Praxis.|That's common practice.
 geläufig|familiar, common|Der Begriff ist mir nicht [geläufig].|I'm not familiar with the term.
 gelegen|convenient|Ihr Anruf kommt mir sehr [gelegen].|Your call comes at a very convenient time.
-gemäßigt|moderate|Er vertritt [gemäßigte] Positionen.|He holds moderate positions.
 geringfügig|slight, minor|Es gab nur [geringfügige] Änderungen.|There were only minor changes.
 gesittet|civilised, well-mannered|Bitte benehmt euch [gesittet].|Please behave in a civilised manner.
 gewagt|daring, risky|Das ist eine [gewagte] These.|That's a daring thesis.
 gewieft|shrewd|Er ist ein [gewiefter] Verhandler.|He's a shrewd negotiator.
-gleichberechtigt|equal (in rights)|Mann und Frau sind [gleichberechtigt].|Men and women have equal rights.
 grundlegend|fundamental|Es gab [grundlegende] Veränderungen.|There were fundamental changes.
 haltbar|durable; tenable|Die These ist nicht [haltbar].|The thesis is not tenable.
 handfest|solid, tangible|Es gibt [handfeste] Beweise.|There is solid evidence.
 heikel|delicate, tricky|Das ist ein [heikles] Thema.|That's a delicate topic.
 herausragend|outstanding|Sie hat [herausragende] Leistungen gezeigt.|She has shown outstanding performance.
 hinlänglich|sufficient(ly)|Das Problem ist [hinlänglich] bekannt.|The problem is sufficiently well known.
-hinreichend|sufficient|Es gibt keine [hinreichenden] Beweise.|There is no sufficient evidence.
 immens|immense|Die Kosten sind [immens].|The costs are immense.
 irreführend|misleading|Die Werbung ist [irreführend].|The advert is misleading.
 irreversibel|irreversible|Die Schäden sind [irreversibel].|The damage is irreversible.
@@ -85,7 +77,6 @@ nachdrücklich|emphatic|Ich möchte [nachdrücklich] darauf hinweisen.|I would l
 nachträglich|subsequent, belated|[Nachträglich] alles Gute zum Geburtstag!|Belated happy birthday!
 nennenswert|worth mentioning, significant|Es gab keine [nennenswerten] Probleme.|There were no significant problems.
 obsolet|obsolete|Die Regel ist längst [obsolet].|The rule has long been obsolete.
-offenkundig|evident, manifest|Das ist [offenkundig] falsch.|That is evidently wrong.
 pauschal|flat-rate, sweeping|Man sollte nicht [pauschal] urteilen.|You shouldn't make sweeping judgements.
 penibel|meticulous, fussy|Er ist bei der Arbeit sehr [penibel].|He's very meticulous at work.
 plausibel|plausible|Die Erklärung klingt [plausibel].|The explanation sounds plausible.
@@ -100,16 +91,13 @@ schleichend|creeping, gradual|Es ist ein [schleichender] Prozess.|It's a creepin
 schlüssig|conclusive, coherent|Die Argumentation ist [schlüssig].|The argument is coherent.
 schonungslos|unsparing, blunt|Der Bericht ist [schonungslos] ehrlich.|The report is brutally honest.
 spärlich|sparse, scanty|Die Informationen sind [spärlich].|The information is scanty.
-stichhaltig|valid, sound|Er hat keine [stichhaltigen] Argumente.|He has no sound arguments.
 stringent|stringent, rigorous|Die Argumentation ist [stringent].|The argumentation is rigorous.
 subtil|subtle|Der Humor ist sehr [subtil].|The humour is very subtle.
-tiefgreifend|profound, far-reaching|Es gab [tiefgreifende] Reformen.|There were far-reaching reforms.
 tragfähig|viable, sustainable|Wir brauchen ein [tragfähiges] Konzept.|We need a viable concept.
 trügerisch|deceptive|Die Ruhe ist [trügerisch].|The calm is deceptive.
 überfällig|overdue|Die Reform ist längst [überfällig].|The reform is long overdue.
 überschaubar|manageable, clear|Das Risiko ist [überschaubar].|The risk is manageable.
 überspitzt|exaggerated|Das ist [überspitzt] formuliert.|That's an exaggerated way of putting it.
-unabdingbar|indispensable|Erfahrung ist [unabdingbar].|Experience is indispensable.
 unbedenklich|harmless, safe|Das Mittel ist gesundheitlich [unbedenklich].|The product is safe for health.
 unbeirrt|unwavering|Sie verfolgte [unbeirrt] ihr Ziel.|She pursued her goal unwaveringly.
 unerlässlich|essential|Gute Planung ist [unerlässlich].|Good planning is essential.

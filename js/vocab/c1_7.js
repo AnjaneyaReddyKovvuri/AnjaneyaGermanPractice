@@ -14,7 +14,6 @@ Belang|m|Belange|concern, importance|Das ist für uns nicht von [Belang].|That's
 Bewandtnis|f|Bewandtnisse|circumstance, reason|Mit diesem Bild hat es eine besondere [Bewandtnis].|There's a special story behind this picture.
 Blickwinkel|m|Blickwinkel|angle, point of view|Aus diesem [Blickwinkel] habe ich das noch nie betrachtet.|I've never looked at it from that angle.
 Bredouille|f|-|predicament, fix|Jetzt sitzen wir ganz schön in der [Bredouille].|Now we're in quite a fix.
-Durchbruch|m|Durchbrüche|breakthrough|Den Forschern ist ein [Durchbruch] gelungen.|The researchers have achieved a breakthrough.
 Eifer|m|-|zeal, eagerness|Im [Eifer] des Gefechts habe ich es vergessen.|In the heat of the moment I forgot it.
 Einbuße|f|Einbußen|loss|Der Handel verzeichnet hohe [Einbußen].|Retail is recording heavy losses.
 Eingeständnis|n|Eingeständnisse|admission, confession|Das ist ein [Eingeständnis] des eigenen Scheiterns.|That's an admission of one's own failure.
@@ -45,7 +44,6 @@ Kehrtwende|f|Kehrtwenden|U-turn|Die Regierung hat eine [Kehrtwende] vollzogen.|T
 Lappalie|f|Lappalien|trifle|Wegen so einer [Lappalie] streitet ihr?|You're arguing over such a trifle?
 Leitbild|n|Leitbilder|guiding principle, mission statement|Das [Leitbild] des Unternehmens betont Nachhaltigkeit.|The company's mission statement stresses sustainability.
 Mangelware|f|-|scarce commodity|Gute Handwerker sind [Mangelware].|Good craftsmen are scarce.
-Missstand|m|Missstände|abuse, grievance|Die Journalistin deckte [Missstände] in der Pflege auf.|The journalist exposed abuses in care.
 Mitspracherecht|n|-|right to have a say|Die Mitarbeiter fordern ein [Mitspracherecht].|The employees demand a say.
 Nachdruck|m|-|emphasis|Er forderte mit [Nachdruck] eine Erklärung.|He emphatically demanded an explanation.
 Nachsicht|f|-|leniency, indulgence|Ich bitte um [Nachsicht] für die Verspätung.|I ask for your indulgence for the delay.
@@ -57,7 +55,6 @@ Querdenker|m|Querdenker|lateral thinker; maverick|Die Firma sucht kreative [Quer
 Rückhalt|m|-|backing, support|Sie hat den vollen [Rückhalt] ihrer Partei.|She has the full backing of her party.
 Rückschlag|m|Rückschläge|setback|Das Projekt erlitt einen schweren [Rückschlag].|The project suffered a serious setback.
 Rückzieher|m|Rückzieher|climbdown|Nach der Kritik machte er einen [Rückzieher].|After the criticism he backed down.
-Ruf|m|-|reputation|Die Firma hat einen guten [Ruf].|The company has a good reputation.
 Schadenfreude|f|-|malicious joy|Seine [Schadenfreude] war kaum zu übersehen.|His gloating was hard to miss.
 Schlagabtausch|m|-|exchange of blows, clash|Im Fernsehduell kam es zu einem heftigen [Schlagabtausch].|There was a heated clash in the TV debate.
 Schliff|m|-|polish, finish|Dem Text fehlt noch der letzte [Schliff].|The text still lacks the final polish.
@@ -86,7 +83,6 @@ Vorwand|m|Vorwände|pretext|Unter einem [Vorwand] verließ er das Treffen.|He le
 Vorstoß|m|Vorstöße|initiative, advance|Der [Vorstoß] der Ministerin stieß auf Kritik.|The minister's initiative met with criticism.
 Wagnis|n|Wagnisse|risk, venture|Die Gründung war ein großes [Wagnis].|Founding the company was a big risk.
 Wehmut|f|-|melancholy, wistfulness|Mit [Wehmut] denkt sie an ihre Kindheit zurück.|She thinks back wistfully to her childhood.
-Werdegang|m|Werdegänge|career, development|Erzählen Sie uns von Ihrem beruflichen [Werdegang].|Tell us about your career.
 Widerhall|m|-|echo, response|Der Aufruf fand kaum [Widerhall].|The appeal met with little response.
 Wohlwollen|n|-|goodwill, benevolence|Wir sind auf das [Wohlwollen] der Behörden angewiesen.|We depend on the goodwill of the authorities.
 Zerreißprobe|f|Zerreißproben|acid test|Die Krise ist eine [Zerreißprobe] für die Koalition.|The crisis is an acid test for the coalition.
@@ -105,7 +101,6 @@ Habgier|f|-|greed|Aus [Habgier] betrog er seine Familie.|He cheated his family o
 Heuchelei|f|Heucheleien|hypocrisy|Das ist reine [Heuchelei].|That's pure hypocrisy.
 Kaltschnäuzigkeit|f|-|callousness|Seine [Kaltschnäuzigkeit] schockierte alle.|His callousness shocked everyone.
 Kleinlichkeit|f|-|pettiness|Diese [Kleinlichkeit] geht mir auf die Nerven.|This pettiness gets on my nerves.
-Kompromissbereitschaft|f|-|willingness to compromise|Beide Seiten zeigten [Kompromissbereitschaft].|Both sides showed a willingness to compromise.
 Leichtsinn|m|-|carelessness, recklessness|Der Unfall war die Folge von [Leichtsinn].|The accident was the result of carelessness.
 Nachlässigkeit|f|Nachlässigkeiten|negligence|Durch [Nachlässigkeit] entstand ein großer Schaden.|Great damage was caused by negligence.
 Redlichkeit|f|-|honesty, integrity|An seiner [Redlichkeit] gibt es keinen Zweifel.|There's no doubt about his integrity.
@@ -126,7 +121,6 @@ Zuverlässigkeitsprüfung|f|Zuverlässigkeitsprüfungen|reliability check|Alle B
 Anliegerverkehr|m|-|residents' traffic only|Die Straße ist nur für den [Anliegerverkehr] freigegeben.|The road is open to residents only.
 Behördengang|m|Behördengänge|trip to the authorities|[Behördengänge] kosten viel Zeit.|Trips to the authorities take a lot of time.
 Ehrenrunde|f|Ehrenrunden|lap of honour; repeating a year|Er musste in der Schule eine [Ehrenrunde] drehen.|He had to repeat a year at school.
-Feierabend|m|Feierabende|end of the working day|Nach [Feierabend] gehe ich gern laufen.|After work I like to go running.
 Gemütlichkeit|f|-|cosiness|Die [Gemütlichkeit] in dem Café ist unschlagbar.|The cosiness in the café is unbeatable.
 Kleingedruckte|n|-|small print|Lesen Sie unbedingt das [Kleingedruckte].|Be sure to read the small print.
 Kummer|m|-|grief, sorrow|Sie hat viel [Kummer] mit ihrem Sohn.|She has a lot of worries with her son.
@@ -139,6 +133,5 @@ Spießbürger|m|Spießbürger|petty bourgeois, square|Er hält seine Nachbarn f�
 Torschlusspanik|f|-|fear of missing the boat|Mit 39 bekam sie [Torschlusspanik].|At 39 she was afraid of missing the boat.
 Vorfreude|f|-|anticipation|Die [Vorfreude] ist die schönste Freude.|Anticipation is the greatest joy.
 Weltschmerz|m|-|world-weariness|Der junge Dichter litt an [Weltschmerz].|The young poet suffered from world-weariness.
-Zeitdruck|m|-|time pressure|Unter [Zeitdruck] mache ich mehr Fehler.|Under time pressure I make more mistakes.
 Zwischenbilanz|f|Zwischenbilanzen|interim review|Nach einem Jahr ziehen wir eine [Zwischenbilanz].|After a year we take stock.
 ` } });

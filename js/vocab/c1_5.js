@@ -90,7 +90,6 @@ auftreiben|to get hold of|Wo hast du das Buch [aufgetrieben]?|Where did you get 
 aufwiegen|to outweigh, compensate|Dieser Verlust lässt sich mit Geld nicht [aufwiegen].|This loss can't be compensated with money.
 ausbeuten|to exploit|Die Arbeiter wurden [ausgebeutet].|The workers were exploited.
 ausbremsen|to slow down, hold back|Die Bürokratie hat das Start-up [ausgebremst].|Bureaucracy held the start-up back.
-ausdehnen|to extend, expand|Das Verbot wurde auf ganz Europa [ausgedehnt].|The ban was extended to all of Europe.
 ausgrenzen|to exclude, marginalise|Niemand darf [ausgegrenzt] werden.|No one may be marginalised.
 aushandeln|to negotiate|Die Gewerkschaft hat einen neuen Vertrag [ausgehandelt].|The union has negotiated a new contract.
 aushebeln|to undermine, override|Das Gesetz wurde durch eine Hintertür [ausgehebelt].|The law was undermined by a back door.
@@ -101,7 +100,6 @@ ausschöpfen|to exhaust, make full use of|Wir haben das Potenzial noch nicht [au
 ausufern|to get out of hand|Die Kosten sind völlig [ausgeufert].|The costs have got completely out of hand.
 bangen|to fear for|Die Mitarbeiter [bangen] um ihre Jobs.|The employees fear for their jobs.
 beflügeln|to inspire, spur on|Der Erfolg hat das Team [beflügelt].|The success spurred the team on.
-begünstigen|to favour, promote|Das Klima [begünstigt] den Weinbau.|The climate favours wine-growing.
 behaften|to burden|Das Projekt ist mit Risiken [behaftet].|The project is fraught with risks.
 beherzigen|to take to heart|Ich werde deinen Rat [beherzigen].|I'll take your advice to heart.
 beipflichten|to agree with|Da muss ich Ihnen [beipflichten].|I have to agree with you there.
@@ -119,8 +117,6 @@ durchleuchten|to scrutinise, X-ray|Die Firma wurde gründlich [durchleuchtet].|T
 durchschauen|to see through|Ich habe seine Absichten sofort [durchschaut].|I saw through his intentions immediately.
 einbüßen|to lose, forfeit|Die Partei hat stark an Vertrauen [eingebüßt].|The party has lost a lot of trust.
 eindecken|to stock up|Wir haben uns mit Vorräten [eingedeckt].|We stocked up on supplies.
-einfordern|to demand, claim|Die Bürger haben ihre Rechte lautstark [eingefordert].|The citizens loudly demanded their rights.
-einkalkulieren|to factor in|Verzögerungen sollte man immer [einkalkulieren].|You should always factor in delays.
 einlenken|to give way, relent|Nach langem Streit hat die Regierung [eingelenkt].|After a long dispute the government gave way.
 eintreiben|to collect (debts)|Die Firma will die Schulden [eintreiben].|The company wants to collect the debts.
 entbehren|to do without; lack|Die Behauptung [entbehrt] jeder Grundlage.|The claim lacks any basis.
@@ -137,7 +133,6 @@ erbringen|to produce, provide|Der Nachweis konnte nicht [erbracht] werden.|The p
 erdulden|to endure|Sie musste viel Leid [erdulden].|She had to endure a lot of suffering.
 ergattern|to manage to get|Ich habe noch zwei Karten [ergattert].|I managed to get hold of two more tickets.
 erkämpfen|to win (through struggle)|Die Frauen haben sich das Wahlrecht [erkämpft].|Women fought for and won the right to vote.
-erproben|to test, try out|Das Verfahren wurde erfolgreich [erprobt].|The procedure was successfully tested.
 erschüttern|to shake, shock|Die Nachricht hat das ganze Land [erschüttert].|The news shocked the whole country.
 erwidern|to reply; reciprocate|Darauf wusste er nichts zu [erwidern].|He didn't know what to reply to that.
 ` } });

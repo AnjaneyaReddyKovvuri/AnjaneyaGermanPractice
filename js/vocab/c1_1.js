@@ -24,7 +24,6 @@ Fachliteratur|f|-|specialist literature|Die [Fachliteratur] zu diesem Thema ist 
 Fallstudie|f|Fallstudien|case study|Die [Fallstudie] zeigt typische Probleme auf.|The case study highlights typical problems.
 Fazit|n|Fazits|conclusion, summary|Als [Fazit] lässt sich festhalten, dass das Projekt gelungen ist.|In conclusion it can be said that the project was a success.
 Fragestellung|f|Fragestellungen|research question, issue|Die zentrale [Fragestellung] der Arbeit lautet …|The central question of the paper is …
-Gegenargument|n|Gegenargumente|counterargument|Ein wichtiges [Gegenargument] sind die hohen Kosten.|An important counterargument is the high cost.
 Gültigkeit|f|-|validity|Die [Gültigkeit] der Ergebnisse wird bezweifelt.|The validity of the results is doubted.
 Indiz|n|Indizien|indication, circumstantial evidence|Das ist ein deutliches [Indiz] für einen Wandel.|That is a clear indication of change.
 Interpretation|f|Interpretationen|interpretation|Seine [Interpretation] des Gedichts ist originell.|His interpretation of the poem is original.
@@ -38,7 +37,6 @@ Phänomen|n|Phänomene|phenomenon|Dieses [Phänomen] ist bisher kaum erforscht.|
 Prämisse|f|Prämissen|premise|Die gesamte Argumentation beruht auf einer falschen [Prämisse].|The whole argument rests on a false premise.
 Quellenangabe|f|Quellenangaben|citation, reference|Jedes Zitat braucht eine [Quellenangabe].|Every quotation needs a reference.
 Rückschluss|m|Rückschlüsse|inference, conclusion|Daraus lassen sich [Rückschlüsse] auf die Ursache ziehen.|Conclusions about the cause can be drawn from this.
-Schlussfolgerung|f|Schlussfolgerungen|conclusion|Welche [Schlussfolgerung] ziehen Sie daraus?|What conclusion do you draw from that?
 Sachverhalt|m|Sachverhalte|facts (of the matter)|Bitte schildern Sie den [Sachverhalt] genau.|Please describe the facts exactly.
 Stichprobe|f|Stichproben|sample, spot check|Die [Stichprobe] ist nicht repräsentativ.|The sample is not representative.
 Synthese|f|Synthesen|synthesis|Das Buch ist eine gelungene [Synthese] verschiedener Ansätze.|The book is a successful synthesis of different approaches.
@@ -109,7 +107,6 @@ Teilaspekt|m|Teilaspekte|partial aspect|Das ist nur ein [Teilaspekt] des Problem
 Trugschluss|m|Trugschlüsse|fallacy|Es ist ein [Trugschluss] zu glauben, Geld mache glücklich.|It's a fallacy to believe that money makes you happy.
 Umkehrschluss|m|Umkehrschlüsse|converse conclusion|Im [Umkehrschluss] heißt das, dass alle anderen haften.|Conversely, this means that everyone else is liable.
 Unschärfe|f|Unschärfen|vagueness, blur|Die begriffliche [Unschärfe] erschwert die Diskussion.|The conceptual vagueness makes discussion difficult.
-Vorgabe|f|Vorgaben|requirement, guideline|Wir müssen die gesetzlichen [Vorgaben] einhalten.|We have to comply with the legal requirements.
 Zielkonflikt|m|Zielkonflikte|conflict of objectives, trade-off|Zwischen Kosten und Qualität besteht ein [Zielkonflikt].|There is a trade-off between cost and quality.
 Zwiespalt|m|-|conflict, dilemma|Er befindet sich in einem inneren [Zwiespalt].|He is torn inside.
 Dilemma|n|Dilemmata|dilemma|Wir stecken in einem echten [Dilemma].|We're in a real dilemma.

@@ -3,7 +3,6 @@ window.VOCAB_MORE = window.VOCAB_MORE || [];
 VOCAB_MORE.push({ lv: 'C1', d: { v: `
 erzwingen|to force, compel|Die Opposition hat eine Abstimmung [erzwungen].|The opposition forced a vote.
 fahnden|to search (police)|Die Polizei [fahndet] nach dem Täter.|The police are searching for the perpetrator.
-fälschen|to forge, falsify|Die Dokumente wurden [gefälscht].|The documents were forged.
 feilschen|to haggle|Auf dem Markt wird um jeden Preis [gefeilscht].|At the market people haggle over every price.
 festigen|to consolidate, strengthen|Die Partei konnte ihre Position [festigen].|The party was able to consolidate its position.
 festschreiben|to stipulate, lay down|Die Regeln wurden im Vertrag [festgeschrieben].|The rules were laid down in the contract.
@@ -17,14 +16,12 @@ gönnen|to grant, not begrudge|Ich [gönne] ihr den Erfolg von Herzen.|I'm reall
 grübeln|to brood, ponder|Er [grübelt] die ganze Nacht über das Problem.|He broods over the problem all night.
 hadern|to be at odds with|Er [hadert] noch mit seinem Schicksal.|He is still at odds with his fate.
 hantieren|to fiddle, handle|Er [hantierte] nervös mit seinem Handy.|He fiddled nervously with his phone.
-heranziehen|to call upon, consult|Für das Gutachten wurden Experten [herangezogen].|Experts were consulted for the report.
 herausfordern|to challenge|Er hat den Weltmeister [herausgefordert].|He challenged the world champion.
 heraushalten|to keep out of|Aus diesem Streit will ich mich lieber [heraushalten].|I'd rather stay out of this dispute.
 herauskristallisieren|to emerge, crystallise|Nach langer Diskussion hat sich eine Lösung [herauskristallisiert].|After a long discussion a solution emerged.
 herunterspielen|to play down|Die Regierung hat das Problem [heruntergespielt].|The government played the problem down.
 hervorgehen|to emerge, follow (from)|Aus dem Bericht ist klar [hervorgegangen], wer verantwortlich war.|It emerged clearly from the report who was responsible.
 hinauslaufen|to amount to, come down to|Am Ende wird es auf einen Kompromiss [hinauslaufen].|In the end it will come down to a compromise.
-hinnehmen|to accept, put up with|Diese Entscheidung können wir nicht [hinnehmen].|We cannot accept this decision.
 hinterziehen|to evade (taxes)|Er hat Millionen an Steuern [hinterzogen].|He evaded millions in taxes.
 hinzuziehen|to call in, consult|Wir sollten einen Anwalt [hinzuziehen].|We should call in a lawyer.
 huldigen|to pay homage to|Das Publikum [huldigte] dem Star.|The audience paid homage to the star.
@@ -51,7 +48,6 @@ nachrüsten|to retrofit|Alte Autos müssen [nachgerüstet] werden.|Old cars have
 nahelegen|to suggest, recommend|Man hat ihm den Rücktritt [nahegelegt].|He was advised to resign.
 neutralisieren|to neutralise|Die Wirkung wird [neutralisiert].|The effect is neutralised.
 nötigen|to force, coerce|Er wurde zur Unterschrift [genötigt].|He was coerced into signing.
-offenlegen|to disclose|Die Firma muss ihre Zahlen [offenlegen].|The company has to disclose its figures.
 pochen|to insist on|Die Gewerkschaft [pocht] auf ihre Rechte.|The union insists on its rights.
 predigen|to preach|Er [predigt] Wasser und trinkt Wein.|He doesn't practise what he preaches.
 preisgeben|to reveal, give away|Er wollte seine Quelle nicht [preisgeben].|He didn't want to reveal his source.
@@ -77,7 +73,6 @@ schärfen|to sharpen|Der Kurs hat mein Bewusstsein für das Thema [geschärft].|
 scheitern|to fail|Die Verhandlungen sind [gescheitert].|The negotiations failed.
 schlichten|to settle, arbitrate|Ein Vermittler soll den Streit [schlichten].|A mediator is to settle the dispute.
 schmieden|to forge|Die Parteien [schmieden] eine Koalition.|The parties are forging a coalition.
-schonen|to spare, protect|Sie müssen Ihr Knie [schonen].|You must rest your knee.
 schöpfen|to draw, scoop|Er hat neuen Mut [geschöpft].|He took fresh courage.
 schüren|to stir up, fuel|Die Rede [schürt] Ängste.|The speech stirs up fears.
 schwelgen|to indulge, wallow|Sie [schwelgt] in Erinnerungen.|She is wallowing in memories.
@@ -105,7 +100,6 @@ trotzen|to defy|Die Wanderer [trotzten] dem Sturm.|The hikers defied the storm.
 überbrücken|to bridge|Die Zeit bis zur Rente muss [überbrückt] werden.|The time until retirement has to be bridged.
 übergehen|to pass over, ignore|Bei der Beförderung wurde sie [übergangen].|She was passed over for promotion.
 überhäufen|to shower, swamp|Man hat ihn mit Lob [überhäuft].|He was showered with praise.
-überschätzen|to overestimate|Er hat seine Fähigkeiten [überschätzt].|He overestimated his abilities.
 überschreiten|to exceed|Die Grenzwerte wurden [überschritten].|The limits were exceeded.
 überwältigen|to overwhelm|Die Freude hat sie [überwältigt].|She was overwhelmed with joy.
 überwiegen|to predominate|Die Vorteile [überwiegen].|The advantages outweigh the disadvantages.
@@ -117,7 +111,6 @@ unterstreichen|to underline, emphasise|Der Erfolg [unterstreicht] die Qualität 
 unterwerfen|to subject, subjugate|Alle Produkte werden einer Prüfung [unterworfen].|All products are subjected to testing.
 verabscheuen|to detest|Ich [verabscheue] Gewalt.|I detest violence.
 veralten|to become obsolete|Die Technik ist schnell [veraltet].|The technology quickly became obsolete.
-verbuchen|to record, book|Die Firma konnte einen Erfolg [verbuchen].|The company was able to record a success.
 vereinheitlichen|to standardise|Die Regeln sollen [vereinheitlicht] werden.|The rules are to be standardised.
 vereiteln|to thwart, foil|Die Polizei hat den Anschlag [vereitelt].|The police foiled the attack.
 verfälschen|to distort, falsify|Die Ergebnisse wurden [verfälscht].|The results were falsified.

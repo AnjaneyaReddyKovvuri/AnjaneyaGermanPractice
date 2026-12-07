@@ -53,7 +53,6 @@ einschätzen|to assess|Ich kann die Lage im Moment schwer [einschätzen].|I find
 einwenden|to object|Dagegen ist nichts [einzuwenden].|There's nothing to object to in that.
 entgegenwirken|to counteract|Man muss dieser Entwicklung [entgegenwirken].|This development must be counteracted.
 entkräften|to refute, invalidate|Es gelang ihr, die Vorwürfe zu [entkräften].|She managed to refute the accusations.
-entlarven|to expose, unmask|Der Betrüger wurde [entlarvt].|The fraudster was exposed.
 entnehmen|to take from, infer|Dem Bericht ist zu [entnehmen], dass die Kosten steigen.|It can be inferred from the report that costs are rising.
 entschärfen|to defuse|Die Lage konnte [entschärft] werden.|The situation was defused.
 entziehen|to withdraw, revoke|Ihm wurde der Führerschein [entzogen].|His driving licence was revoked.
@@ -62,7 +61,6 @@ erheben|to raise, levy; collect|Die Stadt [erhebt] eine Gebühr für das Parken.
 erlangen|to obtain, achieve|Er hat internationale Bekanntheit [erlangt].|He achieved international fame.
 ermessen|to gauge, assess|Das Ausmaß ist kaum zu [ermessen].|The extent can hardly be gauged.
 erschließen|to develop, open up|Neue Märkte sollen [erschlossen] werden.|New markets are to be opened up.
-erwägen|to consider|Wir [erwägen], das Büro zu schließen.|We are considering closing the office.
 etablieren|to establish|Die Methode hat sich [etabliert].|The method has become established.
 evaluieren|to evaluate|Das Programm wird regelmäßig [evaluiert].|The programme is evaluated regularly.
 fokussieren|to focus|Wir sollten uns auf das Wesentliche [fokussieren].|We should focus on the essentials.
@@ -91,7 +89,6 @@ minimieren|to minimise|Wir müssen das Risiko [minimieren].|We have to minimise 
 missbilligen|to disapprove of|Der Rat [missbilligte] das Verhalten des Ministers.|The council disapproved of the minister's conduct.
 mobilisieren|to mobilise|Die Partei konnte viele Wähler [mobilisieren].|The party was able to mobilise many voters.
 nachkommen|to comply with; follow|Er ist seiner Pflicht nicht [nachgekommen].|He did not fulfil his duty.
-nachvollziehen|to comprehend, follow|Ich kann deine Entscheidung gut [nachvollziehen].|I can fully understand your decision.
 offenbaren|to reveal|Die Krise hat große Schwächen [offenbart].|The crisis has revealed great weaknesses.
 optimieren|to optimise|Die Abläufe müssen [optimiert] werden.|The processes need to be optimised.
 plädieren|to plead, argue for|Sie [plädiert] für mehr Transparenz.|She argues for more transparency.
@@ -116,13 +113,11 @@ stagnieren|to stagnate|Die Löhne [stagnieren] seit Jahren.|Wages have been stag
 suggerieren|to suggest, imply|Die Werbung [suggeriert], dass das Produkt gesund ist.|The advert suggests that the product is healthy.
 thematisieren|to address, make a topic of|Der Film [thematisiert] die Folgen des Krieges.|The film addresses the consequences of the war.
 überblicken|to overlook, survey|Die Folgen sind noch nicht zu [überblicken].|The consequences cannot yet be assessed.
-überprüfen|to check, review|Die Angaben werden [überprüft].|The details are being checked.
 umgehen|to circumvent, avoid|Die Firma hat die Vorschriften [umgangen].|The company circumvented the regulations.
 umreißen|to outline|Kurz [umrissen] geht es um Folgendes.|In short, it's about the following.
 unterbinden|to stop, prevent|Die Behörden wollen den Handel [unterbinden].|The authorities want to stop the trade.
 untergraben|to undermine|Solche Aussagen [untergraben] das Vertrauen.|Such statements undermine trust.
 verankern|to anchor, enshrine|Das Recht ist im Grundgesetz [verankert].|The right is enshrined in the Basic Law.
-verfehlen|to miss|Die Regierung hat ihre Klimaziele [verfehlt].|The government missed its climate targets.
 vergegenwärtigen|to bring to mind, realise|Man muss sich die Dimension des Problems [vergegenwärtigen].|One has to realise the scale of the problem.
 verharmlosen|to trivialise|Die Gefahr wird oft [verharmlost].|The danger is often trivialised.
 verknüpfen|to link, combine|Die beiden Themen sind eng [verknüpft].|The two topics are closely linked.

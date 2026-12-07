@@ -12,7 +12,6 @@ Bonität|f|-|creditworthiness|Die Bank prüft die [Bonität] des Kunden.|The ban
 Dienstleister|m|Dienstleister|service provider|Wir arbeiten mit einem externen [Dienstleister] zusammen.|We work with an external service provider.
 Dividende|f|Dividenden|dividend|Die [Dividende] wurde erhöht.|The dividend was increased.
 Eigenkapital|n|-|equity|Die Bank verlangt 20 Prozent [Eigenkapital].|The bank requires 20 percent equity.
-Engpass|m|Engpässe|bottleneck, shortage|Es gibt einen [Engpass] bei Mikrochips.|There's a shortage of microchips.
 Entlassung|f|Entlassungen|dismissal, layoff|Der Konzern kündigte 2.000 [Entlassungen] an.|The group announced 2,000 layoffs.
 Ertrag|m|Erträge|yield, return|Die [Erträge] aus dem Geschäft sind gesunken.|The returns from the business have fallen.
 Etat|m|Etats|budget|Der [Etat] für Bildung wird aufgestockt.|The education budget is being increased.
@@ -44,7 +43,6 @@ Sanierung|f|Sanierungen|restructuring; renovation|Die [Sanierung] des Unternehme
 Schuldner|m|Schuldner|debtor|Der [Schuldner] kann nicht zahlen.|The debtor cannot pay.
 Spitzenposition|f|Spitzenpositionen|top position|Frauen sind in [Spitzenpositionen] unterrepräsentiert.|Women are under-represented in top positions.
 Subvention|f|Subventionen|subsidy|Die [Subventionen] für Kohle werden gestrichen.|Subsidies for coal are being cut.
-Tarifvertrag|m|Tarifverträge|collective agreement|Der neue [Tarifvertrag] gilt ab Januar.|The new collective agreement applies from January.
 Teuerung|f|Teuerungen|rise in prices|Die [Teuerung] trifft vor allem Geringverdiener.|The rise in prices hits low earners in particular.
 Überschuss|m|Überschüsse|surplus|Der Staat erzielte einen [Überschuss].|The state achieved a surplus.
 Umstrukturierung|f|Umstrukturierungen|restructuring|Die [Umstrukturierung] kostet Arbeitsplätze.|The restructuring is costing jobs.
@@ -138,7 +136,6 @@ Staatsverschuldung|f|-|national debt|Die [Staatsverschuldung] hat einen Rekord e
 Steuerhinterziehung|f|-|tax evasion|Er wurde wegen [Steuerhinterziehung] verurteilt.|He was convicted of tax evasion.
 Wohlfahrtsstaat|m|Wohlfahrtsstaaten|welfare state|Der [Wohlfahrtsstaat] stößt an seine Grenzen.|The welfare state is reaching its limits.
 Grundeinkommen|n|-|basic income|Ein bedingungsloses [Grundeinkommen] wird diskutiert.|An unconditional basic income is being discussed.
-Mindestlohn|m|Mindestlöhne|minimum wage|Der [Mindestlohn] wurde erhöht.|The minimum wage was raised.
 Lohnnebenkosten|f|Lohnnebenkosten|non-wage labour costs|Die [Lohnnebenkosten] sind in Deutschland hoch.|Non-wage labour costs are high in Germany.
 Altersarmut|f|-|poverty in old age|Viele Frauen sind von [Altersarmut] bedroht.|Many women are at risk of poverty in old age.
 Sozialleistung|f|Sozialleistungen|social benefit|Er ist auf [Sozialleistungen] angewiesen.|He depends on social benefits.

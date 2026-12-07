@@ -121,27 +121,16 @@ umgehen|to circumvent, avoid|Die Firma hat die Vorschriften [umgangen].|The comp
 umreißen|to outline|Kurz [umrissen] geht es um Folgendes.|In short, it's about the following.
 unterbinden|to stop, prevent|Die Behörden wollen den Handel [unterbinden].|The authorities want to stop the trade.
 untergraben|to undermine|Solche Aussagen [untergraben] das Vertrauen.|Such statements undermine trust.
-veranlassen|to arrange, prompt|Was hat Sie zu diesem Schritt [veranlasst]?|What prompted you to take this step?
 verankern|to anchor, enshrine|Das Recht ist im Grundgesetz [verankert].|The right is enshrined in the Basic Law.
-verfassen|to write, compose|Sie hat einen Bericht [verfasst].|She wrote a report.
 verfehlen|to miss|Die Regierung hat ihre Klimaziele [verfehlt].|The government missed its climate targets.
-verfolgen|to pursue, follow|Welches Ziel [verfolgen] Sie damit?|What goal are you pursuing with that?
 vergegenwärtigen|to bring to mind, realise|Man muss sich die Dimension des Problems [vergegenwärtigen].|One has to realise the scale of the problem.
 verharmlosen|to trivialise|Die Gefahr wird oft [verharmlost].|The danger is often trivialised.
 verknüpfen|to link, combine|Die beiden Themen sind eng [verknüpft].|The two topics are closely linked.
-vermitteln|to convey, mediate, arrange|Sie hat zwischen den Parteien [vermittelt].|She mediated between the parties.
-verschärfen|to tighten, aggravate|Die Gesetze wurden [verschärft].|The laws were tightened.
 verschleiern|to conceal, disguise|Die Firma hat ihre Verluste [verschleiert].|The company concealed its losses.
 verwerfen|to reject, discard|Der Plan wurde wieder [verworfen].|The plan was discarded again.
-verwirklichen|to realise, implement|Sie hat sich ihren Traum [verwirklicht].|She realised her dream.
 verzerren|to distort|Die Statistik [verzerrt] das Bild.|The statistics distort the picture.
-voraussetzen|to presuppose, require|Für diese Stelle wird Berufserfahrung [vorausgesetzt].|Professional experience is required for this position.
-vorbeugen|to prevent|Sport kann vielen Krankheiten [vorbeugen].|Sport can prevent many diseases.
-vorantreiben|to push forward|Die Regierung will die Digitalisierung [vorantreiben].|The government wants to push digitalisation forward.
 vorenthalten|to withhold|Man hat uns wichtige Informationen [vorenthalten].|Important information was withheld from us.
-vorwerfen|to accuse, reproach|Man hat ihm Betrug [vorgeworfen].|He was accused of fraud.
 wahren|to preserve, maintain|Sie konnte den Schein [wahren].|She managed to keep up appearances.
-wahrnehmen|to perceive; exercise (a right)|Er hat die Gefahr nicht [wahrgenommen].|He didn't perceive the danger.
 widerlegen|to refute|Die These wurde eindeutig [widerlegt].|The thesis was clearly refuted.
 widerspiegeln|to reflect, mirror|Das Wahlergebnis hat die Stimmung im Land [widergespiegelt].|The election result reflected the mood in the country.
 würdigen|to acknowledge, honour|Seine Verdienste wurden [gewürdigt].|His achievements were honoured.

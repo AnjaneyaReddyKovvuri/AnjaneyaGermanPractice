@@ -1,7 +1,6 @@
 // C1 – Verben (reflexiv, mit Präpositionen, gehoben)
 window.VOCAB_MORE = window.VOCAB_MORE || [];
 VOCAB_MORE.push({ lv: 'C1', d: { v: `
-sich abfinden|to come to terms with|Mit dieser Situation will ich mich nicht [abfinden].|I don't want to resign myself to this situation.
 sich abheben|to stand out|Das Produkt muss sich von der Konkurrenz [abheben].|The product has to stand out from the competition.
 sich abmühen|to struggle, toil|Er hat sich stundenlang mit der Aufgabe [abgemüht].|He struggled with the task for hours.
 sich anbiedern|to curry favour|Er versucht, sich beim Chef [anzubiedern].|He's trying to curry favour with the boss.
@@ -12,29 +11,22 @@ sich aufraffen|to pull oneself together|Ich konnte mich nicht zum Sport [aufraff
 sich ausmalen|to imagine, picture|Die Folgen kann man sich kaum [ausmalen].|One can hardly imagine the consequences.
 sich aussprechen|to speak out; talk things through|Die Mehrheit hat sich für den Plan [ausgesprochen].|The majority spoke out in favour of the plan.
 sich beugen|to bow to, submit|Die Firma hat sich dem Druck [gebeugt].|The company bowed to the pressure.
-sich beklagen|to complain|Sie hat sich über die Zustände [beklagt].|She complained about the conditions.
-sich bemühen|to make an effort|Wir [bemühen] uns um eine schnelle Lösung.|We are endeavouring to find a quick solution.
 sich berufen|to refer to, cite|Er [beruft] sich auf ein altes Gesetz.|He invokes an old law.
 sich besinnen|to reflect, remember|Die Partei sollte sich auf ihre Wurzeln [besinnen].|The party should remember its roots.
 sich bewahrheiten|to prove true|Die Befürchtungen haben sich [bewahrheitet].|The fears proved true.
 sich brüsten|to boast|Er [brüstet] sich mit seinen Erfolgen.|He boasts about his successes.
 sich distanzieren|to distance oneself|Die Partei hat sich von der Aussage [distanziert].|The party distanced itself from the statement.
 sich drücken|to shirk, dodge|Er [drückt] sich immer vor der Arbeit.|He always shirks work.
-sich eignen|to be suitable|Der Raum [eignet] sich gut für Konferenzen.|The room is well suited for conferences.
 sich einbringen|to contribute, get involved|Jeder sollte sich in das Projekt [einbringen].|Everyone should get involved in the project.
 sich einlassen|to get involved in, engage with|Auf solche Geschäfte [lasse] ich mich nicht ein.|I don't get involved in such deals.
-sich einmischen|to interfere|Ich möchte mich nicht in eure Angelegenheiten [einmischen].|I don't want to interfere in your affairs.
 sich enthalten|to abstain|Zwei Abgeordnete haben sich der Stimme [enthalten].|Two MPs abstained.
 sich entfalten|to unfold, develop|Hier können sich Talente frei [entfalten].|Here talents can develop freely.
 sich entpuppen|to turn out to be|Der Plan [entpuppte] sich als Fehlschlag.|The plan turned out to be a failure.
 sich erübrigen|to be unnecessary|Damit [erübrigt] sich jede weitere Diskussion.|That makes any further discussion unnecessary.
-sich erweisen|to prove (to be)|Die Entscheidung hat sich als richtig [erwiesen].|The decision proved to be right.
 sich fügen|to submit, comply|Er musste sich der Entscheidung [fügen].|He had to submit to the decision.
-sich gedulden|to be patient|Bitte [gedulden] Sie sich einen Moment.|Please be patient for a moment.
 sich hineinversetzen|to put oneself in sb's position|Versuch dich in ihre Lage [hineinzuversetzen].|Try to put yourself in her position.
 sich hüten|to beware|Ich werde mich [hüten], das zu sagen.|I'll take good care not to say that.
 sich häufen|to pile up, accumulate|In letzter Zeit [häufen] sich die Beschwerden.|Complaints have been piling up recently.
-sich irren|to be mistaken|Da [irren] Sie sich gewaltig.|You're very much mistaken there.
 sich klammern|to cling|Er [klammert] sich an die letzte Hoffnung.|He clings to the last hope.
 sich mäßigen|to moderate oneself|Bitte [mäßigen] Sie sich im Ton!|Please moderate your tone!
 sich niederschlagen|to be reflected (in)|Die Krise hat sich in den Zahlen [niedergeschlagen].|The crisis has been reflected in the figures.
@@ -45,27 +37,21 @@ sich regen|to stir|Gegen den Plan [regt] sich Widerstand.|Resistance to the plan
 sich richten|to be guided by; be directed at|Der Preis [richtet] sich nach der Nachfrage.|The price depends on demand.
 sich scheuen|to shy away from|Er [scheut] sich nicht, Kritik zu üben.|He doesn't shy away from criticising.
 sich sträuben|to resist, balk|Die Firma [sträubt] sich gegen die Reform.|The company is resisting the reform.
-sich täuschen|to be mistaken|Wenn ich mich nicht [täusche], kenne ich Sie.|If I'm not mistaken, I know you.
 sich überschneiden|to overlap|Die beiden Termine [überschneiden] sich.|The two appointments overlap.
 sich verantworten|to answer for|Er muss sich vor Gericht [verantworten].|He has to answer to a court.
 sich verausgaben|to overexert oneself|Beim Marathon hat er sich völlig [verausgabt].|He completely exhausted himself in the marathon.
 sich verbürgen|to vouch for|Für seine Ehrlichkeit kann ich mich [verbürgen].|I can vouch for his honesty.
 sich verfangen|to get caught|Der Vogel hat sich im Netz [verfangen].|The bird got caught in the net.
 sich vergewissern|to make sure|Ich habe mich [vergewissert], dass die Tür zu ist.|I made sure the door was closed.
-sich verhalten|to behave|Wie soll ich mich in dieser Situation [verhalten]?|How should I behave in this situation?
 sich verheddern|to get tangled up|Er hat sich in Widersprüchen [verheddert].|He got tangled up in contradictions.
 sich verlagern|to shift|Der Schwerpunkt hat sich [verlagert].|The focus has shifted.
 sich vermehren|to multiply|Die Bakterien [vermehren] sich schnell.|The bacteria multiply quickly.
 sich verschulden|to get into debt|Viele Studenten haben sich [verschuldet].|Many students have got into debt.
-sich verständigen|to communicate; agree|Wir haben uns auf einen Kompromiss [verständigt].|We agreed on a compromise.
 sich versteifen|to insist stubbornly|Er hat sich auf diese Idee [versteift].|He has fixated on this idea.
 sich vertiefen|to become absorbed; deepen|Sie hat sich in das Buch [vertieft].|She became absorbed in the book.
-sich vertragen|to get on; be compatible|Die beiden Medikamente [vertragen] sich nicht.|The two drugs aren't compatible.
 sich verwahren|to protest against|Ich [verwahre] mich gegen diese Unterstellung.|I protest against this insinuation.
 sich vollziehen|to take place|Der Wandel [vollzieht] sich langsam.|The change is taking place slowly.
 sich wappnen|to arm oneself, prepare|Wir müssen uns gegen die Krise [wappnen].|We have to prepare ourselves for the crisis.
-sich widmen|to devote oneself|Sie [widmet] sich ganz der Forschung.|She devotes herself entirely to research.
-sich zurückziehen|to withdraw|Er hat sich aus der Politik [zurückgezogen].|He has withdrawn from politics.
 sich zusammensetzen|to be composed of|Das Gremium wird sich aus unabhängigen Experten [zusammensetzen].|The panel will be composed of independent experts.
 abfedern|to cushion|Die Hilfen sollen die Härten [abfedern].|The aid is intended to cushion the hardship.
 abhandeln|to deal with, treat|Das Thema wird im zweiten Kapitel [abgehandelt].|The topic is dealt with in the second chapter.

@@ -305,23 +305,5 @@ Anna: Morgen früh. Wenn dann alles grün ist, kannst du den Pull Request mergen
        ['Wann schaut Anna nochmal drüber?', 'Morgen früh', 'Heute Abend', 'Nächste Woche']] },
 ];
 
-// ---- parse ----
-const L = s => s.split('\n').map(x => x.trim()).filter(Boolean);
-const ART = { m: 'der', f: 'die', n: 'das' };
-const vocab = L(VOCAB).map(l => {
-  const f = l.split('|'); const topic = f[0], pos = f[1]; let it;
-  if (pos === 'n') { const [, , word, g, pl, en, ex, exEn] = f; it = { word, gender: g, plural: pl === '-' ? null : pl, en, ex, exEn, de: ART[g] + ' ' + word }; }
-  else { const [, , word, en, ex, exEn] = f; it = { word, en, ex, exEn, de: word }; }
-  Object.assign(it, { pos, topic, level: 'IT', id: 'it:' + topic + ':' + it.word });
-  const m = it.ex.match(/\[([^\]]+)\]/); it.blank = m ? m[1] : it.word; it.exPlain = it.ex.replace(/[\[\]]/g, '');
-  return it;
-});
-const phrases = L(PHRASES).map(l => { const [topic, de, en] = l.split('|'); return { topic, de, en, id: 'itp:' + de.slice(0, 40) }; });
-const talks = L(TALKS).map(l => { const [topic, who, says, hint, model] = l.split('|'); return { topic, who, says, hint, model, id: 'itt:' + says.slice(0, 40) }; });
-const dialogs = DIALOGS.map(d => {
-  const lines = L(d.lines).map(x => { const i = x.indexOf(':'); return { who: x.slice(0, i).trim(), text: x.slice(i + 1).trim() }; });
-  const speakers = [...new Set(lines.map(x => x.who))];
-  return Object.assign({}, d, { lines, speakers, id: 'itd:' + d.title });
-});
-window.IT = { TOPICS, vocab, phrases, talks, dialogs };
+(window.SECTOR_DEFS = window.SECTOR_DEFS || []).push({ key: 'it', name: '💻 IT & Software', TOPICS, VOCAB, PHRASES, TALKS, DIALOGS });
 })();

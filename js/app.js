@@ -151,7 +151,7 @@ document.addEventListener('mousedown', e => {
 const MODULES = [
   { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
   { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
-  { id: 'it', icon: '💼', t: 'IT & Beruf', d: 'Projekte, Deadlines, Stundenzettel, Management, Architektur, Betrieb – hören & sprechen' },
+  { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
   { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
@@ -562,14 +562,16 @@ function favMenu() {
 }
 
 // ================= IT & Beruf =================
-let itTopic = store.get('itTopic', 'all');
-const inTopic = x => itTopic === 'all' || x.topic === itTopic;
+let itTopic = store.get('itTopic', 'all'), itSector = store.get('itSector', 'it');
+const secOf = t => window.IT.TOPIC_SECTOR[t];
+const inTopic = x => secOf(x.topic) === itSector && (itTopic === 'all' || x.topic === itTopic);
+const secName = () => (window.IT.SECTORS.find(x => x.key === itSector) || {}).name || '';
 function phraseQ(p, mode) {
   const kind = mode === 'mixed' ? rnd(['listen', 'dict', 'order', 'say']) : mode;
   const base = { key: p.id, level: 'IT', sum: esc(p.de) + ` <span class="muted">– ${esc(p.en)}</span>`, sumSay: p.de,
     reveal: `<div class="ex">${star(p.id)} ${esc(p.de)} ${spk(p.de)}<div class="en">${esc(p.en)}</div></div>` };
   if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: '🎧 Hör zu: Was bedeutet das?', play: p.de, playOnly: true,
-    prompt: `<div class="sent"><span class="hid">${esc(p.de)}</span></div>`, options: distinct(p.en, window.IT.phrases.map(x => x.en)), answer: p.en });
+    prompt: `<div class="sent"><span class="hid">${esc(p.de)}</span></div>`, options: distinct(p.en, window.IT.phrases.filter(x => secOf(x.topic) === secOf(p.topic)).map(x => x.en)), answer: p.en });
   if (kind === 'dict') return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.de, playOnly: true, target: p.de });
   if (kind === 'order') return Object.assign(base, { kind: 'order', head: '🧱 Bau den Satz', prompt: `<div class="en">${esc(p.en)}</div>`, tokens: p.de.split(' '), sayAfter: p.de });
   if (kind === 'shadow') return Object.assign(base, { kind: 'speak', head: '🗣️ Hör zu und sprich nach', play: p.de,
@@ -585,10 +587,14 @@ function talkQ(t) {
 }
 function itMenu() {
   const T = window.IT.TOPICS;
+  if (!window.IT.SECTORS.some(x => x.key === itSector)) itSector = 'it';
+  if (itTopic !== 'all' && secOf(itTopic) !== itSector) itTopic = 'all';
   const cnt = arr => arr.filter(inTopic).length;
-  const chips = `<div class="chips" id="itT"><button class="chip ${itTopic === 'all' ? 'on' : ''}" data-t="all">Alle Themen</button>${Object.entries(T).map(([k, v]) => `<button class="chip ${itTopic === k ? 'on' : ''}" data-t="${k}">${v}</button>`).join('')}</div>`;
+  const sec = window.IT.SECTORS.find(x => x.key === itSector);
+  const chips = `<p class="small muted"><b>Branche</b></p><div class="chips" id="itS">${window.IT.SECTORS.map(x => `<button class="chip ${itSector === x.key ? 'on' : ''}" data-s="${x.key}">${x.name}</button>`).join('')}</div>
+    <p class="small muted"><b>Thema</b></p><div class="chips" id="itT"><button class="chip ${itTopic === 'all' ? 'on' : ''}" data-t="all">Alle Themen</button>${sec.topics.map(k => `<button class="chip ${itTopic === k ? 'on' : ''}" data-t="${k}">${T[k]}</button>`).join('')}</div>`;
   const R = (title, pool, mk, key) => () => { const f = () => { const p = pool().filter(inTopic); if (!p.length) return toast('Keine Inhalte für dieses Thema.'); run(title, pickN(p, S.len, key).map(mk), f); }; f(); };
-  menu('💼 IT & Beruf', `Deutsch im Software-Alltag. Thema wählen, dann üben. <span class="muted small">${cnt(window.IT.dialogs)} Dialoge · ${cnt(window.IT.talks)} Sprechsituationen · ${cnt(window.IT.phrases)} Redemittel · ${cnt(window.IT.vocab)} Fachwörter</span>`, [
+  menu('💼 Beruf & Branchen', `Deutsch im Berufsalltag: Branche und Thema wählen, dann üben. <b>${secName()}</b> – <span class="muted small">${cnt(window.IT.dialogs)} Dialoge · ${cnt(window.IT.talks)} Sprechsituationen · ${cnt(window.IT.phrases)} Redemittel · ${cnt(window.IT.vocab)} Fachwörter</span>`, [
     { t: '🎭 Dialoge & Rollenspiele', d: 'Echte Gespräche mit mehreren Stimmen hören, Fragen beantworten, dann selbst eine Rolle sprechen', f: itDialogs },
     { t: '🗣️ Sprechen: Antworte im Gespräch', d: 'Chef, Kollegin oder Betrieb fragt dich etwas – du antwortest per Mikrofon', f: R('Sprechsituationen', () => window.IT.talks, talkQ, x => x.id) },
     { t: '💬 Redemittel gemischt', d: 'Hören, Diktat, Satzbau, auf Deutsch sagen', f: R('Redemittel', () => window.IT.phrases, p => phraseQ(p, 'mixed'), x => x.id) },
@@ -596,10 +602,11 @@ function itMenu() {
     { t: '📝 Redemittel-Diktat', f: R('Redemittel-Diktat', () => window.IT.phrases, p => phraseQ(p, 'dict'), x => x.id) },
     { t: '🔁 Nachsprechen (Shadowing)', d: 'Hören und mit dem Mikrofon nachsprechen', f: R('Nachsprechen', () => window.IT.phrases, p => phraseQ(p, 'shadow'), x => x.id) },
     { t: '🌍 Auf Deutsch sagen', d: 'Englischer Satz → du sagst/schreibst ihn auf Deutsch', f: R('Auf Deutsch sagen', () => window.IT.phrases, p => phraseQ(p, 'say'), x => x.id) },
-    { t: '🔤 Fachwortschatz', d: 'IT-Wörter: Hören, Wählen, Schreiben', f: R('IT-Fachwortschatz', () => window.IT.vocab, it => vqFor(it, VMODES.mixed), x => x.id) },
+    { t: '🔤 Fachwortschatz', d: 'Fachwörter der Branche: Hören, Wählen, Schreiben', f: R('Fachwortschatz', () => window.IT.vocab, it => vqFor(it, VMODES.mixed), x => x.id) },
     { t: '📖 Übersicht', d: 'Alle Wörter & Redemittel zum Anhören und Markieren (☆)', f: itOverview },
   ], chips);
   $$('#itT .chip').forEach(b => b.onclick = () => { itTopic = b.dataset.t; store.set('itTopic', itTopic); itMenu(); });
+  $$('#itS .chip').forEach(b => b.onclick = () => { itSector = b.dataset.s; itTopic = 'all'; store.set('itSector', itSector); store.set('itTopic', 'all'); itMenu(); });
 }
 function itDialogs() {
   const ds = window.IT.dialogs.filter(inTopic);
@@ -672,8 +679,8 @@ function rolePlay(d, me) {
   step();
 }
 function itOverview() {
-  const T = window.IT.TOPICS, topics = Object.keys(T).filter(k => itTopic === 'all' || k === itTopic);
-  view(`<section class="card"><h2>📖 IT & Beruf – Übersicht</h2><p class="muted small">☆ = auf die Merkliste setzen</p>${topics.map(k => `<h3>${T[k]}</h3>
+  const T = window.IT.TOPICS, topics = Object.keys(T).filter(k => secOf(k) === itSector && (itTopic === 'all' || k === itTopic));
+  view(`<section class="card"><h2>📖 ${secName()} – Übersicht</h2><p class="muted small">☆ = auf die Merkliste setzen</p>${topics.map(k => `<h3>${T[k]}</h3>
     <table class="wl">${window.IT.vocab.filter(x => x.topic === k).map(x => `<tr><td>${star(x.id)} <b>${esc(x.de)}</b> ${spk(x.de)}${x.plural ? `<div class="muted small">Pl. die ${esc(x.plural)}</div>` : ''}</td><td>${esc(x.en)}</td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}</td></tr>`).join('')}</table>
     <p><b>Redemittel</b></p><table class="wl">${window.IT.phrases.filter(x => x.topic === k).map(x => `<tr><td>${esc(x.de)} ${spk(x.de)}</td><td class="muted">${esc(x.en)}</td></tr>`).join('')}</table>`).join('')}
     <button class="btn" id="b">← Zurück</button></section>`);
@@ -1177,7 +1184,7 @@ function reviewStart() {
 function wordList() {
   view(`<section class="card"><h2>🔎 Wortliste</h2>
     <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"><select id="fp"><option value="">Alle Wortarten</option><option value="n">Nomen</option><option value="v">Verben</option><option value="adj">Adjektive</option><option value="adv">Adverbien</option></select>
-    <select id="fl"><option value="">Meine Niveaus (${S.levels.join('+')})</option>${G.LEVELS.map(l => `<option>${l}</option>`).join('')}<option value="IT">IT & Beruf</option></select>
+    <select id="fl"><option value="">Meine Niveaus (${S.levels.join('+')})</option>${G.LEVELS.map(l => `<option>${l}</option>`).join('')}<option value="IT">Beruf & Branchen</option></select>
     <label class="ck" style="width:auto"><input type="checkbox" id="ff"> nur ⭐ Merkliste</label></div>
     <p class="muted small">Klicke ☆, um ein Wort auf deine Merkliste zu setzen.</p>
     <div id="cnt" class="muted small"></div><table class="wl" id="wl"></table></section>`);

@@ -152,6 +152,7 @@ const MODULES = [
   { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
   { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
   { id: 'it', icon: '💼', t: 'IT & Beruf', d: 'Projekte, Deadlines, Stundenzettel, Management, Architektur, Betrieb – hören & sprechen' },
+  { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
   { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
@@ -219,7 +220,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -678,6 +679,82 @@ function itOverview() {
   $('#b').onclick = itMenu;
 }
 
+// ================= Redewendungen (idioms) =================
+let _idioms = null;
+function IDIOMS() {
+  if (_idioms) return _idioms;
+  const seen = new Set(); _idioms = [];
+  for (const block of (window.IDIOMS_RAW || [])) for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+    const f = l.split('|'); if (f.length < 7) continue;
+    const [raw, lit, en, deExp, ex, exEn, level] = f;
+    const de = raw.replace(/[\[\]]/g, ''); if (seen.has(de)) continue; seen.add(de);
+    const m = raw.match(/\[([^\]]+)\]/);
+    _idioms.push({ id: 'id:' + de, raw, de, lit, en, deExp, ex, exEn, level: level.trim(), key: m ? m[1] : '' });
+  }
+  return _idioms;
+}
+let idLv = store.get('idiomLv', 'all');
+const idPool = () => IDIOMS().filter(d => idLv === 'all' || d.level === idLv);
+const idInfo = d => `<div class="winfo">${star(d.id)} <b>${esc(d.de)}</b> ${spk(d.de)} <span class="lvbadge">${d.level}</span></div>
+  <div><b>Bedeutung:</b> ${esc(d.en)}</div><div class="muted small">Wörtlich: „${esc(d.lit)}“</div>
+  <div class="small">🇩🇪 ${esc(d.deExp)} ${spk(d.deExp)}</div>
+  <div class="ex">${esc(d.ex)} ${spk(d.ex)}<div class="en">${esc(d.exEn)}</div></div>`;
+function idiomQ(d, mode) {
+  let kind = mode === 'mixed' ? rnd(['listen', 'meaning', 'pick', 'gap', 'context', 'listen', 'context']) : mode;
+  if ((kind === 'gap' || kind === 'gapt') && !d.key) kind = 'meaning';
+  const all = IDIOMS();
+  const base = { key: d.id, level: d.level, reveal: idInfo(d), sum: esc(d.de) + ` <span class="muted">– ${esc(d.en)}</span>`, sumSay: d.de };
+  if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: '🎧 Hör zu: Was bedeutet diese Redewendung?', play: d.de, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(d.de)}</span></div>`, options: distinct(d.en, all.map(x => x.en)), answer: d.en });
+  if (kind === 'meaning') return Object.assign(base, { kind: 'mc', head: 'Was bedeutet das?', play: d.de,
+    prompt: `<div class="sent"><b>${hideIf(esc(d.de), S.audioFirst)}</b></div>`, options: distinct(d.en, all.map(x => x.en)), answer: d.en });
+  if (kind === 'pick') return Object.assign(base, { kind: 'mc', head: 'Welche Redewendung passt?',
+    prompt: `<div class="sent en">${esc(d.en)}</div><div class="muted small">🇩🇪 ${esc(d.deExp)} ${spk(d.deExp)}</div>`, options: distinct(d.de, all.map(x => x.de)), answer: d.de, sayAfter: d.de });
+  if (kind === 'gap' && d.key) return Object.assign(base, { kind: 'mc', head: 'Ergänze die Redewendung', play: d.de,
+    prompt: `<div class="sent">${gapOf(d.raw)}</div><div class="en">${esc(d.en)}</div>`, options: distinct(d.key, all.map(x => x.key).filter(Boolean)), answer: d.key, sayAfter: d.de });
+  if (kind === 'gapt' && d.key) return Object.assign(base, { kind: 'type', head: 'Schreib das fehlende Wort', play: d.de, playOnly: true,
+    prompt: `<div class="sent">${gapOf(d.raw)}</div><div class="en">${esc(d.en)}</div>`, accept: [d.key], sayAnswer: d.de, ph: 'Das fehlende Wort …' });
+  if (kind === 'context') return Object.assign(base, { kind: 'mc', head: '🎧 Hör den Satz: Was ist gemeint?', play: d.ex, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(d.ex)}</span></div>`, options: distinct(d.en, all.map(x => x.en)), answer: d.en });
+  if (kind === 'dict') return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: d.ex, playOnly: true, target: d.ex });
+  if (kind === 'shadow') return Object.assign(base, { kind: 'speak', head: '🔁 Hör zu und sprich nach', play: d.ex,
+    prompt: `<div class="sent">${hideIf(esc(d.ex), S.audioFirst)}</div><div class="en small">${esc(d.exEn)}</div>`, target: d.ex });
+  return Object.assign(base, { kind: 'free', mic: true, head: '🗣️ Benutze die Redewendung', prompt: `<div class="sent en">${esc(d.exEn)}</div><div class="note">Benutze: <b>${esc(d.de)}</b> ${spk(d.de)}</div>`,
+    target: d.ex, model: d.ex, modelEn: d.exEn, sayAfter: d.ex, ph: 'Sag (🎤) oder schreib den Satz auf Deutsch …' });
+}
+function idiomMenu() {
+  const lvs = ['all', 'B1', 'B2', 'C1'];
+  const chips = `<div class="chips" id="idLv">${lvs.map(l => `<button class="chip ${idLv === l ? 'on' : ''}" data-l="${l}">${l === 'all' ? 'Alle' : l}</button>`).join('')}</div>`;
+  const R = (title, mode, pool = idPool) => () => { const f = () => { const p = pool(); if (!p.length) return toast('Keine Redewendungen ausgewählt.'); run(title, pickN(p, S.len, x => x.id).map(d => idiomQ(d, mode)), f); }; f(); };
+  const favCnt = IDIOMS().filter(d => FAV.has(d.id)).length;
+  menu('🦜 Redewendungen', `${IDIOMS().length} deutsche Redewendungen mit englischer Bedeutung, deutscher Erklärung und Beispielsatz – alles mit Audio. <span class="muted small">Auswahl: ${idPool().length}</span>`, [
+    { t: '🎲 Gemischt', d: 'Hören, Bedeutung, Lücke, Kontext', f: R('Redewendungen gemischt', 'mixed') },
+    { t: '🎧 Hören → Bedeutung', d: 'Redewendung nur hören, Bedeutung wählen', f: R('Hören → Bedeutung', 'listen') },
+    { t: '🗨️ Im Kontext hören', d: 'Beispielsatz hören: Was ist gemeint?', f: R('Im Kontext', 'context') },
+    { t: '🇬🇧 → 🇩🇪 Welche Redewendung?', d: 'Bedeutung lesen, passende Redewendung wählen', f: R('Welche Redewendung?', 'pick') },
+    { t: '🧩 Lücke ergänzen', d: 'Das Schlüsselwort fehlt (Auswahl)', f: R('Lücke ergänzen', 'gap') },
+    { t: '⌨️ Lücke schreiben', d: 'Hören und das fehlende Wort tippen', f: R('Lücke schreiben', 'gapt') },
+    { t: '📝 Diktat', d: 'Beispielsätze hören und schreiben', f: R('Diktat Redewendungen', 'dict') },
+    { t: '🔁 Nachsprechen', d: 'Beispielsatz hören und nachsprechen (Mikrofon)', f: R('Nachsprechen', 'shadow') },
+    { t: '🗣️ Selbst benutzen', d: 'Englischen Satz mit der Redewendung auf Deutsch sagen', f: R('Selbst benutzen', 'say') },
+    { t: `⭐ Meine Redewendungen (${favCnt})`, d: 'Nur markierte Redewendungen üben', f: R('Meine Redewendungen', 'mixed', () => IDIOMS().filter(d => FAV.has(d.id))) },
+    { t: '📖 Alle Redewendungen', d: 'Liste mit Suche, Audio und Erklärung', f: idiomList },
+  ], chips);
+  $$('#idLv .chip').forEach(b => b.onclick = () => { idLv = b.dataset.l; store.set('idiomLv', idLv); idiomMenu(); });
+}
+function idiomList() {
+  view(`<section class="card"><h2>📖 Redewendungen</h2>
+    <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"><label class="ck" style="width:auto"><input type="checkbox" id="ff"> nur ⭐</label></div>
+    <div id="cnt" class="muted small"></div><div id="il"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value), ff = $('#ff').checked;
+    const rows = idPool().filter(d => (!ff || FAV.has(d.id)) && (!q || norm(d.de + ' ' + d.en + ' ' + d.lit).includes(q)));
+    $('#cnt').textContent = rows.length + ' Redewendungen';
+    $('#il').innerHTML = rows.map(d => `<div class="card inner">${idInfo(d)}</div>`).join('');
+  };
+  $('#q').oninput = draw; $('#ff').onchange = draw; $('#b').onclick = idiomMenu; draw();
+}
+
 // ================= Conjugation =================
 const TENSE_GROUPS = ['praes', 'praet', 'perf', 'plusq', 'fut1', 'fut2', 'k2', 'k2v', 'k1', 'imp', 'pass_praes', 'pass_praet', 'pass_perf'];
 function tenseTable(v, t, hi) {
@@ -940,6 +1017,7 @@ function reviewStart() {
   ALLV().forEach(it => byKey[it.id] = () => vqFor(it, VMODES.mixed));
   window.IT.phrases.forEach(p => byKey[p.id] = () => phraseQ(p, 'mixed'));
   window.IT.talks.forEach(t => byKey[t.id] = () => talkQ(t));
+  IDIOMS().forEach(d => byKey[d.id] = () => idiomQ(d, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));

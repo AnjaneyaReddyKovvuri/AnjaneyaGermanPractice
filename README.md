@@ -18,11 +18,15 @@ Wortschatz (MC, gaps, articles, plurals, writing, dictation, flashcards) · Hör
 comprehension, gap dictation, numbers/prices/times/dates/phone numbers, listening texts, shadowing) ·
 Konjugation (13 tenses/moods incl. Konjunktiv I/II and passive, typed and by ear) · Adjektivendungen ·
 Präpositionen & Kasus · Verben mit Präpositionen · Konjunktionen & Satzbau · Schreiben · Fehler wiederholen
-(spaced repetition) · Wortliste · Verbtabellen · Fortschritt (export/import).
+(spaced repetition) · Synonyme (same meaning, other words: register + nuance) · Wortliste · Verbtabellen · Fortschritt & Niveau-Check (% covered per word type and level, readiness for B1/B2/C1, export/import).
 
 ## Add your own words
 Append lines to `js/data_vocab.js` (format is documented at the top of the file), e.g.
 `Anliegen|n|Anliegen|concern|Was ist Ihr [Anliegen]?|What is your concern?`
 Verbs for conjugation drills go in `VERBS_RAW` in `js/data_grammar.js`.
+
+Synonym groups live in `js/synonyms/*.js` (format at the top of `syn_verben.js`):
+`# to decide|v|B1` followed by lines like `beschließen|formell|a group decides officially|Der Rat hat [beschlossen] …|The council decided …`.
+Every word in the app also gets automatic "same English translation" hints.
 
 Progress is stored in the browser's localStorage (use Fortschritt → export to back it up).

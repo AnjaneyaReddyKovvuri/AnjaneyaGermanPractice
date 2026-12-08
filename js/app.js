@@ -153,6 +153,7 @@ const MODULES = [
   { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
   { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
   { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
+  { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
@@ -164,7 +165,7 @@ const MODULES = [
   { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
   { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
   { id: 'table', icon: '📋', t: 'Verbtabellen', d: 'Komplette Konjugationstabellen zum Anhören' },
-  { id: 'stats', icon: '📈', t: 'Fortschritt', d: 'Statistik und Lernstand' },
+  { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an B1, B2, C1?' },
 ];
 
 function home() {
@@ -221,7 +222,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -411,26 +412,31 @@ function distinct(correct, candidates, n = 3) {
   return shuffle([correct, ...out]);
 }
 const exBlock = it => `<div class="ex">${esc(it.exPlain)} ${spk(it.exPlain)}<div class="en">${esc(it.exEn)} ${spk(it.exEn, 'en')}</div></div>`;
-const wordInfo = it => `<div class="winfo">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)} – ${esc(it.en)}${it.pos === 'n' ? `<span class="muted"> · Plural: ${it.plural ? 'die ' + esc(it.plural) : '—'}</span>` : ''}</div>${exBlock(it)}`;
+const wordInfo = it => `<div class="winfo">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)} – ${esc(it.en)}${it.pos === 'n' ? `<span class="muted"> · Plural: ${it.plural ? 'die ' + esc(it.plural) : '—'}</span>` : ''}</div>${exBlock(it)}${synHtml(it)}`;
 const poolOf = it => it.topic ? window.IT.vocab : G.VOCAB;
 const POSLBL = { n: 'Nomen', v: 'Verb', adj: 'Adjektiv', adv: 'Adverb' };
+// distractors for meaning questions: same word type, but never a synonym of the answer (shared English gloss or same synonym group)
+function mcPool(it) {
+  const gl = new Set(glossesOf(it)), grp = new Set(curatedFor(it).flatMap(g => g.members.map(m => synKey(m.w))));
+  return poolOf(it).filter(x => x.pos === it.pos && x !== it && !grp.has(synKey(x.word)) && !glossesOf(x).some(g => gl.has(g)));
+}
 
 // ================= Vocabulary =================
 const VQ = {
   mc_de_en(it) {
     return { kind: 'mc', head: 'Was bedeutet das?', play: it.de, level: it.level,
       prompt: `<div class="big">${hideIf(esc(it.de), S.audioFirst)}</div><div class="sub">${POSLBL[it.pos]}</div>`,
-      options: distinct(it.en, poolOf(it).filter(x => x.pos === it.pos).map(x => x.en)), answer: it.en, reveal: wordInfo(it) };
+      options: distinct(it.en, mcPool(it).map(x => x.en)), answer: it.en, reveal: wordInfo(it) };
   },
   mc_en_de(it) {
     return { kind: 'mc', head: 'Wie sagt man das auf Deutsch?', level: it.level,
       prompt: `<div class="big en">${esc(it.en)}</div><div class="sub">${POSLBL[it.pos]}</div>`,
-      options: distinct(it.de, poolOf(it).filter(x => x.pos === it.pos).map(x => x.de)), answer: it.de, sayAfter: it.de, reveal: wordInfo(it) };
+      options: distinct(it.de, mcPool(it).map(x => x.de)), answer: it.de, sayAfter: it.de, reveal: wordInfo(it) };
   },
   listen_mean(it) {
     return { kind: 'mc', head: '🎧 Hör zu: Was bedeutet das Wort?', play: it.de, playOnly: true, level: it.level,
       prompt: `<div class="big"><span class="hid">${esc(it.de)}</span></div>`,
-      options: distinct(it.en, poolOf(it).filter(x => x.pos === it.pos).map(x => x.en)), answer: it.en, reveal: wordInfo(it) };
+      options: distinct(it.en, mcPool(it).map(x => x.en)), answer: it.en, reveal: wordInfo(it) };
   },
   listen_sentence(it) {
     return { kind: 'mc', head: '🎧 Hör zu: Was bedeutet der Satz?', play: it.exPlain, playOnly: true, level: it.level,
@@ -907,6 +913,146 @@ function idiomList() {
   $('#q').oninput = draw; $('#ff').onchange = draw; $('#b').onclick = idiomMenu; draw();
 }
 
+// ================= Synonyme (same meaning, other words) =================
+// Curated groups (js/synonyms/*.js) with register + nuance, plus automatic hints: words whose English gloss is identical.
+const REG = { neutral: 'neutral', formell: 'formell', 'umgs.': 'umgangssprachlich', gehoben: 'gehoben', 'vulgär': 'derb' };
+const REG_Q = { neutral: 'neutral (Standardsprache)', formell: 'formell (Amts-/Geschäftssprache)', 'umgs.': 'umgangssprachlich', gehoben: 'gehoben (literarisch/Schriftsprache)', 'vulgär': 'derb / vulgär' };
+const regBadge = r => r && r !== 'neutral' ? `<span class="reg reg-${r.replace(/\W/g, '')}" title="${esc(REG_Q[r] || r)}">${esc(REG[r] || r)}</span>` : '';
+const synKey = w => String(w).toLowerCase().replace(/^(der|die|das)\s+/, '').replace(/^sich\s+/, '').trim();
+const synKeys = w => { const k = synKey(w), out = [k]; const m = k.match(/^(\S+)\s+(um|an|auf|mit|über|zu|vor|für|nach)$/); if (m) out.push(m[1]); return out; };
+let _syn = null;
+function SYN() {
+  if (_syn) return _syn;
+  const groups = [], byKey = {};
+  for (const block of (window.SYN_RAW || [])) {
+    let g = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) {
+        const [en, pos, level] = l.slice(1).trim().split('|');
+        g = { id: 'sg:' + pos + ':' + en, en, pos, level: (level || 'B1').trim(), members: [] }; groups.push(g); continue;
+      }
+      if (!g) continue;
+      const f = l.split('|'); if (f.length < 5) continue;
+      const [w, reg, note, ex, exEn] = f;
+      const m = ex.match(/\[([^\]]+)\]/);
+      g.members.push({ id: 'sy:' + g.pos + ':' + g.en + ':' + w, w, reg: reg.trim(), note, ex, exPlain: ex.replace(/[\[\]]/g, ''), exEn, blank: m ? m[1] : w, g, level: g.level });
+    }
+  }
+  for (const g of groups) for (const m of g.members) for (const k of synKeys(m.w)) (byKey[k + '|' + g.pos] = byKey[k + '|' + g.pos] || []).includes(g) || byKey[k + '|' + g.pos].push(g);
+  _syn = { groups, members: groups.flatMap(g => g.members), byKey };
+  return _syn;
+}
+// English gloss index over all vocabulary ("to save" → sparen, retten, speichern)
+let _gloss = null;
+const glossNorm = e => e.toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(sth|sb|something|someone|oneself|one's)\b\.?/g, '').replace(/^\s*to\s+/, '').replace(/\s+/g, ' ').trim();
+const glossesOf = it => it.en.split(/[,;\/]/).map(glossNorm).filter(x => x.length > 2);
+function GLOSS() {
+  if (_gloss) return _gloss;
+  _gloss = {};
+  for (const it of ALLV()) for (const g of glossesOf(it)) (_gloss[it.pos + ':' + g] = _gloss[it.pos + ':' + g] || []).push(it);
+  return _gloss;
+}
+const curatedFor = it => { const out = []; for (const k of synKeys(it.word)) for (const g of (SYN().byKey[k + '|' + it.pos] || [])) if (!out.includes(g)) out.push(g); return out; };
+function autoSynFor(it, skip = new Set()) {
+  const own = synKey(it.word), seen = new Set([own, ...skip]), out = [];
+  for (const g of glossesOf(it)) {
+    const others = (GLOSS()[it.pos + ':' + g] || []).filter(o => { const k = synKey(o.word); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (others.length) out.push({ gloss: g, items: others.slice(0, 6) });
+  }
+  return out.slice(0, 4);
+}
+// Compact block for word cards (quiz feedback, flashcards)
+function synHtml(it) {
+  if (!it || !it.word || !it.pos) return '';
+  const own = synKey(it.word), groups = curatedFor(it);
+  const cur = groups.map(g => `<div class="synl"><span class="muted">≈ <i>${esc(g.en)}</i>:</span> ${g.members.filter(m => synKey(m.w) !== own).map(m => `<span class="syw" title="${esc(m.note)}"><b>${esc(m.w)}</b> ${spk(m.w)}${regBadge(m.reg)}</span>`).join(' · ')}</div>`).join('');
+  const skip = new Set(groups.flatMap(g => g.members.map(m => synKey(m.w))));
+  const auto = autoSynFor(it, skip);
+  const au = auto.length ? `<div class="synl small"><span class="muted">Gleiche Übersetzung:</span> ${auto.map(a => `<i>${esc(a.gloss)}</i> → ${a.items.map(o => `${esc(o.de)} ${spk(o.de)}`).join(', ')}`).join(' · ')}</div>` : '';
+  if (!cur && !au) return '';
+  return `<div class="syn"><div class="synh">🔁 Andere Wörter, gleiche Bedeutung</div>${cur}${au}${cur ? '<div class="muted small">Fahre über ein Wort für den Unterschied · alle Erklärungen im Modul „Synonyme“.</div>' : '<div class="muted small">Automatisch nach englischer Übersetzung – der Gebrauch kann sich unterscheiden.</div>'}</div>`;
+}
+// Short text for the word list
+function synShort(it) {
+  const own = synKey(it.word), groups = curatedFor(it);
+  const words = groups.flatMap(g => g.members.filter(m => synKey(m.w) !== own).map(m => m.w));
+  const skip = new Set([own, ...words.map(synKey)]);
+  autoSynFor(it, skip).forEach(a => a.items.forEach(o => { if (!words.includes(o.de)) words.push(o.de); }));
+  return words.length ? `<div class="muted small">≈ ${esc(words.slice(0, 6).join(', '))}${words.length > 6 ? ' …' : ''}</div>` : '';
+}
+const synGroupHtml = (g, hi) => `<div class="sgrp"><div class="sgh">≈ <b>${esc(g.en)}</b> <span class="lvbadge">${g.level}</span> <span class="lvbadge">${POSLBL[g.pos]}</span></div>
+  <ul class="sgm">${g.members.map(m => `<li class="${m === hi ? 'hit' : ''}"><b>${esc(m.w)}</b> ${spk(m.w)} ${regBadge(m.reg)} <span class="small">– ${esc(m.note)}</span>
+    <div class="small">${esc(m.exPlain)} ${spk(m.exPlain)} <span class="en">– ${esc(m.exEn)}</span></div></li>`).join('')}</ul></div>`;
+
+let syLv = store.get('synLv', 'all'), syPos = store.get('synPos', 'all');
+const syPool = () => SYN().members.filter(m => (syLv === 'all' || m.level === syLv) && (syPos === 'all' || m.g.pos === syPos));
+function synQ(m, mode) {
+  const g = m.g, mk = synKey(m.w);
+  // every group this word belongs to – none of their words/meanings may appear as a "wrong" option
+  const myGroups = SYN().groups.filter(x => x.pos === g.pos && x.members.some(y => synKey(y.w) === mk));
+  const related = new Set(myGroups.flatMap(x => x.members.map(y => synKey(y.w))));
+  const all = SYN().members.filter(x => x.g.pos === g.pos && !related.has(synKey(x.w)));
+  const others = g.members.filter(x => x !== m);
+  let kind = mode === 'mixed' ? rnd(['same', 'same', 'listen', 'nuance', 'reg', 'meaning']) : mode;
+  const regUnique = g.members.filter(x => x.reg === m.reg).length === 1;
+  if (kind === 'reg' && !regUnique) kind = 'nuance';
+  const base = { key: m.id, level: g.level, reveal: synGroupHtml(g, m), sum: `<b>${esc(m.w)}</b> <span class="muted">≈ ${esc(g.en)}</span>`, sumSay: m.w };
+  const fourOf = (correct, pool) => distinct(correct, pool, 3);
+  if (kind === 'same' || kind === 'listen') {
+    const ans = rnd(others).w;
+    const wrong = all.map(x => x.w);
+    return Object.assign(base, kind === 'listen'
+      ? { kind: 'mc', head: '🎧 Hör zu: Welches Wort hat eine ähnliche Bedeutung wie das gehörte?', play: m.w, playOnly: true,
+          prompt: `<div class="big"><span class="hid">${esc(m.w)}</span></div>`, options: fourOf(ans, wrong), answer: ans, sayAfter: ans }
+      : { kind: 'mc', head: '≈ Welches Wort bedeutet (fast) dasselbe?', play: m.exPlain,
+          prompt: `<div class="big">${esc(m.w)}</div><div class="sent small">${esc(m.ex).replace(/\[([^\]]+)\]/, '<b class="gap">$1</b>')}</div>`, options: fourOf(ans, wrong), answer: ans, sayAfter: ans });
+  }
+  if (kind === 'meaning') return Object.assign(base, { kind: 'mc', head: 'Zu welcher Bedeutung gehört das Wort?', play: m.w,
+    prompt: `<div class="big">${hideIf(esc(m.w), S.audioFirst)}</div>`, options: fourOf(g.en, SYN().groups.filter(x => x.pos === g.pos && !myGroups.includes(x)).map(x => x.en)), answer: g.en });
+  const opts = shuffle([m, ...shuffle(others).slice(0, 3)]).map(x => x.w);
+  if (kind === 'reg') return Object.assign(base, { kind: 'mc', head: `🎩 Welches Wort ist <b>${esc(REG_Q[m.reg] || m.reg)}</b>?`,
+    prompt: `<div class="sub">Alle bedeuten ≈ <i>${esc(g.en)}</i></div>`, options: opts, answer: m.w, sayAfter: m.w });
+  return Object.assign(base, { kind: 'mc', head: '🔍 Welches Wort passt zu dieser Beschreibung?',
+    prompt: `<div class="sub">Alle bedeuten ≈ <i>${esc(g.en)}</i></div><div class="sent en">„${esc(m.note)}“</div>`, options: opts, answer: m.w, sayAfter: m.exPlain });
+}
+function synMenu() {
+  const chip = (id, cur, vals) => `<div class="chips" id="${id}">${vals.map(([k, l]) => `<button class="chip ${cur === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const chips = chip('syLv', syLv, [['all', 'Alle Niveaus'], ['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1']]) +
+    chip('syPos', syPos, [['all', 'Alle Wortarten'], ['v', 'Verben'], ['n', 'Nomen'], ['adj', 'Adjektive'], ['adv', 'Adverbien']]);
+  const regOk = m => m.g.members.filter(x => x.reg === m.reg).length === 1;
+  const R = (title, mode) => () => { const f = () => { const p = syPool().filter(m => mode !== 'reg' || regOk(m)); if (!p.length) return toast('Keine Synonyme für diese Auswahl.'); run(title, pickN(p, S.len).map(m => synQ(m, mode)), f); }; f(); };
+  const S1 = SYN();
+  menu('🔁 Synonyme', `Im Deutschen gibt es oft mehrere Wörter für dasselbe – mit feinen Unterschieden: formell oder umgangssprachlich, typischer Kontext. ${S1.groups.length} Gruppen mit ${S1.members.length} Wörtern, dazu automatische Hinweise bei jedem Wort im Wortschatz. <span class="muted small">Auswahl: ${syPool().length}</span>`, [
+    { t: '🎲 Gemischt', d: 'Alle Übungstypen', f: R('Synonyme gemischt', 'mixed') },
+    { t: '≈ Gleiche Bedeutung finden', d: 'Welches Wort bedeutet (fast) dasselbe?', f: R('Gleiche Bedeutung', 'same') },
+    { t: '🔍 Feine Unterschiede', d: 'Beschreibung lesen: Welches der Synonyme ist gemeint?', f: R('Feine Unterschiede', 'nuance') },
+    { t: '🎩 Formell oder umgangssprachlich?', d: 'Das richtige Register erkennen', f: R('Register', 'reg') },
+    { t: '🎧 Hören', d: 'Wort hören, ein Synonym wählen', f: R('Synonyme hören', 'listen') },
+    { t: '📖 Alle Synonymgruppen', d: 'Liste mit Suche, Audio, Erklärungen und Beispielen', f: synList },
+  ], chips);
+  $$('#syLv .chip').forEach(b => b.onclick = () => { syLv = b.dataset.v; store.set('synLv', syLv); synMenu(); });
+  $$('#syPos .chip').forEach(b => b.onclick = () => { syPos = b.dataset.v; store.set('synPos', syPos); synMenu(); });
+}
+function synList() {
+  view(`<section class="card"><h2>📖 Synonymgruppen</h2>
+    <div class="set"><input id="q" placeholder="Wort suchen (deutsch oder englisch) …"></div>
+    <p class="muted small">Badges: <span class="reg reg-umgs">umgangssprachlich</span> <span class="reg reg-formell">formell</span> <span class="reg reg-gehoben">gehoben</span> <span class="reg reg-vulgr">derb</span> · ohne Badge = neutral. Wörter ohne eigene Gruppe: unten automatische Treffer aus dem Wortschatz.</p>
+    <div id="cnt" class="muted small"></div><div id="sl"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value);
+    const gs = SYN().groups.filter(g => (syLv === 'all' || g.level === syLv) && (syPos === 'all' || g.pos === syPos) &&
+      (!q || norm(g.en + ' ' + g.members.map(m => m.w + ' ' + m.note).join(' ')).includes(q)));
+    let extra = '';
+    if (q && q.length > 2) {
+      const hits = ALLV().filter(it => norm(it.de).split(' ').includes(q) || norm(it.word) === q || glossesOf(it).includes(q)).slice(0, 8);
+      extra = hits.map(it => { const h = synHtml(it); return h ? `<div class="card inner"><b>${esc(it.de)}</b> ${spk(it.de)} – ${esc(it.en)}${h}</div>` : ''; }).join('');
+    }
+    $('#cnt').textContent = gs.length + ' Gruppen';
+    $('#sl').innerHTML = gs.slice(0, 80).map(g => `<div class="card inner">${synGroupHtml(g)}</div>`).join('') + extra;
+  };
+  $('#q').oninput = draw; $('#b').onclick = synMenu; draw();
+}
+
 // ================= Conjugation =================
 const TENSE_GROUPS = ['praes', 'praet', 'perf', 'plusq', 'fut1', 'fut2', 'k2', 'k2v', 'k1', 'imp', 'pass_praes', 'pass_praet', 'pass_perf'];
 function tenseTable(v, t, hi) {
@@ -1170,6 +1316,7 @@ function reviewStart() {
   window.IT.phrases.forEach(p => byKey[p.id] = () => phraseQ(p, 'mixed'));
   window.IT.talks.forEach(t => byKey[t.id] = () => talkQ(t));
   IDIOMS().forEach(d => byKey[d.id] = () => idiomQ(d, 'mixed'));
+  SYN().members.forEach(m => byKey[m.id] = () => synQ(m, 'mixed'));
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
@@ -1194,27 +1341,105 @@ function wordList() {
     $('#cnt').textContent = rows.length + ' Wörter' + (rows.length > 300 ? ' – die ersten 300 werden angezeigt, suche oder filtere für mehr' : '');
     $('#wl').innerHTML = rows.slice(0, 300).map(x => {
       const p = P[x.id]; const st = !p ? '' : p.b >= 3 ? '🟢' : p.w > p.c ? '🔴' : '🟡';
-      return `<tr><td>${star(x.id)} ${st} <b>${esc(x.de)}</b> ${spk(x.de)}${x.pos === 'n' && x.plural ? `<div class="muted small">Pl. die ${esc(x.plural)}</div>` : ''}</td><td>${esc(x.en)}<div class="muted small">${POSLBL[x.pos]} · ${x.topic ? window.IT.TOPICS[x.topic] : x.level}</div></td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}<div class="muted">${esc(x.exEn)}</div></td></tr>`;
+      return `<tr><td>${star(x.id)} ${st} <b>${esc(x.de)}</b> ${spk(x.de)}${x.pos === 'n' && x.plural ? `<div class="muted small">Pl. die ${esc(x.plural)}</div>` : ''}${synShort(x)}</td><td>${esc(x.en)}<div class="muted small">${POSLBL[x.pos]} · ${x.topic ? window.IT.TOPICS[x.topic] : x.level}</div></td><td class="small">${esc(x.exPlain)} ${spk(x.exPlain)}<div class="muted">${esc(x.exEn)}</div></td></tr>`;
     }).join('');
   };
   ['q', 'fp', 'fl'].forEach(id => $('#' + id).oninput = draw); $('#ff').onchange = draw; draw();
 }
 
 // ================= Stats =================
+// Niveau-Check: coverage per level and word type, plus an estimated readiness per level.
+// "geübt" = practised at least once; "sicher" = Leitner box >= 3 (answered right several times in a row).
+const isKnown = p => p && p.b >= 3;
+function covOf(items, seenFn, knownFn) {
+  const t = items.length, s = items.filter(seenFn).length, k = items.filter(knownFn).length;
+  return { t, s, k, ps: t ? s / t * 100 : 0, pk: t ? k / t * 100 : 0 };
+}
+function coverageRows() {
+  const vk = x => isKnown(P[x.id]), vs = x => !!P[x.id];
+  const verbKeys = v => Object.keys(G.TENSES).map(t => P[v.id + ':' + t]).filter(Boolean);
+  const rows = [
+    ...['n', 'v', 'adj', 'adv'].map(pos => ({ id: 'w:' + pos, label: { n: 'Nomen', v: 'Verben', adj: 'Adjektive', adv: 'Adverbien' }[pos], vocab: pos,
+      items: G.VOCAB.filter(x => x.pos === pos), seen: vs, known: vk })),
+    { id: 'conj', label: 'Konjugation', hint: 'sicher = mind. 3 Zeitformen sicher', items: G.VERBS, seen: v => verbKeys(v).length > 0, known: v => verbKeys(v).filter(isKnown).length >= 3, go: 'conj' },
+    { id: 'prep', label: 'Präpositionen', items: G.PREPS, seen: vs, known: vk, go: 'prep' },
+    { id: 'rek', label: 'Verben + Präp.', items: G.REKTION, seen: vs, known: vk, go: 'rek' },
+    { id: 'cj', label: 'Konjunktionen', items: G.CONJ, seen: vs, known: vk, go: 'cj' },
+    { id: 'idiom', label: 'Redewendungen', items: IDIOMS(), seen: vs, known: vk, go: 'idiom' },
+    { id: 'syn', label: 'Synonyme', items: SYN().members, seen: vs, known: vk, go: 'syn' },
+  ];
+  rows.forEach(r => { r.byLv = {}; G.LEVELS.forEach(l => r.byLv[l] = covOf(r.items.filter(x => x.level === l), r.seen, r.known)); });
+  return rows;
+}
+// Readiness for level L counts everything up to L (B2 needs the B1 material too).
+// 70 % Wortschatz (by word count), 30 % Grammatik & Redewendungen (each area weighted equally).
+function readiness(rows, L) {
+  const upto = G.LEVELS.slice(0, G.LEVELS.indexOf(L) + 1);
+  const sum = (r, f) => upto.reduce((a, l) => a + r.byLv[l][f], 0);
+  const voc = rows.filter(r => r.vocab), gr = rows.filter(r => !r.vocab);
+  const vt = voc.reduce((a, r) => a + sum(r, 't'), 0), vkn = voc.reduce((a, r) => a + sum(r, 'k'), 0), vsn = voc.reduce((a, r) => a + sum(r, 's'), 0);
+  const gAreas = gr.filter(r => sum(r, 't') > 0);
+  const gk = gAreas.reduce((a, r) => a + sum(r, 'k') / sum(r, 't'), 0) / (gAreas.length || 1) * 100;
+  const gs = gAreas.reduce((a, r) => a + sum(r, 's') / sum(r, 't'), 0) / (gAreas.length || 1) * 100;
+  const vk = vt ? vkn / vt * 100 : 0, vs = vt ? vsn / vt * 100 : 0;
+  return { score: 0.7 * vk + 0.3 * gk, seen: 0.7 * vs + 0.3 * gs, vk, gk, vkn, vt };
+}
+const readyLabel = x => x >= 80 ? '✅ erreicht' : x >= 50 ? '💪 fast geschafft' : x >= 20 ? '🚶 auf dem Weg' : x > 0 ? '🌱 Anfang' : '– noch nicht begonnen';
+const pct = x => (x > 0 && x < 1 ? '<1' : Math.round(x)) + '%';
+const covBar = c => `<div class="cov" title="${c.k} sicher · ${c.s} geübt · ${c.t} gesamt"><div class="cs" style="width:${c.ps}%"></div><div class="ck2" style="width:${c.pk}%"></div></div>`;
+function levelCheckHtml(rows, out) {
+  const ready = G.LEVELS.map(l => [l, readiness(rows, l)]);
+  const cards = ready.map(([l, r]) => `<div class="lvcard">
+      <div class="lvh"><b>${l}</b><span class="muted small">${readyLabel(r.score)}</span></div>
+      <div class="ring" style="--p:${r.score}"><span>${Math.round(r.score)}%</span></div>
+      <div class="small">Wortschatz sicher: <b>${r.vkn}</b> / ${r.vt}</div>
+      <div class="small muted">Grammatik sicher: ${pct(r.gk)} · geübt gesamt: ${pct(r.seen)}</div></div>`).join('');
+  // weakest area at the first level not yet reached
+  const target = (ready.find(([, r]) => r.score < 80) || ready[ready.length - 1])[0];
+  const upto = G.LEVELS.slice(0, G.LEVELS.indexOf(target) + 1);
+  let weak = null;
+  for (const r of rows) for (const l of upto) { const c = r.byLv[l]; if (c.t && (!weak || c.pk < weak.c.pk)) weak = { r, l, c }; }
+  out.weak = weak;
+  const cell = (r, l) => { const c = r.byLv[l]; if (!c.t) return '<td class="muted small">–</td>';
+    return `<td class="covtd${r.vocab ? ' clk' : ''}" ${r.vocab ? `data-lv="${l}" data-pos="${r.vocab}"` : ''}>${covBar(c)}<div class="small"><b>${pct(c.pk)}</b> sicher <span class="muted">· ${pct(c.ps)} geübt · ${c.t}</span></div></td>`; };
+  const table = (list) => list.map(r => `<tr><td><b>${r.label}</b>${r.hint ? `<div class="muted small">${r.hint}</div>` : ''}</td>${G.LEVELS.map(l => cell(r, l)).join('')}</tr>`).join('');
+  const head = `<tr class="muted small"><td></td>${G.LEVELS.map(l => `<td><b>${l}</b></td>`).join('')}</tr>`;
+  return `<h3>🎯 Niveau-Check – wie nah bist du an B1, B2, C1?</h3>
+    <div class="lvcards">${cards}</div>
+    <p class="muted small">Ein Niveau zählt alles bis zu dieser Stufe (B2 = B1 + B2-Stoff). Gewichtung: 70 % Wortschatz, 30 % Grammatik & Redewendungen. „Sicher“ = mehrmals hintereinander richtig beantwortet (Box 3+). Ab 80 % gilt ein Niveau in dieser App als erreicht.</p>
+    ${weak ? `<div class="tipbox">👉 Größte Lücke für <b>${target}</b>: <b>${weak.r.label} (${weak.l})</b> – erst ${pct(weak.c.pk)} sicher. <button class="btn primary" id="weakGo">Jetzt üben</button></div>` : ''}
+    <h3>Wortarten</h3><div class="legend small"><span><i class="lg k"></i>sicher</span><span><i class="lg s"></i>geübt</span><span><i class="lg o"></i>offen</span><span class="muted">· Zelle anklicken zum Üben</span></div>
+    <div class="tscroll"><table class="wl covt">${head}${table(rows.filter(r => r.vocab))}</table></div>
+    <h3>Grammatik & Redewendungen</h3>
+    <div class="tscroll"><table class="wl covt">${head}${table(rows.filter(r => !r.vocab))}</table></div>
+    ${extraCoverageHtml()}`;
+}
+function extraCoverageHtml() {
+  const it = covOf(window.IT.vocab, x => !!P[x.id], x => isKnown(P[x.id]));
+  const fam = covOf(FAM().verbs, x => !!P[x.id], x => isKnown(P[x.id]));
+  const row = (l, c) => `<tr><td><b>${l}</b></td><td class="covtd">${covBar(c)}<div class="small"><b>${pct(c.pk)}</b> sicher <span class="muted">· ${pct(c.ps)} geübt · ${c.t}</span></div></td></tr>`;
+  return `<h3>Ohne Niveau-Zuordnung</h3><table class="wl covt">${row('Beruf & Branchen', it)}${row('Verbfamilien', fam)}</table>`;
+}
+function practiseVocab(lv, pos) {
+  const f = () => run(`Wortschatz ${lv} · ${POSLBL[pos]}`, pickN(G.VOCAB.filter(x => x.level === lv && x.pos === pos), S.len).map(it => vqFor(it, VMODES.mixed)), f);
+  f();
+}
 function stats() {
-  const rows = G.LEVELS.map(l => {
-    const items = G.VOCAB.filter(x => x.level === l); const seen = items.filter(x => P[x.id]).length; const known = items.filter(x => P[x.id] && P[x.id].b >= 3).length;
-    return `<tr><td><b>${l}</b></td><td>${items.length}</td><td>${seen}</td><td>${known}</td><td><div class="bar sm"><div style="width:${known / items.length * 100}%"></div></div></td></tr>`;
-  }).join('');
+  const covRows = coverageRows(), lc = {};
   const days = Object.keys(H).sort().slice(-14);
   let streak = 0; for (let d = new Date(); H[d.toISOString().slice(0, 10)]; d.setDate(d.getDate() - 1)) streak++;
   const tot = Object.values(H).reduce((a, h) => ({ q: a.q + h.q, ok: a.ok + h.ok }), { q: 0, ok: 0 });
   const max = Math.max(1, ...days.map(d => H[d].q));
   view(`<section class="card"><h2>📈 Fortschritt</h2>
     <p>🔥 Serie: <b>${streak}</b> Tag(e) · Insgesamt <b>${tot.q}</b> Aufgaben, <b>${tot.q ? Math.round(tot.ok / tot.q * 100) : 0}%</b> richtig</p>
-    <h3>Wortschatz</h3><table class="wl"><tr class="muted"><td>Niveau</td><td>Wörter</td><td>geübt</td><td>sicher (3+ richtig)</td><td></td></tr>${rows}</table>
+    ${levelCheckHtml(covRows, lc)}
     <h3>Letzte 14 Tage</h3><div class="chart">${days.map(d => `<div class="col" title="${d}: ${H[d].q} Aufgaben, ${H[d].ok} richtig"><div class="b" style="height:${H[d].q / max * 100}%"><div class="okb" style="height:${H[d].ok / H[d].q * 100}%"></div></div><span>${d.slice(8)}.${d.slice(5, 7)}</span></div>`).join('') || '<p class="muted">Noch keine Daten.</p>'}</div>
     <div class="actions"><button class="btn" id="exp">Fortschritt exportieren</button><label class="btn">Importieren<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost bad" id="rst">Zurücksetzen</button></div></section>`);
+  $$('.covtd.clk').forEach(td => td.onclick = () => practiseVocab(td.dataset.lv, td.dataset.pos));
+  const wg = $('#weakGo'); if (wg) wg.onclick = () => {
+    const { r, l } = lc.weak;
+    if (r.vocab) practiseVocab(l, r.vocab); else { S.levels = [l]; saveS(); go(r.go); }
+  };
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ P, H, S, fav: [...FAV] })], { type: 'application/json' })); a.download = 'deutsch-trainer-fortschritt.json'; a.click(); };
   $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); Object.assign(P, d.P || {}); Object.assign(H, d.H || {}); (d.fav || []).forEach(k => FAV.add(k)); saveFav(); store.set('progress', P); store.set('hist', H); toast('Importiert!'); stats(); }); };
   $('#rst').onclick = () => { if (confirm('Wirklich den gesamten Fortschritt löschen?')) { Object.keys(P).forEach(k => delete P[k]); Object.keys(H).forEach(k => delete H[k]); store.set('progress', P); store.set('hist', H); stats(); } };

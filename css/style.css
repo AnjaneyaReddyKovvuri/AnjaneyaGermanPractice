@@ -45,6 +45,8 @@ select, input:not([type]), input[type=text], textarea { background: var(--bg); b
 .actions .sp { flex: 1; }
 .opts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 12px; }
 .opt { text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.opts .ogh { grid-column: 1 / -1; margin: 8px 0 -2px; font-size: 15px; }
+.lword { font-size: 26px; margin: 6px 0 2px; } .lcard h4 { margin: 14px 0 4px; }
 .opt:hover { border-color: var(--accent); } .opt span { color: var(--muted); font-size: 13px; }
 /* quiz */
 .qtop { display: flex; justify-content: space-between; color: var(--muted); font-size: 13.5px; }

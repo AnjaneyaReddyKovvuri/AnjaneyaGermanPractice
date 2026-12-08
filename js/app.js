@@ -245,7 +245,7 @@ function go(m) {
 }
 function menu(title, intro, opts, extraHtml = '') {
   view(`<section class="card"><h2>${title}</h2><p class="muted">${intro} <span class="lvbadge">${S.levels.join(' + ')}</span></p>${extraHtml}
-    <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${o.t}</b><span>${o.d || ''}</span></button>`).join('')}</div></section>`);
+    <div class="opts">${opts.map((o, i) => o.h ? `<h3 class="ogh">${o.h}</h3>` : `<button class="opt" data-i="${i}"><b>${o.t}</b><span>${o.d || ''}</span></button>`).join('')}</div></section>`);
   $$('.opt').forEach(b => b.onclick = () => opts[+b.dataset.i].f());
 }
 
@@ -534,17 +534,22 @@ function vocabRound(pos, mode, favOnly) {
   };
   f();
 }
-function vocabMenu() {
-  let pos = 'all';
-  const posBtns = `<div class="chips" id="pos">${[['all', 'Alle'], ['n', 'Nomen'], ['v', 'Verben'], ['adj', 'Adjektive'], ['adv', 'Adverbien']].map(([k, l]) => `<button class="chip ${k === 'all' ? 'on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>`;
-  menu('📚 Wortschatz', 'Wähle Wortart und Übungsart.', [
+function vocabMenu(pos = 'all') {
+  const posBtns = `<div class="chips" id="pos">${[['all', 'Alle'], ['n', 'Nomen'], ['v', 'Verben'], ['adj', 'Adjektive'], ['adv', 'Adverbien']].map(([k, l]) => `<button class="chip ${k === pos ? 'on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>`;
+  const lp = () => G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos));
+  menu('📚 Wortschatz', 'Wähle Wortart, dann <b>Lernen</b> (Wörter ansehen und anhören, ohne Bewertung) oder <b>Testen</b>.', [
+    { h: '📖 Lernen' },
+    { t: '🆕 Neue Wörter lernen', d: `Wörter, die du noch nicht gesehen hast – mit Bedeutung, Beispiel, Audio${learnNewCount(lp()) ? ` · noch ${learnNewCount(lp())}` : ''}`, f: () => learnSession('Neue Wörter', () => learnPick(lp(), 'new')) },
+    { t: '🔴 Schwierige Wörter ansehen', d: 'Wörter, die du oft falsch hattest – noch einmal in Ruhe lernen', f: () => learnSession('Schwierige Wörter', () => learnPick(lp(), 'hard')) },
+    { t: '🔀 Zufällige Wörter durchblättern', d: 'Bunt gemischt aus deinen Niveaus', f: () => learnSession('Wörter', () => learnPick(lp(), 'random')) },
+    { h: '🎯 Testen' },
     { t: '🎲 Gemischt', d: 'Alle Übungstypen – Hören, Wählen, Schreiben', f: () => vocabRound(pos, 'mixed') },
     { t: '☑️ Multiple Choice', d: 'Bedeutung, Lücken, Artikel', f: () => vocabRound(pos, 'mc') },
     { t: '✍️ Schreiben', d: 'Wörter, Plural, Lücken, Übersetzung, Satzbau', f: () => vocabRound(pos, 'write') },
     { t: '🎧 Nur Hören', d: 'Hörverstehen, Lückendiktat, Diktat', f: () => vocabRound(pos, 'listen') },
     { t: '🃏 Karteikarten', d: 'Klassisch umdrehen & selbst bewerten', f: () => flashcards(pos) },
   ], posBtns);
-  $$('#pos .chip').forEach(b => b.onclick = () => { pos = b.dataset.p; $$('#pos .chip').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#pos .chip').forEach(b => b.onclick = () => vocabMenu(b.dataset.p));
 }
 function flashcards(pos, favOnly) {
   const items = favOnly ? shuffle(favItems()) : pickN(G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos)), S.len);
@@ -568,6 +573,76 @@ function flashcards(pos, favOnly) {
   show();
 }
 
+// ================= Lernen (study cards without grading) =================
+const LEARNED = new Set(store.get('learned', []));
+const markLearned = id => { if (!LEARNED.has(id)) { LEARNED.add(id); store.set('learned', [...LEARNED]); } };
+const isNewWord = x => !P[x.id] && !LEARNED.has(x.id);
+const learnNewCount = pool => pool.filter(isNewWord).length;
+function learnPick(pool, how) {
+  if (how === 'hard') return pool.filter(x => P[x.id] && P[x.id].w > 0 && P[x.id].b < 3).sort((a, b) => (P[a.id].b - P[b.id].b) || (P[b.id].w - P[a.id].w)).slice(0, S.len);
+  if (how === 'new') { // easiest level first, random within a level
+    const fresh = pool.filter(isNewWord), out = [];
+    for (const l of [...new Set(fresh.map(x => x.level))].sort()) { if (out.length >= S.len) break; out.push(...shuffle(fresh.filter(x => x.level === l)).slice(0, S.len - out.length)); }
+    if (out.length) return out;
+    toast('Alle Wörter dieser Auswahl hast du schon gesehen – hier eine gemischte Auswahl.');
+  }
+  return pickN(pool, Math.min(S.len, pool.length));
+}
+let _vmap = null;
+function verbOfItem(it) {
+  if (it.pos !== 'v') return null;
+  if (!_vmap) { _vmap = {}; for (const v of G.ALLVERBS) { if (v.word && !_vmap[v.word]) _vmap[v.word] = v; if (!_vmap[v.inf]) _vmap[v.inf] = v; } }
+  const w = it.word.replace(/^sich /, '');
+  return _vmap[it.word] || _vmap['sich ' + w] || _vmap[w] || _vmap[w.split(' ')[0]] || null;
+}
+function learnCardHtml(it) {
+  const v = verbOfItem(it), f = t => esc(G.conjugate(v, t).forms[2]);
+  return `<div class="lcard"><div class="lword">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)}</div>
+    <div class="den">${esc(it.en)}</div><div class="muted small">${POSLBL[it.pos]} · ${it.topic ? esc(window.IT.TOPICS[it.topic]) : it.level}</div>
+    ${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>${genderTip(it)}` : ''}
+    ${exBlock(it)}${synHtml(it)}
+    ${v ? `<h4>🔁 Konjugation</h4><div class="small">er ${f('praes')} · er ${f('praet')} · er ${f('perf')}</div><button class="btn small dconj" data-inf="${esc(v.inf)}">📋 Alle Zeitformen</button><div class="dtab"></div>` : ''}</div>`;
+}
+function learnTest(items, title) {
+  const types = it => ['mc_de_en', 'mc_en_de', 'gap_mc', 'listen_mean'].concat(it.pos === 'n' ? ['article'] : []);
+  const f = () => run('🎯 Test: ' + title, shuffle(items).map(it => vqFor(it, types(it))), f);
+  f();
+}
+function learnSession(title, getItems, items = getItems()) {
+  if (!items.length) { toast('Keine Wörter gefunden – wähle andere Niveaus, Wortarten oder übe zuerst ein paar Runden.'); return; }
+  let i = 0;
+  const done = () => { view(`<section class="card"><h2>✅ ${items.length} ${items.length === 1 ? 'Wort' : 'Wörter'} gelernt</h2>
+      <p class="muted">Teste jetzt, ob sie sitzen. Danach kommen sie automatisch in die Wiederholung (Tagesplan).</p>
+      <table class="wl">${items.map(x => `<tr><td>${star(x.id)} <b>${esc(x.de)}</b> ${spk(x.de)}</td><td>${esc(x.en)}</td></tr>`).join('')}</table>
+      <div class="actions"><button class="btn primary" id="lt">🎯 Jetzt testen</button><button class="btn" id="la">🔁 Nochmal durchgehen</button><button class="btn" id="lm">➕ Weitere Wörter lernen</button><button class="btn ghost" id="lh">Menü</button></div></section>`);
+    $('#lt').onclick = () => learnTest(items, title);
+    $('#la').onclick = () => learnSession(title, getItems, items);
+    $('#lm').onclick = () => learnSession(title, getItems);
+    $('#lh').onclick = home;
+  };
+  const show = () => {
+    const it = items[i]; markLearned(it.id);
+    view(`<section class="card quiz"><div class="qtop"><span>📖 Lernen: ${esc(title)}</span><span>${i + 1} / ${items.length}</span></div>
+      <div class="goalbar"><div style="width:${(i + 1) / items.length * 100}%"></div></div>
+      <div id="lc">${learnCardHtml(it)}</div>
+      <div class="actions"><button class="btn ghost" id="lp" ${i ? '' : 'disabled'}>← Zurück</button><button class="btn" id="lr">🔊 Anhören</button>
+        <button class="btn primary" id="ln">${i + 1 < items.length ? 'Weiter →' : 'Fertig ✓'}</button><button class="btn ghost small" id="lx">Beenden</button></div>
+      <p class="muted small">Ohne Bewertung – nur ansehen, anhören, nachsprechen. Pfeiltasten ← → zum Blättern.</p></section>`);
+    const say = () => A.queue([it.de, it.exPlain], { gap: 700 });
+    if (S.autoplay) say();
+    $('#lc').onclick = dictActions;
+    $('#lr').onclick = say;
+    $('#lp').onclick = () => { if (i) { i--; show(); } };
+    $('#ln').onclick = () => { i++; i < items.length ? show() : done(); };
+    $('#lx').onclick = () => { items = items.slice(0, i + 1); done(); };
+  };
+  show();
+}
+document.addEventListener('keydown', e => {
+  if (!$('#lc') || $('.ovl') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') $('#ln').click(); else if (e.key === 'ArrowLeft') $('#lp').click();
+});
+
 // ================= Merkliste =================
 function favMenu() {
   const items = favItems();
@@ -579,6 +654,7 @@ function favMenu() {
     : '<p>Deine Merkliste ist noch leer. Klicke auf ☆ neben einem Wort – in der <b>Wortliste</b>, auf <b>Karteikarten</b> oder in der Auflösung nach jeder Aufgabe. Nach einer Runde kannst du auch alle falschen Wörter auf einmal hinzufügen.</p>';
   const need = f => () => items.length ? f() : toast('Füge zuerst Wörter hinzu (☆).');
   menu(`⭐ Merkliste (${items.length})`, 'Wörter, die du dir unbedingt merken willst – unabhängig vom gewählten Niveau. Kleine Listen werden in jeder Runde mehrfach mit verschiedenen Übungstypen abgefragt. 🟢 sicher · 🟡 in Arbeit · 🔴 schwierig', [
+    { t: '📖 Lernen', d: 'Alle Wörter der Liste in Ruhe ansehen und anhören', f: need(() => learnSession('Merkliste', () => favItems().slice())) },
     { t: '🎲 Gemischt', d: 'Hören, Wählen, Schreiben', f: need(() => vocabRound('all', 'mixed', true)) },
     { t: '🃏 Karteikarten', d: 'Alle Wörter der Liste einmal durch', f: need(() => flashcards('all', true)) },
     { t: '☑️ Multiple Choice', f: need(() => vocabRound('all', 'mc', true)) },
@@ -633,7 +709,8 @@ function itMenu() {
     { t: '📝 Redemittel-Diktat', f: R('Redemittel-Diktat', () => window.IT.phrases, p => phraseQ(p, 'dict'), x => x.id) },
     { t: '🔁 Nachsprechen (Shadowing)', d: 'Hören und mit dem Mikrofon nachsprechen', f: R('Nachsprechen', () => window.IT.phrases, p => phraseQ(p, 'shadow'), x => x.id) },
     { t: '🌍 Auf Deutsch sagen', d: 'Englischer Satz → du sagst/schreibst ihn auf Deutsch', f: R('Auf Deutsch sagen', () => window.IT.phrases, p => phraseQ(p, 'say'), x => x.id) },
-    { t: '🔤 Fachwortschatz', d: 'Fachwörter der Branche: Hören, Wählen, Schreiben', f: R('Fachwortschatz', () => window.IT.vocab, it => vqFor(it, VMODES.mixed), x => x.id) },
+    { t: '📖 Fachwörter lernen', d: 'Fachwörter mit Bedeutung und Beispiel ansehen und anhören – ohne Test', f: () => learnSession('Fachwörter', () => learnPick(window.IT.vocab.filter(inTopic), 'new')) },
+    { t: '🔤 Fachwortschatz testen', d: 'Fachwörter der Branche: Hören, Wählen, Schreiben', f: R('Fachwortschatz', () => window.IT.vocab, it => vqFor(it, VMODES.mixed), x => x.id) },
     { t: '📖 Übersicht', d: 'Alle Wörter & Redemittel zum Anhören und Markieren (☆)', f: itOverview },
   ], chips);
   $$('#itT .chip').forEach(b => b.onclick = () => { itTopic = b.dataset.t; store.set('itTopic', itTopic); itMenu(); });
@@ -1797,7 +1874,7 @@ function dailyStart() {
   let fresh = [];
   for (const l of G.LEVELS.filter(x => S.levels.includes(x))) {
     if (fresh.length >= take) break;
-    fresh = fresh.concat(shuffle(G.VOCAB.filter(x => x.level === l && !P[x.id] && !ds.newIds.includes(x.id))).slice(0, take - fresh.length));
+    fresh = fresh.concat(shuffle(G.VOCAB.filter(x => x.level === l && !P[x.id] && !ds.newIds.includes(x.id))).sort((a, b) => LEARNED.has(b.id) - LEARNED.has(a.id)).slice(0, take - fresh.length));
   }
   ds.newIds = ds.newIds.concat(fresh.map(x => x.id)); store.set('daily', ds);
   const intro = fresh.map(it => vqFor(it, ['mc_de_en', 'listen_mean']));

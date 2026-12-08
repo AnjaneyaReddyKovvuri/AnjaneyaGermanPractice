@@ -739,9 +739,35 @@ const famTypeBadge = v => v.isRoot ? '<span class="lvbadge">Grundverb</span>' : 
 function famVerbHtml(v, hi) {
   return `<div class="fv ${hi ? 'hit' : ''}" id="fv-${esc(v.plain)}-${v.sep ? 's' : 'i'}">
     <div class="fvh">${star(v.id)} <b class="fvw">${famLabel(v)}</b> ${spk(v.plain)} ${famTypeBadge(v)}${v.dual ? ' <span class="lvbadge dualb" title="Gibt es trennbar und untrennbar – mit unterschiedlicher Bedeutung">⚡ beide Formen</span>' : ''}${v.pp ? ` <span class="muted small">· Partizip II: <b>${esc(v.pp)}</b></span>` : ''}</div>
+    ${famSynCurated(v)}
     <ol class="senses">${v.senses.map(s => `<li>${s.refl ? '<span class="lvbadge reflb">sich</span> ' : ''}<b>${esc(s.en)}</b>
-      <div class="small">${esc(s.exPlain)} ${spk(s.exPlain)} <span class="en">– ${esc(s.exEn)}</span></div></li>`).join('')}</ol></div>`;
+      <div class="small">${esc(s.exPlain)} ${spk(s.exPlain)} <span class="en">– ${esc(s.exEn)}</span></div>${famSenseSyn(v, s)}</li>`).join('')}</ol></div>`;
 }
+// Synonyms for family verbs: curated groups (whole verb) + per-meaning matches by English gloss
+// from the vocabulary and from verbs of other families.
+let _famGloss = null;
+function famGloss() {
+  if (_famGloss) return _famGloss;
+  _famGloss = {};
+  for (const v of FAM().verbs) for (const s of v.senses) for (const g of glossesOf(s)) (_famGloss[g] = _famGloss[g] || []).push({ v, label: s.label });
+  return _famGloss;
+}
+function famSynCurated(v) {
+  const own = synKey(v.plain), groups = curatedFor({ word: v.plain, pos: 'v' });
+  if (!groups.length) return '';
+  return `<div class="syn"><div class="synh">🔁 Synonyme</div>${groups.map(g => `<div class="synl"><span class="muted">≈ <i>${esc(g.en)}</i>:</span> ${g.members.filter(m => synKey(m.w) !== own).map(m => `<span class="syw" title="${esc(m.note)}"><b>${esc(m.w)}</b> ${spk(m.w)}${regBadge(m.reg)}</span>`).join(' · ')}</div>`).join('')}</div>`;
+}
+function famSenseSyn(v, s) {
+  const own = synKey(v.plain), seen = new Set([own]), words = [];
+  const add = w => { const k = synKey(w); if (!seen.has(k)) { seen.add(k); words.push(w); } };
+  for (const g of glossesOf(s)) {
+    (GLOSS()['v:' + g] || []).forEach(it => add(it.word));
+    (famGloss()[g] || []).forEach(o => { if (o.v !== v) add(o.label); });
+  }
+  return words.length ? `<div class="small syns">≈ ${words.slice(0, 6).map(w => `${esc(w)} ${spk(w)}`).join(', ')}</div>` : '';
+}
+// two family senses mean the same if they share an English gloss
+const sameMeaning = (a, b) => { const ga = new Set(glossesOf(a)); return glossesOf(b).some(g => ga.has(g)); };
 function famView(f, hiVerb) {
   const sorted = list => list.sort((a, b) => a.plain.localeCompare(b.plain, 'de'));
   const root = f.members.filter(v => v.isRoot), sep = sorted(f.members.filter(v => !v.isRoot && v.sep)), ins = sorted(f.members.filter(v => !v.isRoot && !v.sep));
@@ -774,12 +800,12 @@ function famRound(mode, filter) {
 function famQ(v, mode) {
   const kind = mode === 'mixed' ? rnd(['pick', 'listen', 'gap', 'pick', 'listen', 'pp']) : mode;
   const s = rnd(v.senses), sib = v.fam.members;
-  const others = sib.filter(o => o !== v);
+  const others = sib.filter(o => o !== v && !o.senses.some(x => sameMeaning(x, s)));
   const base = { key: v.id, reveal: famVerbHtml(v) + `<p class="small"><a href="#" class="famlink" data-root="${esc(v.root)}">🌳 Ganze Familie „${esc(v.root)}“ ansehen</a></p>`,
     sum: `${esc(s.label)} <span class="muted">– ${esc(s.en)}</span>`, sumSay: s.label };
   const sibSenses = others.flatMap(o => o.senses.map(x => x.en));
   if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: `🎧 Hör zu: Was bedeutet „${esc(s.label)}“ hier?`, play: s.exPlain, playOnly: true,
-    prompt: `<div class="sent"><span class="hid">${esc(s.exPlain)}</span></div>`, options: distinct(s.en, sibSenses.concat(FAM().verbs.flatMap(o => o.senses.map(x => x.en)))), answer: s.en });
+    prompt: `<div class="sent"><span class="hid">${esc(s.exPlain)}</span></div>`, options: distinct(s.en, sibSenses.concat(FAM().verbs.flatMap(o => o.senses.filter(x => !sameMeaning(x, s)).map(x => x.en)))), answer: s.en });
   if (kind === 'gap') return Object.assign(base, { kind: 'mc', head: `✏️ Welches Verb der Familie „${esc(v.root)}“ passt?`, play: s.exPlain,
     prompt: `<div class="sent">${gapOf(s.ex)}</div><div class="en">${esc(s.exEn)}</div>`,
     options: distinct(s.blank, others.map(o => famForm(o, v, s))), answer: s.blank, sayAfter: s.exPlain });
@@ -945,7 +971,9 @@ function SYN() {
 // English gloss index over all vocabulary ("to save" → sparen, retten, speichern)
 let _gloss = null;
 const glossNorm = e => e.toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(sth|sb|something|someone|oneself|one's)\b\.?/g, '').replace(/^\s*to\s+/, '').replace(/\s+/g, ' ').trim();
-const glossesOf = it => it.en.split(/[,;\/]/).map(glossNorm).filter(x => x.length > 2);
+// very general one-word glosses ("set", "put", "run" …) cover unrelated meanings – don't match on them
+const GLOSS_STOP = new Set('set put get make take run turn hold keep give let pass draw carry lead bear lay stand charge present order place fine miss cover go come bring move work play break'.split(' '));
+const glossesOf = it => it.en.split(/[,;\/]/).map(glossNorm).filter(x => x.length > 2 && !GLOSS_STOP.has(x));
 function GLOSS() {
   if (_gloss) return _gloss;
   _gloss = {};

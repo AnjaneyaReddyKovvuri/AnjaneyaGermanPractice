@@ -163,3 +163,4 @@ details summary { cursor: pointer; margin: 6px 0; }
 .reg-umgs { color: #b5651d; border-color: #e3b27f; } .reg-formell { color: #2f5bd3; border-color: #9fb3ec; }
 .reg-gehoben { color: #7b3fb5; border-color: #c4a5e3; } .reg-vulgr { color: var(--bad); border-color: var(--bad); }
 .sgh { margin-bottom: 4px; } .sgm { margin: 0; padding-left: 18px; } .sgm li { margin: 6px 0; } .sgm li.hit { background: var(--hi); border-radius: 6px; padding: 2px 4px; }
+.fv .syn { margin: 6px 0; } .syns { color: var(--muted); margin-top: 2px; }

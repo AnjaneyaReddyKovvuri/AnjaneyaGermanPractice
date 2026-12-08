@@ -51,7 +51,7 @@ Wortschatz (learn mode: browse new words with meaning, example, audio and conjug
 comprehension, gap dictation, numbers/prices/times/dates/phone numbers, listening texts, shadowing) ·
 Konjugation (13 tenses/moods incl. Konjunktiv I/II and passive, typed and by ear) · Adjektivendungen ·
 Präpositionen & Kasus · Verben mit Präpositionen · Konjunktionen & Satzbau · Schreiben · Fehler wiederholen
-(spaced repetition) · Synonyme (same meaning, other words: register + nuance) · Wortpaare (Zwillingsformeln: nach und nach, Tür an Tür, klipp und klar … grouped by pattern) · Wortliste · Verbtabellen · Fortschritt & Niveau-Check (% covered per word type and level, readiness for B1/B2/C1/C2, export/import).
+(spaced repetition) · Synonyme (same meaning, other words: register + nuance) · Wortpaare (Zwillingsformeln: nach und nach, Tür an Tür, klipp und klar … grouped by pattern) · Verstärker (intensifier + adjective: völlig erledigt, total begeistert, traumhaft schön, todmüde – which intensifier fits which word, register, what does not fit) · Wortliste · Verbtabellen · Fortschritt & Niveau-Check (% covered per word type and level, readiness for B1/B2/C1/C2, export/import).
 
 ## Add your own words
 Append lines to `js/data_vocab.js` (format is documented at the top of the file), e.g.

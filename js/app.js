@@ -160,6 +160,7 @@ const MODULES = [
   { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
   { id: 'pairs', icon: '♊', t: 'Wortpaare', d: 'nach und nach, Schritt für Schritt, Tür an Tür, klipp und klar … feste Zwillingsformeln' },
   { id: 'read', icon: '📰', t: 'Lesen', d: 'Texte A1–C2: Wort antippen → Bedeutung, dann Verständnisfragen' },
+  { id: 'int', icon: '💥', t: 'Verstärker', d: 'völlig erledigt, total begeistert, traumhaft schön, todmüde – welcher Verstärker passt wozu' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
@@ -240,7 +241,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -608,27 +609,27 @@ function learnTest(items, title) {
   const f = () => run('🎯 Test: ' + title, shuffle(items).map(it => vqFor(it, types(it))), f);
   f();
 }
-function learnSession(title, getItems, items = getItems()) {
+function learnSession(title, getItems, o = {}, items = getItems()) {
   if (!items.length) { toast('Keine Wörter gefunden – wähle andere Niveaus, Wortarten oder übe zuerst ein paar Runden.'); return; }
   let i = 0;
   const done = () => { view(`<section class="card"><h2>✅ ${items.length} ${items.length === 1 ? 'Wort' : 'Wörter'} gelernt</h2>
       <p class="muted">Teste jetzt, ob sie sitzen. Danach kommen sie automatisch in die Wiederholung (Tagesplan).</p>
       <table class="wl">${items.map(x => `<tr><td>${star(x.id)} <b>${esc(x.de)}</b> ${spk(x.de)}</td><td>${esc(x.en)}</td></tr>`).join('')}</table>
       <div class="actions"><button class="btn primary" id="lt">🎯 Jetzt testen</button><button class="btn" id="la">🔁 Nochmal durchgehen</button><button class="btn" id="lm">➕ Weitere Wörter lernen</button><button class="btn ghost" id="lh">Menü</button></div></section>`);
-    $('#lt').onclick = () => learnTest(items, title);
-    $('#la').onclick = () => learnSession(title, getItems, items);
-    $('#lm').onclick = () => learnSession(title, getItems);
+    $('#lt').onclick = () => (o.test || learnTest)(items, title);
+    $('#la').onclick = () => learnSession(title, getItems, o, items);
+    $('#lm').onclick = () => learnSession(title, getItems, o);
     $('#lh').onclick = home;
   };
   const show = () => {
     const it = items[i]; markLearned(it.id);
     view(`<section class="card quiz"><div class="qtop"><span>📖 Lernen: ${esc(title)}</span><span>${i + 1} / ${items.length}</span></div>
       <div class="goalbar"><div style="width:${(i + 1) / items.length * 100}%"></div></div>
-      <div id="lc">${learnCardHtml(it)}</div>
+      <div id="lc">${(o.card || learnCardHtml)(it)}</div>
       <div class="actions"><button class="btn ghost" id="lp" ${i ? '' : 'disabled'}>← Zurück</button><button class="btn" id="lr">🔊 Anhören</button>
         <button class="btn primary" id="ln">${i + 1 < items.length ? 'Weiter →' : 'Fertig ✓'}</button><button class="btn ghost small" id="lx">Beenden</button></div>
       <p class="muted small">Ohne Bewertung – nur ansehen, anhören, nachsprechen. Pfeiltasten ← → zum Blättern.</p></section>`);
-    const say = () => A.queue([it.de, it.exPlain], { gap: 700 });
+    const say = () => A.queue(o.say ? o.say(it) : [it.de, it.exPlain], { gap: 700 });
     if (S.autoplay) say();
     $('#lc').onclick = dictActions;
     $('#lr').onclick = say;
@@ -1269,11 +1270,148 @@ function pairList() {
   $('#q').oninput = draw; $('#b').onclick = pairMenu; draw();
 }
 
+// ================= Verstärker (intensifier + adjective collocations) =================
+let _intens = null;
+const IREG = { u: '🗣️ umgangssprachlich', n: '⚖️ neutral', f: '🎩 formell' };
+function INTENS() {
+  if (_intens) return _intens;
+  const groups = [], items = [], seen = new Set();
+  const list = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
+  for (const block of (window.INTENS_RAW || [])) {
+    let g = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) { const [name, ex] = l.slice(1).trim().split('|'); g = { name, ex, short: name.split(' – ')[0], items: [] }; groups.push(g); continue; }
+      const f = l.split('|'); if (!g || f.length < 8) continue;
+      const [raw, en, reg, ex, exEn, level, also, wrong, note] = f;
+      const m = raw.match(/^(.*)\[([^\]]+)\](.*)$/); if (!m) continue;
+      const de = raw.replace(/[\[\]]/g, ''); if (seen.has(de)) continue; seen.add(de);
+      const compound = !/\s$/.test(m[2]) && m[3] && !/^\s/.test(m[3]);
+      const it = { id: 'vs:' + de, raw, de, en, reg: IREG[reg] ? reg : 'n', ex, exEn, level: (level || 'B1').trim(), key: m[2], word: m[3].trim(), compound,
+        also: list(also), wrong: list(wrong), note: (note || '').trim(), g };
+      it.with = w => compound ? w + it.word : w + ' ' + it.word;
+      g.items.push(it); items.push(it);
+    }
+  }
+  _intens = { groups, items };
+  return _intens;
+}
+// an alternative is a whole word (hundemüde, sterbenslangweilig), a negation (gar nicht → gar nicht müde) or just another intensifier
+const altForm = (p, a) => {
+  if (p.compound || norm(a).includes(norm(p.word))) return a;
+  const [first, ...rest] = p.word.split(' ');
+  if (rest.length && a.endsWith(' ' + first)) return a + ' ' + rest.join(' ');
+  return p.with(a);
+};
+const intInfo = p => `<div class="winfo">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} <span class="lvbadge">${p.level}</span> <span class="lvbadge">${IREG[p.reg]}</span></div>
+  <div><b>Bedeutung:</b> ${esc(p.en)}</div>
+  ${p.also.length ? `<div class="small">✓ Auch möglich: ${p.also.map(a => `<b>${esc(altForm(p, a))}</b>`).join(', ')}</div>` : ''}
+  ${p.wrong.length ? `<div class="small">✗ Nicht: ${p.wrong.map(w => `<s>${esc(p.with(w))}</s>`).join(', ')}</div>` : ''}
+  ${p.note ? `<div class="note small">💡 ${esc(p.note)}</div>` : ''}
+  <div class="ex">${esc(p.ex)} ${spk(p.ex)}<div class="en">${esc(p.exEn)}</div></div>
+  <div class="muted small"><b>${esc(p.g.short)}:</b> ${esc(p.g.ex)}</div>`;
+let vsLv = store.get('intLv', 'all');
+const vsPool = () => INTENS().items.filter(p => vsLv === 'all' || p.level === vsLv);
+function intQ(p, mode) {
+  let kind = mode === 'mixed' ? rnd(['gap', 'gap', 'wrong', 'wrong', 'register', 'meaning', 'pick', 'type', 'listen']) : mode;
+  if (kind === 'both') kind = rnd(['meaning', 'pick']);
+  if (kind === 'hear') kind = rnd(['listen', 'listen', 'dict']);
+  if (kind === 'register' && p.reg === 'n') kind = 'gap';
+  if ((kind === 'gap' || kind === 'wrong') && !p.wrong.length) kind = 'meaning';
+  const all = INTENS().items;
+  const base = { key: p.id, level: p.level, reveal: intInfo(p), sum: esc(p.de) + ` <span class="muted">– ${esc(p.en)}</span>`, sumSay: p.de };
+  const enOpts = () => distinct(p.en, all.filter(x => x !== p && x.en !== p.en).map(x => x.en));
+  const gapPrompt = `<div class="sent">${gapOf(p.raw)}</div><div class="en">${esc(p.en)}</div>`;
+  if (kind === 'gap') return Object.assign(base, { kind: 'mc', head: p.compound ? '🧩 Welcher Wortteil verstärkt das Adjektiv?' : '🧩 Welcher Verstärker passt?', play: p.de,
+    prompt: gapPrompt, options: shuffle([p.key, ...p.wrong.slice(0, 3)]), answer: p.key, sayAfter: p.ex });
+  if (kind === 'wrong') {
+    const bad = p.with(rnd(p.wrong)), ok = shuffle(all.filter(x => x !== p && x.word !== p.word)).slice(0, 3).map(x => x.de);
+    return Object.assign(base, { kind: 'mc', head: '🚫 Welche Verbindung ist falsch?', prompt: '<div class="sub">Drei Verbindungen sind richtig, eine klingt falsch.</div>',
+      options: shuffle([bad, ...ok]), answer: bad, sayAfter: p.de });
+  }
+  if (kind === 'register') return Object.assign(base, { kind: 'mc', head: '🎭 Wie klingt das?', play: p.de,
+    prompt: `<div class="sent"><b>${esc(p.de)}</b></div><div class="en">${esc(p.ex)}</div>`, options: Object.values(IREG), answer: IREG[p.reg] });
+  if (kind === 'meaning') return Object.assign(base, { kind: 'mc', head: 'Was bedeutet das?', play: p.de,
+    prompt: `<div class="sent"><b>${hideIf(esc(p.de), S.audioFirst)}</b></div>`, options: enOpts(), answer: p.en });
+  if (kind === 'pick') return Object.assign(base, { kind: 'mc', head: 'Wie sagt man das auf Deutsch?',
+    prompt: `<div class="sent en">${esc(p.en)}</div>`, options: distinct(p.de, all.filter(x => x.en !== p.en).map(x => x.de)), answer: p.de, sayAfter: p.de });
+  if (kind === 'type') {
+    const acc = p.compound ? [p.key] : [p.key, ...p.also.filter(a => altForm(p, a) === p.with(a))];
+    return Object.assign(base, { kind: 'type', head: p.compound ? '⌨️ Schreib den verstärkenden Wortteil' : '⌨️ Schreib einen passenden Verstärker', play: p.de, playOnly: true,
+      prompt: gapPrompt, accept: acc, sayAnswer: p.de, ph: p.compound ? 'Wortteil …' : 'Verstärker …' });
+  }
+  if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: '🎧 Hör den Satz: Was bedeutet die Verbindung darin?', play: p.ex, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(p.ex)}</span></div>`, options: enOpts(), answer: p.en });
+  return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.ex, playOnly: true, target: p.ex });
+}
+const intLearn = {
+  card: p => `<div class="lcard"><div class="lword">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)}</div>${intInfo(p).replace(/^<div class="winfo">[\s\S]*?<\/div>/, `<div class="muted small">${p.level} · ${IREG[p.reg]}</div>`)}</div>`,
+  say: p => [p.de, p.ex],
+  test: (items, title) => { const f = () => run('🎯 Test: ' + title, shuffle(items).map(p => intQ(p, 'mixed')), f); f(); }
+};
+function intMenu() {
+  const lvs = ['all', ...G.LEVELS], I = INTENS();
+  const chips = `<div class="chips" id="vsLv">${lvs.map(l => `<button class="chip ${vsLv === l ? 'on' : ''}" data-l="${l}">${l === 'all' ? 'Alle' : l}</button>`).join('')}</div>`;
+  const R = (title, mode, pool = vsPool) => () => { const f = () => { const p = pool(); if (!p.length) return toast('Keine Verbindungen ausgewählt.'); run(title, pickN(p, S.len).map(x => intQ(x, mode)), f); }; f(); };
+  const newPool = () => { const p = vsPool(), fresh = p.filter(isNewWord); return fresh.length ? shuffle(fresh).slice(0, S.len) : pickN(p, Math.min(S.len, p.length)); };
+  menu('💥 Verstärker', `<i>völlig erledigt, total begeistert, traumhaft schön, todmüde, furchtbar nett, äußerst wichtig</i> – welcher Verstärker zu welchem Wort passt. ${I.items.length} Verbindungen in ${I.groups.length} Gruppen, mit Register (umgangssprachlich / neutral / formell), Beispiel und Audio. <span class="muted small">Auswahl: ${vsPool().length}</span>`, [
+    { h: '📖 Lernen' },
+    { t: '📘 Die Regeln', d: 'Welche Verstärker passen wozu? Kurz erklärt, mit Beispielen', f: intRules },
+    { t: '🆕 Verbindungen lernen', d: 'Karte für Karte: Bedeutung, Register, was auch passt und was nicht', f: () => learnSession('Verstärker', newPool, intLearn) },
+    { t: '📖 Alle nach Gruppen', d: 'Übersicht mit Suche und Audio', f: intList },
+    { h: '🎯 Testen' },
+    { t: '🎲 Gemischt', d: 'Ergänzen, Fehler finden, Register, Bedeutung, Hören', f: R('Verstärker gemischt', 'mixed') },
+    { t: '🧩 Welcher Verstärker passt?', d: '„____ glücklich“ – restlos, elend oder grauenhaft?', f: R('Welcher Verstärker passt?', 'gap') },
+    { t: '🚫 Was passt nicht?', d: 'Drei richtige Verbindungen, eine falsche – finde sie', f: R('Was passt nicht?', 'wrong') },
+    { t: '⌨️ Selbst schreiben', d: 'Einen passenden Verstärker tippen – auch Alternativen zählen', f: R('Verstärker schreiben', 'type') },
+    { t: '🎭 Register', d: 'Umgangssprachlich, neutral oder formell?', f: R('Register', 'register', () => vsPool().filter(p => p.reg !== 'n')) },
+    { t: '🇩🇪 ⇄ 🇬🇧 Bedeutung', d: 'Bedeutung wählen oder die deutsche Verbindung finden', f: R('Bedeutung', 'both') },
+    { t: '🎧 Hören & Diktat', d: 'Beispielsätze hören, verstehen und schreiben', f: R('Hören & Diktat', 'hear') },
+    { t: `⭐ Meine Verstärker (${I.items.filter(p => FAV.has(p.id)).length})`, d: 'Nur markierte Verbindungen', f: R('Meine Verstärker', 'mixed', () => INTENS().items.filter(p => FAV.has(p.id))) },
+  ], chips);
+  $$('#vsLv .chip').forEach(b => b.onclick = () => { vsLv = b.dataset.l; store.set('intLv', vsLv); intMenu(); });
+}
+function intRules() {
+  const I = INTENS();
+  view(`<section class="card"><h2>📘 Verstärker – die Regeln</h2>
+    <p>Deutsch klingt natürlich, wenn der Verstärker zum Wort passt. „Sehr müde“ ist richtig – aber Muttersprachler sagen oft <b>todmüde</b>, <b>völlig erledigt</b> oder <b>total fertig</b>.</p>
+    <h3>Fünf Faustregeln</h3>
+    <ol class="small">
+      <li><b>Ganz-oder-gar-nicht-Wörter</b> (fertig, sicher, kaputt, unmöglich, normal) → <b>völlig, total, vollkommen, absolut, komplett</b>. Nicht: <s>völlig lecker</s>.</li>
+      <li><b>Extremwörter</b> (perfekt, grandios, einzigartig, eiskalt, riesig) haben das Maximum schon eingebaut → nicht mit <b>sehr</b>: <s>sehr perfekt</s>, aber <b>absolut perfekt</b>.</li>
+      <li><b>Positive Verstärker</b> (traumhaft, himmlisch, herrlich, wunderbar) nur bei Angenehmem: <b>traumhaft schön</b>, <s>traumhaft langweilig</s>. <b>Negative</b> (entsetzlich, grauenhaft, unerträglich) meist bei Unangenehmem.</li>
+      <li><b>furchtbar, schrecklich, wahnsinnig, unheimlich, irre</b> heißen im Alltag nur „sehr“ – auch bei Positivem: <b>furchtbar nett</b>, <b>wahnsinnig lecker</b>.</li>
+      <li><b>Register:</b> mega, voll, tierisch, sau-, total = locker · sehr, wirklich, extrem = neutral · äußerst, höchst, überaus, zutiefst = formell (E-Mail, Bericht).</li>
+    </ol>
+    <h3>Die Gruppen</h3>
+    ${I.groups.map(g => `<div class="card inner"><b>${esc(g.name)}</b><div class="small">${esc(g.ex)}</div><div class="small muted">z. B. ${g.items.slice(0, 5).map(p => esc(p.de)).join(' · ')}</div></div>`).join('')}
+    <h3>Von schwach bis stark</h3>
+    <p class="small">ein bisschen müde → ziemlich müde → sehr müde → furchtbar müde → völlig erledigt → todmüde</p>
+    <p class="small">gar nicht gut → nicht besonders gut → ganz gut → recht gut → sehr gut → wahnsinnig gut → absolut grandios</p>
+    <div class="actions"><button class="btn primary" id="lrn">🆕 Verbindungen lernen</button><button class="btn" id="b">← Zurück</button></div></section>`);
+  $('#b').onclick = intMenu;
+  $('#lrn').onclick = () => { const p = vsPool(); learnSession('Verstärker', () => shuffle(p.filter(isNewWord).length ? p.filter(isNewWord) : p).slice(0, S.len), intLearn); };
+}
+function intList() {
+  view(`<section class="card"><h2>📖 Verstärker nach Gruppen</h2>
+    <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
+    <div id="cnt" class="muted small"></div><div id="pl"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value); let n = 0;
+    $('#pl').innerHTML = INTENS().groups.map(g => {
+      const its = g.items.filter(p => (vsLv === 'all' || p.level === vsLv) && (!q || norm(p.de + ' ' + p.en + ' ' + p.also.join(' ')).includes(q)));
+      n += its.length; if (!its.length) return '';
+      return `<h3>${esc(g.name)}</h3><p class="muted small">${esc(g.ex)}</p>` + its.map(p => `<div class="card inner">${intInfo(p)}</div>`).join('');
+    }).join('');
+    $('#cnt').textContent = n + ' Verbindungen';
+  };
+  $('#q').oninput = draw; $('#b').onclick = intMenu; draw();
+}
+
 // ================= Wörterbuch (dictionary over all data) =================
 // One index over vocabulary, sector words, verb families, idioms, word pairs, synonyms and conjugation verbs.
 // Inflected forms (ging → gehen, Häuser → Haus) point to their base entry.
 let _dict = null;
-const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
+const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
 // fold umlauts both ways so "ubung", "uebung" and "übung" all match
 const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
@@ -1310,6 +1448,7 @@ function DICT() {
   for (const r of G.REKTION) { const e = byWord['v:' + synKey(r.verb)]; if (e) (e.rek = e.rek || []).push(r); else add({ t: 'rek', r, head: r.verb + ' ' + r.prep, de: r.verb + ' ' + r.prep, en: r.en, level: r.level }); }
   for (const d of IDIOMS()) add({ t: 'idiom', d, head: d.de, de: d.de, en: d.en, level: d.level });
   for (const p of PAIRS().items) add({ t: 'pair', p, head: p.de, de: p.de, en: p.en, level: p.level });
+  for (const p of INTENS().items) add({ t: 'int', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const m of SYN().members) { if (byWord[m.g.pos + ':' + synKey(m.w)]) continue; byWord[m.g.pos + ':' + synKey(m.w)] = add({ t: 'syn', m, head: m.w, de: m.w, en: m.g.en + ' – ' + m.note, level: m.level, pos: m.g.pos }); }
   _dict = { E, forms };
   return _dict;
@@ -1340,8 +1479,10 @@ function dictMentions(e) {
   const k = norm(synKey(e.head)); if (k.length < 3 || e.t === 'idiom' || e.t === 'pair') return '';
   const hit = s => norm(s).split(' ').some(t => t === k || (t.startsWith(k) && t.length - k.length <= 2));
   const ids = IDIOMS().filter(d => hit(d.de)).slice(0, 3), prs = PAIRS().items.filter(p => hit(p.de)).slice(0, 3);
+  const ints = e.t === 'int' ? [] : INTENS().items.filter(p => norm(p.word) === k).slice(0, 6);
   return (ids.length ? `<h4>🦜 Redewendungen</h4>${ids.map(d => `<div class="small">${star(d.id)} <b>${esc(d.de)}</b> ${spk(d.de)} – ${esc(d.en)}</div>`).join('')}` : '') +
-    (prs.length ? `<h4>♊ Wortpaare</h4>${prs.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)}</div>`).join('')}` : '');
+    (prs.length ? `<h4>♊ Wortpaare</h4>${prs.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)}</div>`).join('')}` : '') +
+    (ints.length ? `<h4>💥 Verstärker</h4>${ints.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)} <span class="muted">· ${IREG[p.reg]}</span></div>`).join('')}` : '');
 }
 function dictEntryHtml(e, via) {
   const st = id => { const p = P[id]; return !p ? '<span class="muted small">noch nicht geübt</span>' : p.b >= 3 ? '🟢 <span class="small">sicher</span>' : p.w > p.c ? '🔴 <span class="small">oft falsch</span>' : '🟡 <span class="small">in Arbeit</span>'; };
@@ -1355,6 +1496,7 @@ function dictEntryHtml(e, via) {
   else if (e.t === 'fam') h += famVerbHtml(e.fam) + `<p class="small"><a href="#" class="famlink" data-root="${esc(e.fam.root)}">🌳 Ganze Familie „${esc(e.fam.root)}“</a></p>`;
   else if (e.t === 'idiom') h += idInfo(e.d);
   else if (e.t === 'pair') h += pairInfo(e.p);
+  else if (e.t === 'int') h += intInfo(e.p);
   else if (e.t === 'syn') h += synGroupHtml(e.m.g, e.m);
   else if (e.t === 'rek') h += `<div class="winfo"><b class="dw">${esc(e.r.verb)} ${esc(e.r.prep)}</b> + ${e.r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} <span class="lvbadge">${e.level}</span></div><div class="den">${esc(e.r.en)}</div><div class="ex">${esc(e.r.plain)} ${spk(e.r.plain)}</div>`;
   const v = e.verb || (e.t === 'verb' ? e.v : null);
@@ -1686,6 +1828,7 @@ function qBuilders() {
   IDIOMS().forEach(d => byKey[d.id] = () => idiomQ(d, 'mixed'));
   SYN().members.forEach(m => byKey[m.id] = () => synQ(m, 'mixed'));
   PAIRS().items.forEach(p => byKey[p.id] = () => pairQ(p, 'mixed'));
+  INTENS().items.forEach(p => byKey[p.id] = () => intQ(p, 'mixed'));
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
@@ -1843,7 +1986,7 @@ function backupView() {
 
 // ================= Tagesplan =================
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const DUE_RX = /^(v:|it:|id:|sy:|wp:|vf:|p:|r:|c:|k:)/;
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|vf:|p:|r:|c:|k:)/;
 function streakDays() {
   let n = 0; const d = new Date();
   if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow
@@ -2362,6 +2505,7 @@ function coverageRows() {
     { id: 'idiom', label: 'Redewendungen', items: IDIOMS(), seen: vs, known: vk, go: 'idiom' },
     { id: 'syn', label: 'Synonyme', items: SYN().members, seen: vs, known: vk, go: 'syn' },
     { id: 'pairs', label: 'Wortpaare', items: PAIRS().items, seen: vs, known: vk, go: 'pairs' },
+    { id: 'int', label: 'Verstärker', items: INTENS().items, seen: vs, known: vk, go: 'int' },
   ];
   rows.forEach(r => { r.byLv = {}; G.LEVELS.forEach(l => r.byLv[l] = covOf(r.items.filter(x => x.level === l), r.seen, r.known)); });
   return rows;

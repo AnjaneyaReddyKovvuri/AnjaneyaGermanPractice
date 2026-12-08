@@ -1,4 +1,4 @@
-# Deutsch-Trainer B1 → B2 → C1 → C2
+# Deutsch-Trainer A1 → A2 → B1 → B2 → C1 → C2
 
 A browser-based German practice tool focused on **listening**, with audio for every German text.
 
@@ -13,7 +13,14 @@ Uses the browser's text-to-speech. **Microsoft Edge** has very natural neural Ge
 (Katja, Conrad, Amala, Killian, Seraphina …). Turn on "Stimmen abwechseln" to hear several speakers.
 If no German voice is listed: Windows Settings → Time & Language → Language → add German (with speech).
 
+**Levels A1–C2.** A1/A2 add 428 basic words (`js/vocab/a1_*.js`, `a2_*.js`), basic verbs in the conjugation trainer
+(sein, haben, heißen, wohnen …), A1/A2 prepositions and conjunctions, and four A1/A2 listening texts.
+
 ## Modules
+**Wörterbuch** (dictionary): search box on the home screen – German or English, umlauts optional, inflected forms
+(ging → gehen, Umzüge → Umzug). Each entry shows meaning, example, synonyms, conjugation, verb + preposition,
+verb family, related idioms/word pairs, your progress, and a button to practise just that word.
+
 Wortschatz (MC, gaps, articles, plurals, writing, dictation, flashcards) · Hörtraining (dictation, listening
 comprehension, gap dictation, numbers/prices/times/dates/phone numbers, listening texts, shadowing) ·
 Konjugation (13 tenses/moods incl. Konjunktiv I/II and passive, typed and by ear) · Adjektivendungen ·

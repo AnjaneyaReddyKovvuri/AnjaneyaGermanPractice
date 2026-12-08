@@ -1,6 +1,6 @@
 // Language engine: data parsing, conjugation, adjective declension, numbers.
 (function () {
-const LEVELS = ['B1', 'B2', 'C1', 'C2'];
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const POS_NAMES = { n: 'Nomen', v: 'Verb', adj: 'Adjektiv', adv: 'Adverb' };
 const ART = { m: 'der', f: 'die', n: 'das' };
 const lines = s => s.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'));

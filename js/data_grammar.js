@@ -3,67 +3,67 @@
 //   Leave du/er/Präteritum empty for regular (weak) forms – they are generated.
 //   flags: T = transitive (passive forms drilled), I:xxx = du-imperative override, K = synthetic Konjunktiv II is common (käme, ginge ...)
 window.VERBS_RAW = `
-B1|fahren|fährst|fährt|fuhr|gefahren|s|to drive, to go|
-B1|laufen|läufst|läuft|lief|gelaufen|s|to run, to walk|
-B1|schlafen|schläfst|schläft|schlief|geschlafen|h|to sleep|
-B1|tragen|trägst|trägt|trug|getragen|h|to carry, to wear|T
+A1|fahren|fährst|fährt|fuhr|gefahren|s|to drive, to go|
+A2|laufen|läufst|läuft|lief|gelaufen|s|to run, to walk|
+A1|schlafen|schläfst|schläft|schlief|geschlafen|h|to sleep|
+A2|tragen|trägst|trägt|trug|getragen|h|to carry, to wear|T
 B1|halten|hältst|hält|hielt|gehalten|h|to hold, to stop|K
 B1|lassen|lässt|lässt|ließ|gelassen|h|to let, to leave|K
 B1|fallen|fällst|fällt|fiel|gefallen|s|to fall|
-B1|geben|gibst|gibt|gab|gegeben|h|to give|TK
-B1|nehmen|nimmst|nimmt|nahm|genommen|h|to take|T
-B1|sprechen|sprichst|spricht|sprach|gesprochen|h|to speak|T
-B1|treffen|triffst|trifft|traf|getroffen|h|to meet, to hit|T
-B1|helfen|hilfst|hilft|half|geholfen|h|to help|
-B1|essen|isst|isst|aß|gegessen|h|to eat|T
-B1|lesen|liest|liest|las|gelesen|h|to read|T
-B1|sehen|siehst|sieht|sah|gesehen|h|to see|T
-B1|vergessen|vergisst|vergisst|vergaß|vergessen|h|to forget|T
+A1|geben|gibst|gibt|gab|gegeben|h|to give|TK
+A1|nehmen|nimmst|nimmt|nahm|genommen|h|to take|T
+A1|sprechen|sprichst|spricht|sprach|gesprochen|h|to speak|T
+A2|treffen|triffst|trifft|traf|getroffen|h|to meet, to hit|T
+A1|helfen|hilfst|hilft|half|geholfen|h|to help|
+A1|essen|isst|isst|aß|gegessen|h|to eat|T
+A1|lesen|liest|liest|las|gelesen|h|to read|T
+A1|sehen|siehst|sieht|sah|gesehen|h|to see|T
+A2|vergessen|vergisst|vergisst|vergaß|vergessen|h|to forget|T
 B1|werfen|wirfst|wirft|warf|geworfen|h|to throw|T
 B1|sterben|stirbst|stirbt|starb|gestorben|s|to die|
 B1|empfehlen|empfiehlst|empfiehlt|empfahl|empfohlen|h|to recommend|T
-B1|gehen|||ging|gegangen|s|to go|K
-B1|kommen|||kam|gekommen|s|to come|K
-B1|bleiben|||blieb|geblieben|s|to stay|K
-B1|schreiben|||schrieb|geschrieben|h|to write|T
-B1|finden|||fand|gefunden|h|to find|TK
-B1|trinken|||trank|getrunken|h|to drink|T
-B1|singen|||sang|gesungen|h|to sing|T
-B1|beginnen|||begann|begonnen|h|to begin|T
+A1|gehen|||ging|gegangen|s|to go|K
+A1|kommen|||kam|gekommen|s|to come|K
+A2|bleiben|||blieb|geblieben|s|to stay|K
+A1|schreiben|||schrieb|geschrieben|h|to write|T
+A1|finden|||fand|gefunden|h|to find|TK
+A1|trinken|||trank|getrunken|h|to drink|T
+A2|singen|||sang|gesungen|h|to sing|T
+A2|beginnen|||begann|begonnen|h|to begin|T
 B1|gewinnen|||gewann|gewonnen|h|to win|T
-B1|liegen|||lag|gelegen|h|to lie (be lying)|K
-B1|sitzen|||saß|gesessen|h|to sit|K
-B1|stehen|||stand|gestanden|h|to stand|K
-B1|verstehen|||verstand|verstanden|h|to understand|T
-B1|fliegen|||flog|geflogen|s|to fly|
+A2|liegen|||lag|gelegen|h|to lie (be lying)|K
+A2|sitzen|||saß|gesessen|h|to sit|K
+A2|stehen|||stand|gestanden|h|to stand|K
+A1|verstehen|||verstand|verstanden|h|to understand|T
+A2|fliegen|||flog|geflogen|s|to fly|
 B1|ziehen|||zog|gezogen|h|to pull|T
 B1|schließen|||schloss|geschlossen|h|to close|T
-B1|bitten|||bat|gebeten|h|to ask (request)|T
-B1|denken|||dachte|gedacht|h|to think|K
-B1|bringen|||brachte|gebracht|h|to bring|TK
-B1|kennen|||kannte|gekannt|h|to know (be familiar with)|
+A2|bitten|||bat|gebeten|h|to ask (request)|T
+A2|denken|||dachte|gedacht|h|to think|K
+A2|bringen|||brachte|gebracht|h|to bring|TK
+A2|kennen|||kannte|gekannt|h|to know (be familiar with)|
 B1|nennen|||nannte|genannt|h|to name, to call|T
 B1|tun|||tat|getan|h|to do|K
-B1|an·rufen|||rief|angerufen|h|to call (phone)|T
-B1|ein·laden|lädst|lädt|lud|eingeladen|h|to invite|T
-B1|auf·stehen|||stand|aufgestanden|s|to get up|
-B1|an·fangen|fängst|fängt|fing|angefangen|h|to begin|T
-B1|ein·steigen|||stieg|eingestiegen|s|to get on/in|
-B1|fern·sehen|siehst|sieht|sah|ferngesehen|h|to watch TV|
-B1|arbeiten||||gearbeitet|h|to work|
-B1|machen||||gemacht|h|to make, to do|T
-B1|kaufen||||gekauft|h|to buy|T
-B1|reisen||||gereist|s|to travel|
-B1|warten||||gewartet|h|to wait|
-B1|öffnen||||geöffnet|h|to open|T
+A1|an·rufen|||rief|angerufen|h|to call (phone)|T
+A2|ein·laden|lädst|lädt|lud|eingeladen|h|to invite|T
+A1|auf·stehen|||stand|aufgestanden|s|to get up|
+A2|an·fangen|fängst|fängt|fing|angefangen|h|to begin|T
+A2|ein·steigen|||stieg|eingestiegen|s|to get on/in|
+A1|fern·sehen|siehst|sieht|sah|ferngesehen|h|to watch TV|
+A1|arbeiten||||gearbeitet|h|to work|
+A1|machen||||gemacht|h|to make, to do|T
+A1|kaufen||||gekauft|h|to buy|T
+A2|reisen||||gereist|s|to travel|
+A2|warten||||gewartet|h|to wait|
+A2|öffnen||||geöffnet|h|to open|T
 B1|ändern||||geändert|h|to change|T
 B1|sammeln||||gesammelt|h|to collect|T
-B1|studieren||||studiert|h|to study|
-B1|erklären||||erklärt|h|to explain|T
-B1|ein·kaufen||||eingekauft|h|to shop|
-B1|sich freuen||||gefreut|h|to be glad|
-B1|sich erinnern||||erinnert|h|to remember|
-B1|sich an·ziehen|||zog|angezogen|h|to get dressed|
+A2|studieren||||studiert|h|to study|
+A2|erklären||||erklärt|h|to explain|T
+A1|ein·kaufen||||eingekauft|h|to shop|
+A2|sich freuen||||gefreut|h|to be glad|
+A2|sich erinnern||||erinnert|h|to remember|
+A2|sich an·ziehen|||zog|angezogen|h|to get dressed|
 B2|verbieten|||verbot|verboten|h|to forbid|T
 B2|vergleichen|||verglich|verglichen|h|to compare|T
 B2|entscheiden|||entschied|entschieden|h|to decide|T
@@ -140,58 +140,89 @@ C2|verunglimpfen||||verunglimpft|h|to vilify|T
 C2|vereiteln||||vereitelt|h|to thwart, to foil|T
 C2|ahnden||||geahndet|h|to punish, to penalise|T
 C2|geloben||||gelobt|h|to vow|T
+A1|heißen|||hieß|geheißen|h|to be called|
+A1|wohnen||||gewohnt|h|to live, reside|
+A1|spielen||||gespielt|h|to play|T
+A1|lernen||||gelernt|h|to learn, study|T
+A1|kochen||||gekocht|h|to cook|T
+A1|hören||||gehört|h|to hear, listen|T
+A1|sagen||||gesagt|h|to say|T
+A1|fragen||||gefragt|h|to ask|T
+A1|brauchen||||gebraucht|h|to need|T
+A1|kosten||||gekostet|h|to cost|
+A1|suchen||||gesucht|h|to look for|T
+A1|lieben||||geliebt|h|to love|T
+A2|leben||||gelebt|h|to live, be alive|
+A2|tanzen||||getanzt|h|to dance|
+A2|schwimmen|||schwamm|geschwommen|s|to swim|
+A2|besuchen||||besucht|h|to visit|T
+A2|bezahlen||||bezahlt|h|to pay (for)|T
+A2|duschen||||geduscht|h|to shower|
+A2|waschen|wäschst|wäscht|wusch|gewaschen|h|to wash|T
+A2|schenken||||geschenkt|h|to give (as a present)|T
+A2|zeigen||||gezeigt|h|to show|T
+A2|erzählen||||erzählt|h|to tell (a story)|T
+A2|putzen||||geputzt|h|to clean|T
+A2|bestellen||||bestellt|h|to order|T
+A2|bekommen|||bekam|bekommen|h|to get, receive|
+A2|glauben||||geglaubt|h|to believe, think|
+A2|mit·kommen|||kam|mitgekommen|s|to come along|
+A2|aus·steigen|||stieg|ausgestiegen|s|to get off/out|
+A2|um·steigen|||stieg|umgestiegen|s|to change (trains)|
+A2|an·kommen|||kam|angekommen|s|to arrive|
+A2|ab·fahren|fährst|fährt|fuhr|abgefahren|s|to depart|
 `;
 
 // Irregular core verbs with explicit tables
 window.VERBS_SPECIAL = [
-  {level:'B1', inf:'sein', en:'to be', aux:'sein', part:'gewesen',
+  {level:'A1', inf:'sein', en:'to be', aux:'sein', part:'gewesen',
    pres:['bin','bist','ist','sind','seid','sind'], prat:['war','warst','war','waren','wart','waren'],
    k2:['wäre','wärst','wäre','wären','wärt','wären'], k1:['sei','seist','sei','seien','seiet','seien'], imp:['sei','seid','seien Sie']},
-  {level:'B1', inf:'haben', en:'to have', aux:'haben', part:'gehabt', trans:false,
+  {level:'A1', inf:'haben', en:'to have', aux:'haben', part:'gehabt', trans:false,
    pres:['habe','hast','hat','haben','habt','haben'], prat:['hatte','hattest','hatte','hatten','hattet','hatten'],
    k2:['hätte','hättest','hätte','hätten','hättet','hätten'], imp:['hab','habt','haben Sie']},
-  {level:'B1', inf:'werden', en:'to become', aux:'sein', part:'geworden',
+  {level:'A2', inf:'werden', en:'to become', aux:'sein', part:'geworden',
    pres:['werde','wirst','wird','werden','werdet','werden'], prat:['wurde','wurdest','wurde','wurden','wurdet','wurden'],
    k2:['würde','würdest','würde','würden','würdet','würden'], imp:['werde','werdet','werden Sie']},
-  {level:'B1', inf:'wissen', en:'to know (a fact)', aux:'haben', part:'gewusst',
+  {level:'A1', inf:'wissen', en:'to know (a fact)', aux:'haben', part:'gewusst',
    pres:['weiß','weißt','weiß','wissen','wisst','wissen'], prat:['wusste','wusstest','wusste','wussten','wusstet','wussten'],
    k2:['wüsste','wüsstest','wüsste','wüssten','wüsstet','wüssten'], imp:null},
-  {level:'B1', inf:'können', en:'can, to be able to', aux:'haben', part:'gekonnt', modal:true,
+  {level:'A1', inf:'können', en:'can, to be able to', aux:'haben', part:'gekonnt', modal:true,
    pres:['kann','kannst','kann','können','könnt','können'], prat:['konnte','konntest','konnte','konnten','konntet','konnten'],
    k2:['könnte','könntest','könnte','könnten','könntet','könnten'], imp:null},
-  {level:'B1', inf:'müssen', en:'must, to have to', aux:'haben', part:'gemusst', modal:true,
+  {level:'A1', inf:'müssen', en:'must, to have to', aux:'haben', part:'gemusst', modal:true,
    pres:['muss','musst','muss','müssen','müsst','müssen'], prat:['musste','musstest','musste','mussten','musstet','mussten'],
    k2:['müsste','müsstest','müsste','müssten','müsstet','müssten'], imp:null},
-  {level:'B1', inf:'dürfen', en:'may, to be allowed to', aux:'haben', part:'gedurft', modal:true,
+  {level:'A2', inf:'dürfen', en:'may, to be allowed to', aux:'haben', part:'gedurft', modal:true,
    pres:['darf','darfst','darf','dürfen','dürft','dürfen'], prat:['durfte','durftest','durfte','durften','durftet','durften'],
    k2:['dürfte','dürftest','dürfte','dürften','dürftet','dürften'], imp:null},
-  {level:'B1', inf:'sollen', en:'should, to be supposed to', aux:'haben', part:'gesollt', modal:true,
+  {level:'A2', inf:'sollen', en:'should, to be supposed to', aux:'haben', part:'gesollt', modal:true,
    pres:['soll','sollst','soll','sollen','sollt','sollen'], prat:['sollte','solltest','sollte','sollten','solltet','sollten'],
    k2:['sollte','solltest','sollte','sollten','solltet','sollten'], imp:null},
-  {level:'B1', inf:'wollen', en:'to want', aux:'haben', part:'gewollt', modal:true,
+  {level:'A1', inf:'wollen', en:'to want', aux:'haben', part:'gewollt', modal:true,
    pres:['will','willst','will','wollen','wollt','wollen'], prat:['wollte','wolltest','wollte','wollten','wolltet','wollten'],
    k2:['wollte','wolltest','wollte','wollten','wolltet','wollten'], imp:null},
-  {level:'B1', inf:'mögen', en:'to like', aux:'haben', part:'gemocht', modal:true,
+  {level:'A1', inf:'mögen', en:'to like', aux:'haben', part:'gemocht', modal:true,
    pres:['mag','magst','mag','mögen','mögt','mögen'], prat:['mochte','mochtest','mochte','mochten','mochtet','mochten'],
    k2:['möchte','möchtest','möchte','möchten','möchtet','möchten'], imp:null},
 ];
 
 // PREPOSITIONS: level|sentence with [article/ending]|wrong options (comma)|case|English
 window.PREP_RAW = `
-B1|Wir gehen durch [den] Park.|dem,der,des|Akk (durch)|We walk through the park.
-B1|Das Geschenk ist für [meine] Mutter.|meiner,meinen,meinem|Akk (für)|The present is for my mother.
-B1|Ohne [einen] Regenschirm gehe ich nicht raus.|einem,ein,eines|Akk (ohne)|I'm not going out without an umbrella.
+A2|Wir gehen durch [den] Park.|dem,der,des|Akk (durch)|We walk through the park.
+A2|Das Geschenk ist für [meine] Mutter.|meiner,meinen,meinem|Akk (für)|The present is for my mother.
+A2|Ohne [einen] Regenschirm gehe ich nicht raus.|einem,ein,eines|Akk (ohne)|I'm not going out without an umbrella.
 B1|Er hat nichts gegen [den] Plan.|dem,des,die|Akk (gegen)|He has nothing against the plan.
 B1|Wir sitzen um [den] Tisch herum.|dem,des,der|Akk (um)|We sit around the table.
-B1|Ich fahre mit [dem] Bus zur Arbeit.|den,der,des|Dat (mit)|I take the bus to work.
-B1|Nach [dem] Essen gehen wir spazieren.|das,den,des|Dat (nach)|After the meal we go for a walk.
-B1|Sie wohnt seit [einem] Jahr in Köln.|ein,einen,eines|Dat (seit)|She has been living in Cologne for a year.
-B1|Ich komme gerade von [der] Arbeit.|die,den,des|Dat (von)|I'm just coming from work.
-B1|Er arbeitet bei [einer] Bank.|eine,einen,einem|Dat (bei)|He works at a bank.
+A2|Ich fahre mit [dem] Bus zur Arbeit.|den,der,des|Dat (mit)|I take the bus to work.
+A2|Nach [dem] Essen gehen wir spazieren.|das,den,des|Dat (nach)|After the meal we go for a walk.
+A2|Sie wohnt seit [einem] Jahr in Köln.|ein,einen,eines|Dat (seit)|She has been living in Cologne for a year.
+A2|Ich komme gerade von [der] Arbeit.|die,den,des|Dat (von)|I'm just coming from work.
+A2|Er arbeitet bei [einer] Bank.|eine,einen,einem|Dat (bei)|He works at a bank.
 B1|Gegenüber [dem] Bahnhof ist ein Café.|den,der,des|Dat (gegenüber)|Opposite the station there is a café.
 B1|Außer [meinem] Bruder kommen alle.|meinen,meiner,mein|Dat (außer)|Everyone is coming except my brother.
-B1|Ich hänge das Bild an [die] Wand.|der,den,dem|Akk – Wohin? (Wechselpräposition)|I hang the picture on the wall.
-B1|Das Bild hängt an [der] Wand.|die,den,dem|Dat – Wo? (Wechselpräposition)|The picture is hanging on the wall.
+A2|Ich hänge das Bild an [die] Wand.|der,den,dem|Akk – Wohin? (Wechselpräposition)|I hang the picture on the wall.
+A2|Das Bild hängt an [der] Wand.|die,den,dem|Dat – Wo? (Wechselpräposition)|The picture is hanging on the wall.
 B1|Ich lege das Buch auf [den] Tisch.|dem,der,das|Akk – Wohin? (Wechselpräposition)|I put the book on the table.
 B1|Das Buch liegt auf [dem] Tisch.|den,der,das|Dat – Wo? (Wechselpräposition)|The book is lying on the table.
 B1|Wir gehen heute Abend in [das] Kino.|dem,den,der|Akk – Wohin? (Wechselpräposition)|We're going to the cinema tonight.
@@ -231,14 +262,26 @@ C2|Zeit [seines] Lebens blieb er seiner Heimat treu.|seinem,sein,seinen|Gen (zei
 C2|Dem Vertrag [zufolge] ist die Miete monatlich zu zahlen.|wegen,trotz,statt|Dat (zufolge, nachgestellt)|According to the contract the rent is payable monthly.
 C2|Um des lieben Friedens [willen] gab sie nach.|wegen,halber,statt|Gen (um … willen)|For the sake of peace she gave in.
 C2|Der Ordnung [halber] weise ich darauf hin.|wegen,willen,zufolge|Gen (halber, nachgestellt)|For the record, I'd like to point this out.
+A1|Ich komme aus [der] Türkei.|die,den,das|Dat (aus)|I come from Turkey.
+A1|Wir fahren mit [dem] Zug nach Hamburg.|den,die,der|Dat (mit)|We're taking the train to Hamburg.
+A1|Der Kaffee ist für [dich].|dir,du,deiner|Akk (für)|The coffee is for you.
+A1|Ich wohne bei [meinen] Eltern.|meine,meiner,meinem|Dat (bei)|I live with my parents.
+A1|Wir gehen heute in [den] Park.|dem,der,das|Akk – Wohin? (Wechselpräposition)|We're going to the park today.
+A1|Die Kinder spielen in [dem] Garten.|den,die,das|Dat – Wo? (Wechselpräposition)|The children are playing in the garden.
+A2|Ich lege das Buch auf [den] Tisch.|dem,der,das|Akk – Wohin? (Wechselpräposition)|I put the book on the table.
+A2|Das Buch liegt auf [dem] Tisch.|den,der,das|Dat – Wo? (Wechselpräposition)|The book is lying on the table.
+A2|Die Katze schläft unter [dem] Bett.|das,den,der|Dat – Wo? (Wechselpräposition)|The cat sleeps under the bed.
+A2|Er stellt das Fahrrad vor [das] Haus.|dem,den,der|Akk – Wohin? (Wechselpräposition)|He puts the bike in front of the house.
+A2|Ich gehe heute zu [meiner] Oma.|meine,meinen,meinem|Dat (zu)|I'm going to my grandma's today.
+A2|Wir gehen ohne [unseren] Hund spazieren.|unserem,unser,unseres|Akk (ohne)|We're going for a walk without our dog.
 `;
 
 // VERB + PREPOSITION: level|verb|preposition|case|English|sentence with [preposition]
 window.REKTION_RAW = `
-B1|sich freuen|auf|Akk|to look forward to|Ich freue mich schon [auf] den Urlaub.
-B1|sich freuen|über|Akk|to be happy about|Sie freut sich sehr [über] das Geschenk.
-B1|warten|auf|Akk|to wait for|Wir warten seit einer Stunde [auf] den Bus.
-B1|sich interessieren|für|Akk|to be interested in|Ich interessiere mich [für] Geschichte.
+A2|sich freuen|auf|Akk|to look forward to|Ich freue mich schon [auf] den Urlaub.
+A2|sich freuen|über|Akk|to be happy about|Sie freut sich sehr [über] das Geschenk.
+A2|warten|auf|Akk|to wait for|Wir warten seit einer Stunde [auf] den Bus.
+A2|sich interessieren|für|Akk|to be interested in|Ich interessiere mich [für] Geschichte.
 B1|denken|an|Akk|to think of|Ich denke oft [an] meine Familie.
 B1|sich erinnern|an|Akk|to remember|Erinnerst du dich [an] unseren ersten Urlaub?
 B1|sich kümmern|um|Akk|to take care of|Wer kümmert sich [um] den Hund?
@@ -315,24 +358,24 @@ C2|trachten|nach|Dat|to strive for|Er trachtet [nach] Macht und Einfluss.
 // type: K = coordinating (no effect on word order), S = subordinating (verb at end),
 //       A = conjunctional adverb (verb comes right after it), Z = two-part, I = infinitive clause (zu)
 window.CONJ_RAW = `
-B1|Ich bleibe heute zu Hause, [weil] ich krank bin.|denn,deshalb,obwohl|S|I'm staying at home today because I'm ill.
-B1|Ich bleibe heute zu Hause, [denn] ich bin krank.|weil,deshalb,dass|K|I'm staying at home today, for I am ill.
-B1|Ich bin krank, [deshalb] bleibe ich heute zu Hause.|weil,denn,obwohl|A|I'm ill, so I'm staying at home today.
+A2|Ich bleibe heute zu Hause, [weil] ich krank bin.|denn,deshalb,obwohl|S|I'm staying at home today because I'm ill.
+A2|Ich bleibe heute zu Hause, [denn] ich bin krank.|weil,deshalb,dass|K|I'm staying at home today, for I am ill.
+A2|Ich bin krank, [deshalb] bleibe ich heute zu Hause.|weil,denn,obwohl|A|I'm ill, so I'm staying at home today.
 B1|[Obwohl] es regnet, gehen wir spazieren.|Trotzdem,Weil,Wenn|S|Although it's raining, we're going for a walk.
 B1|Es regnet, [trotzdem] gehen wir spazieren.|obwohl,deshalb,denn|A|It's raining; nevertheless we're going for a walk.
 B1|Ich weiß nicht, [ob] er morgen kommt.|dass,wenn,weil|S|I don't know whether he is coming tomorrow.
-B1|Ich glaube, [dass] er recht hat.|ob,wenn,weil|S|I think that he is right.
+A2|Ich glaube, [dass] er recht hat.|ob,wenn,weil|S|I think that he is right.
 B1|[Als] ich ein Kind war, wohnte ich in Wien.|Wenn,Wann,Ob|S|When I was a child I lived in Vienna.
-B1|[Wenn] ich Zeit habe, rufe ich dich an.|Als,Wann,Ob|S|If/when I have time I'll call you.
+A2|[Wenn] ich Zeit habe, rufe ich dich an.|Als,Wann,Ob|S|If/when I have time I'll call you.
 B1|Ich lerne Deutsch, [damit] meine Chancen auf dem Arbeitsmarkt steigen.|um,dass,denn|S|I'm learning German so that my chances on the job market improve.
 B1|Ich lerne Deutsch, [um] in Deutschland zu arbeiten.|damit,für,dass|I|I'm learning German in order to work in Germany.
-B1|Er trinkt keinen Kaffee, [sondern] Tee.|aber,oder,denn|K|He doesn't drink coffee but tea.
-B1|Wir können ins Kino gehen [oder] zu Hause bleiben.|aber,denn,sondern|K|We can go to the cinema or stay at home.
+A2|Er trinkt keinen Kaffee, [sondern] Tee.|aber,oder,denn|K|He doesn't drink coffee but tea.
+A1|Wir können ins Kino gehen [oder] zu Hause bleiben.|aber,denn,sondern|K|We can go to the cinema or stay at home.
 B1|[Bevor] du gehst, mach bitte das Licht aus.|Nachdem,Während,Als|S|Before you go, please turn off the light.
 B1|[Nachdem] wir gegessen hatten, gingen wir spazieren.|Bevor,Während,Wenn|S|After we had eaten we went for a walk.
 B1|[Während] ich koche, deckst du den Tisch.|Nachdem,Bevor,Seit|S|While I cook, you set the table.
 B1|Ich weiß nicht, [wann] der Zug abfährt.|wenn,als,ob|S|I don't know when the train leaves.
-B1|Das Essen war lecker, [aber] sehr teuer.|sondern,denn,oder|K|The food was tasty but very expensive.
+A1|Das Essen war lecker, [aber] sehr teuer.|sondern,denn,oder|K|The food was tasty but very expensive.
 B2|[Seitdem] er in Berlin wohnt, ist er viel glücklicher.|Nachdem,Während,Sobald|S|Since he has been living in Berlin he's much happier.
 B2|[Sobald] ich zu Hause bin, schreibe ich dir.|Solange,Bevor,Seitdem|S|As soon as I'm home I'll write to you.
 B2|[Falls] es regnet, fällt das Fest aus.|Obwohl,Ob,Sodass|S|In case it rains, the party will be cancelled.
@@ -372,6 +415,14 @@ C2|[Ehe] wir entscheiden, sollten wir alle Fakten kennen.|Sobald,Nachdem,Seitdem
 C2|[Soweit] ich informiert bin, ist die Stelle noch frei.|Sodass,Indem,Obschon|S|As far as I know, the position is still vacant.
 C2|Wir müssen sparen, [andernfalls] droht die Insolvenz.|obwohl,weil,sofern|A|We must save; otherwise insolvency looms.
 C2|Er verließ den Raum, [ohne dass] jemand es bemerkte.|damit,sodass,indem|S|He left the room without anyone noticing.
+A1|Ich trinke Kaffee [und] meine Frau trinkt Tee.|aber,oder,denn|K|I drink coffee and my wife drinks tea.
+A1|Möchtest du Tee [oder] Kaffee?|und,aber,denn|K|Would you like tea or coffee?
+A1|Die Wohnung ist schön, [aber] klein.|oder,und,denn|K|The flat is nice but small.
+A2|Ich komme heute nicht, [weil] ich arbeiten muss.|denn,deshalb,aber|S|I'm not coming today because I have to work.
+A2|Ich habe Hunger, [deshalb] koche ich jetzt.|weil,denn,obwohl|A|I'm hungry, so I'm cooking now.
+A2|Ich hoffe, [dass] du bald kommst.|ob,weil,wenn|S|I hope that you come soon.
+A2|[Wenn] es regnet, bleiben wir zu Hause.|Als,Wann,Dass|S|If it rains we'll stay at home.
+A2|Er ist nicht dumm, [sondern] faul.|aber,oder,denn|K|He's not stupid but lazy.
 `;
 
 window.CONJ_TYPES = {
@@ -410,6 +461,22 @@ window.DECL_ADJ = 'neu|new,alt|old,groß|big,klein|small,schön|beautiful,teuer|
 
 // LISTENING TEXTS
 window.LISTEN_TEXTS = [
+ {level:'A1', title:'Ich stelle mich vor', text:'Hallo! Ich heiße Maria und ich komme aus Spanien. Ich bin 28 Jahre alt. Jetzt wohne ich in Köln. Ich arbeite in einem Hotel. Ich spreche Spanisch, Englisch und ein bisschen Deutsch. In meiner Freizeit gehe ich gern ins Kino und ich koche gern. Am Wochenende spiele ich Tennis.',
+  qs:[['Woher kommt Maria?','Aus Spanien','Aus Italien','Aus Köln'],
+      ['Wo arbeitet Maria?','In einem Hotel','In einem Restaurant','In einem Büro'],
+      ['Was macht Maria am Wochenende?','Sie spielt Tennis.','Sie geht ins Kino.','Sie kocht.']]},
+ {level:'A1', title:'Im Café', text:'Guten Tag! Was möchten Sie trinken? – Einen Kaffee mit Milch, bitte. Und ein Wasser. – Möchten Sie auch etwas essen? – Ja, ein Stück Apfelkuchen, bitte. – Gern. Das macht zusammen 8 Euro 50. – Hier sind 10 Euro. Stimmt so.',
+  qs:[['Was trinkt der Gast?','Kaffee mit Milch und Wasser','Tee und Wasser','Kaffee und Saft'],
+      ['Was isst der Gast?','Apfelkuchen','Ein Brötchen','Nichts'],
+      ['Wie viel kostet alles?','8 Euro 50','10 Euro','5 Euro 80']]},
+ {level:'A2', title:'Mein Wochenende', text:'Letztes Wochenende war sehr schön. Am Samstag bin ich früh aufgestanden und mit meiner Schwester auf den Markt gegangen. Wir haben Obst und Gemüse gekauft. Am Nachmittag haben wir zusammen gekocht und am Abend sind Freunde gekommen. Am Sonntag hat es geregnet, deshalb bin ich zu Hause geblieben und habe ein Buch gelesen.',
+  qs:[['Mit wem war die Person auf dem Markt?','Mit ihrer Schwester','Mit Freunden','Allein'],
+      ['Was hat die Person am Samstagabend gemacht?','Sie hat Freunde getroffen.','Sie hat ein Buch gelesen.','Sie war im Kino.'],
+      ['Warum ist die Person am Sonntag zu Hause geblieben?','Weil es geregnet hat.','Weil sie krank war.','Weil sie arbeiten musste.']]},
+ {level:'A2', title:'Nachricht auf der Mailbox', text:'Hallo Thomas, hier ist Sabine. Du, wir wollten doch am Freitag zusammen essen gehen. Leider kann ich am Freitag nicht, ich muss länger arbeiten. Geht es vielleicht am Samstag um sieben? Das Restaurant ist in der Bahnhofstraße, gegenüber vom Kino. Ruf mich bitte zurück, meine Nummer ist 0171 2345 678. Tschüss!',
+  qs:[['Warum ruft Sabine an?','Sie kann am Freitag nicht.','Sie hat Geburtstag.','Sie möchte ins Kino gehen.'],
+      ['Wann möchte Sabine essen gehen?','Am Samstag um sieben','Am Freitag um sieben','Am Sonntag um acht'],
+      ['Wo ist das Restaurant?','Gegenüber vom Kino','Am Bahnhof','Neben dem Büro']]},
  {level:'B1', title:'Die neue Wohnung', text:'Seit drei Wochen wohne ich in einer neuen Wohnung in Leipzig. Die Wohnung ist nicht sehr groß, aber sie hat einen schönen Balkon. Die Miete ist viel günstiger als in meiner alten Wohnung in München. Leider ist die Straße ziemlich laut, weil dort den ganzen Tag viele Autos fahren. Meine Nachbarin hat mir am ersten Tag einen Kuchen gebracht. Das fand ich sehr nett. Am Wochenende möchte ich eine kleine Party machen, damit ich auch die anderen Nachbarn kennenlerne.',
   qs:[['Wo hat die Person früher gewohnt?','In München','In Leipzig','In Berlin'],
       ['Was ist das Problem mit der neuen Wohnung?','Die Straße ist laut.','Die Miete ist zu hoch.','Die Wohnung hat keinen Balkon.'],

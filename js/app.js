@@ -149,6 +149,7 @@ document.addEventListener('mousedown', e => {
 });
 
 const MODULES = [
+  { id: 'dict', icon: '📖', t: 'Wörterbuch', d: 'Nachschlagen statt üben: Bedeutung, Beispiele, Synonyme, Konjugation' },
   { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
   { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
   { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
@@ -166,7 +167,7 @@ const MODULES = [
   { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
   { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
   { id: 'table', icon: '📋', t: 'Verbtabellen', d: 'Komplette Konjugationstabellen zum Anhören' },
-  { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an B1, B2, C1, C2?' },
+  { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an A1, A2, B1 … C2?' },
 ];
 
 function home() {
@@ -174,6 +175,7 @@ function home() {
   const today = H[new Date().toISOString().slice(0, 10)] || { q: 0, ok: 0 };
   const due = Object.values(P).filter(p => p.d <= Date.now() && p.w > 0).length;
   view(`
+  <section class="card dsearch"><input id="homeQ" placeholder="📖 Wörterbuch – Wort nachschlagen (deutsch oder englisch) …" autocomplete="off" spellcheck="false"></section>
   <section class="card">
     <h2>Niveau wählen</h2>
     <div class="chips" id="lvChips">${G.LEVELS.map(l => `<button class="chip ${S.levels.includes(l) ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}</div>
@@ -202,6 +204,7 @@ function home() {
     S.levels.sort(); saveS(); home();
   });
   $$('.tile').forEach(t => t.onclick = () => go(t.dataset.m));
+  $('#homeQ').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) dictView(e.target.value); };
   const ft = $('.tile[data-m="fav"] b'); if (ft) ft.textContent = `Merkliste (${FAV.size})`;
   fillVoices($('#voiceSel'));
   $('#voiceSel').onchange = e => { S.voice = e.target.value; saveS(); A.say('Hallo! So klingt diese Stimme.'); };
@@ -223,7 +226,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ dict: () => dictView(''), pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -1166,6 +1169,130 @@ function pairList() {
     $('#cnt').textContent = n + ' Wortpaare';
   };
   $('#q').oninput = draw; $('#b').onclick = pairMenu; draw();
+}
+
+// ================= Wörterbuch (dictionary over all data) =================
+// One index over vocabulary, sector words, verb families, idioms, word pairs, synonyms and conjugation verbs.
+// Inflected forms (ging → gehen, Häuser → Haus) point to their base entry.
+let _dict = null;
+const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
+// fold umlauts both ways so "ubung", "uebung" and "übung" all match
+const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
+function DICT() {
+  if (_dict) return _dict;
+  const E = [], forms = {};
+  const add = e => { e.n = dfold(e.head); e.nEn = norm(e.en); e.gl = e.en.split(/[,;\/]/).map(glossNorm).filter(Boolean); E.push(e); return e; };
+  const addForm = (f, e, label) => { const k = dfold(f); if (!k || k === e.n) return; (forms[k] = forms[k] || []).some(x => x.e === e) || forms[k].push({ e, label }); };
+  const byWord = {};
+  for (const it of ALLV()) {
+    const e = add({ t: 'w', it, head: it.word, de: it.de, en: it.en, level: it.topic ? window.IT.TOPICS[it.topic] : it.level, pos: it.pos });
+    byWord[it.pos + ':' + synKey(it.word)] = e;
+    if (it.pos === 'n' && it.plural) addForm(it.plural, e, 'Plural');
+  }
+  for (const v of G.VERBS) {
+    const e = byWord['v:' + synKey(v.inf)] || (byWord['v:' + synKey(v.inf)] = add({ t: 'verb', v, head: v.inf, de: v.inf, en: v.en, level: v.level, pos: 'v' }));
+    e.verb = v;
+    for (const t of Object.keys(G.TENSES)) G.conjugate(v, t).forms.forEach(f => f && f.split(' ').forEach(tok => { if (!SKIP_TOK.has(tok) && tok !== v.prefix) addForm(tok, e, G.TENSES[t]); }));
+    addForm(v.part, e, 'Partizip II');
+  }
+  for (const v of FAM().verbs) {
+    const e = byWord['v:' + synKey(v.plain)];
+    if (e) { if (!e.fam) e.fam = v; continue; }
+    add({ t: 'fam', fam: v, head: v.plain, de: v.plain, en: v.senses.map(s => s.en).join('; '), level: 'Familie ' + v.root, pos: 'v' });
+  }
+  for (const r of G.REKTION) { const e = byWord['v:' + synKey(r.verb)]; if (e) (e.rek = e.rek || []).push(r); else add({ t: 'rek', r, head: r.verb + ' ' + r.prep, de: r.verb + ' ' + r.prep, en: r.en, level: r.level }); }
+  for (const d of IDIOMS()) add({ t: 'idiom', d, head: d.de, de: d.de, en: d.en, level: d.level });
+  for (const p of PAIRS().items) add({ t: 'pair', p, head: p.de, de: p.de, en: p.en, level: p.level });
+  for (const m of SYN().members) { if (byWord[m.g.pos + ':' + synKey(m.w)]) continue; byWord[m.g.pos + ':' + synKey(m.w)] = add({ t: 'syn', m, head: m.w, de: m.w, en: m.g.en + ' – ' + m.note, level: m.level, pos: m.g.pos }); }
+  _dict = { E, forms };
+  return _dict;
+}
+function dictSearch(raw) {
+  const q = dfold(raw), qe = glossNorm(norm(raw)); if (!q) return [];
+  const { E, forms } = DICT(), out = new Map();
+  const put = (e, s, via) => { const o = out.get(e); if (!o || o.s < s) out.set(e, { e, s, via }); };
+  for (const f of (forms[q] || [])) put(f.e, 92, `${raw.trim()} → ${f.label}`);
+  for (const e of E) {
+    const h = e.n.replace(/^(der|die|das) /, '').replace(/^sich /, '');
+    let s = 0;
+    if (h === q || e.n === q) s = 100;
+    else if (h.startsWith(q)) s = 80 - Math.min(20, h.length - q.length);
+    else if (e.gl.includes(qe)) s = 75;
+    else if (h.split(' ').some(t => t === q)) s = 65;
+    else if (h.split(' ').some(t => t.startsWith(q))) s = 55;
+    else if (qe.length > 2 && e.gl.some(g => g.split(' ').includes(qe))) s = 50;
+    else if (q.length > 2 && h.includes(q)) s = 40;
+    else if (qe.length > 3 && e.nEn.split(' ').some(t => t.startsWith(qe))) s = 25;
+    if (s) put(e, s + (e.t === 'w' ? 2 : 0));
+  }
+  const all = [...out.values()].sort((a, b) => b.s - a.s || a.e.head.length - b.e.head.length);
+  return (all.length && all[0].s >= 90 ? all.filter(x => x.s >= 40) : all).slice(0, 40);
+}
+// things that mention the word: idioms, word pairs
+function dictMentions(e) {
+  const k = norm(synKey(e.head)); if (k.length < 3 || e.t === 'idiom' || e.t === 'pair') return '';
+  const hit = s => norm(s).split(' ').some(t => t === k || (t.startsWith(k) && t.length - k.length <= 2));
+  const ids = IDIOMS().filter(d => hit(d.de)).slice(0, 3), prs = PAIRS().items.filter(p => hit(p.de)).slice(0, 3);
+  return (ids.length ? `<h4>🦜 Redewendungen</h4>${ids.map(d => `<div class="small">${star(d.id)} <b>${esc(d.de)}</b> ${spk(d.de)} – ${esc(d.en)}</div>`).join('')}` : '') +
+    (prs.length ? `<h4>♊ Wortpaare</h4>${prs.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)}</div>`).join('')}` : '');
+}
+function dictEntryHtml(e, via) {
+  const st = id => { const p = P[id]; return !p ? '<span class="muted small">noch nicht geübt</span>' : p.b >= 3 ? '🟢 <span class="small">sicher</span>' : p.w > p.c ? '🔴 <span class="small">oft falsch</span>' : '🟡 <span class="small">in Arbeit</span>'; };
+  let h = via ? `<div class="muted small">🔁 ${esc(via)}</div>` : '';
+  if (e.t === 'w') {
+    const it = e.it;
+    h += `<div class="winfo">${star(it.id)} <b class="dw">${esc(it.de)}</b> ${spk(it.de)} <span class="lvbadge">${esc(e.level)}</span> <span class="lvbadge">${POSLBL[it.pos]}</span> ${st(it.id)}</div>
+      <div class="den">${esc(it.en)}</div>${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>` : ''}
+      ${exBlock(it)}${synHtml(it)}`;
+  } else if (e.t === 'verb') h += `<div class="winfo"><b class="dw">${esc(e.v.inf)}</b> ${spk(e.v.inf)} <span class="lvbadge">${e.level}</span> <span class="lvbadge">Verb</span></div><div class="den">${esc(e.en)}</div>${synHtml({ word: e.v.inf, pos: 'v', en: e.en })}`;
+  else if (e.t === 'fam') h += famVerbHtml(e.fam) + `<p class="small"><a href="#" class="famlink" data-root="${esc(e.fam.root)}">🌳 Ganze Familie „${esc(e.fam.root)}“</a></p>`;
+  else if (e.t === 'idiom') h += idInfo(e.d);
+  else if (e.t === 'pair') h += pairInfo(e.p);
+  else if (e.t === 'syn') h += synGroupHtml(e.m.g, e.m);
+  else if (e.t === 'rek') h += `<div class="winfo"><b class="dw">${esc(e.r.verb)} ${esc(e.r.prep)}</b> + ${e.r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} <span class="lvbadge">${e.level}</span></div><div class="den">${esc(e.r.en)}</div><div class="ex">${esc(e.r.plain)} ${spk(e.r.plain)}</div>`;
+  const v = e.verb || (e.t === 'verb' ? e.v : null);
+  if (v) h += `<h4>🔁 Konjugation</h4><div class="small">er ${esc(G.conjugate(v, 'praes').forms[2])} · er ${esc(G.conjugate(v, 'praet').forms[2])} · er ${esc(G.conjugate(v, 'perf').forms[2])}</div>
+    <button class="btn small dconj" data-inf="${esc(v.inf)}">📋 Alle Zeitformen</button><div class="dtab"></div>`;
+  if (e.rek) h += `<h4>🔗 Mit Präposition</h4>${e.rek.map(r => `<div class="small"><b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase} – ${esc(r.en)}<div>${esc(r.plain)} ${spk(r.plain)}</div></div>`).join('')}`;
+  if (e.fam && (e.t === 'w' || e.t === 'verb')) h += `<h4>🌳 Verbfamilie</h4>${famVerbHtml(e.fam)}<p class="small"><a href="#" class="famlink" data-root="${esc(e.fam.root)}">Ganze Familie „${esc(e.fam.root)}“ ansehen</a></p>`;
+  h += dictMentions(e);
+  if (e.t === 'w') h += `<div class="actions"><button class="btn primary dpractice" data-id="${esc(e.it.id)}">🎯 Dieses Wort üben</button></div>`;
+  return h;
+}
+function practiseWord(id) {
+  const it = ALLV().find(x => x.id === id); if (!it) return;
+  const types = ['mc_de_en', 'listen_sentence', 'gap_mc', 'mc_en_de', 'type_de'].concat(it.pos === 'n' ? ['article'] : []).concat(it.pos === 'n' && it.plural ? ['plural'] : []);
+  run('Wort üben: ' + it.de, types.map(t => vqFor(it, [t])), () => practiseWord(id));
+}
+let dictLast = '';
+function dictView(q = dictLast) {
+  dictLast = q;
+  const { E } = DICT();
+  view(`<section class="card"><h2>📖 Wörterbuch</h2>
+    <div class="set"><input id="dq" class="dq" placeholder="Wort suchen – deutsch oder englisch, auch Formen wie „ging“, „Häuser“ …" value="${esc(q)}" autocomplete="off" spellcheck="false"></div>
+    ${umlautBar}<p class="muted small">${E.length.toLocaleString('de-DE')} Einträge: Wortschatz aller Niveaus, Fachwörter, Verbfamilien, Redewendungen, Wortpaare, Synonyme. Klicke ein Ergebnis für den ganzen Eintrag.</p>
+    <div id="dres"></div></section>`);
+  const inp = $('#dq'), res = $('#dres');
+  const draw = () => {
+    dictLast = inp.value;
+    const r = dictSearch(inp.value);
+    if (!inp.value.trim()) { res.innerHTML = ''; return; }
+    if (!r.length) { res.innerHTML = '<p class="muted">Nichts gefunden. Tipp: Grundform versuchen (z.B. „gehen“ statt „gegangen“) oder auf Englisch suchen.</p>'; return; }
+    res.innerHTML = r.map((x, i) => `<div class="drow" data-i="${i}"><button class="dhead"><b>${esc(x.e.de)}</b> <span class="muted">– ${esc(x.e.en.length > 70 ? x.e.en.slice(0, 70) + '…' : x.e.en)}</span>
+      <span class="dmeta">${x.e.t !== 'w' ? `<span class="lvbadge">${DTYPE[x.e.t]}</span> ` : ''}<span class="lvbadge">${esc(x.e.level)}</span></span></button><div class="dbody"></div></div>`).join('');
+    const open = i => { const row = res.querySelector(`.drow[data-i="${i}"]`), b = row.querySelector('.dbody');
+      if (b.innerHTML) { b.innerHTML = ''; row.classList.remove('open'); return; }
+      b.innerHTML = dictEntryHtml(r[i].e, r[i].via); row.classList.add('open'); };
+    $$('.dhead', res).forEach(b => b.onclick = () => open(+b.parentNode.dataset.i));
+    if (r[0].s >= 90) open(0);
+  };
+  let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 150); };
+  res.onclick = e => {
+    const c = e.target.closest('.dconj'); if (c) { const v = G.VERBS.find(x => x.inf === c.dataset.inf), box = c.nextElementSibling; box.innerHTML = box.innerHTML ? '' : `<div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`; return; }
+    const p = e.target.closest('.dpractice'); if (p) practiseWord(p.dataset.id);
+  };
+  draw(); inp.focus();
 }
 
 // ================= Conjugation =================

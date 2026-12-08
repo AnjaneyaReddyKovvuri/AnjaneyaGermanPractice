@@ -164,3 +164,12 @@ details summary { cursor: pointer; margin: 6px 0; }
 .reg-gehoben { color: #7b3fb5; border-color: #c4a5e3; } .reg-vulgr { color: var(--bad); border-color: var(--bad); }
 .sgh { margin-bottom: 4px; } .sgm { margin: 0; padding-left: 18px; } .sgm li { margin: 6px 0; } .sgm li.hit { background: var(--hi); border-radius: 6px; padding: 2px 4px; }
 .fv .syn { margin: 6px 0; } .syns { color: var(--muted); margin-top: 2px; }
+/* Wörterbuch */
+.dsearch { padding: 12px 14px; } .dsearch input, .dq { width: 100%; font-size: 17px; padding: 10px 12px; }
+.drow { border-bottom: 1px solid var(--line); }
+.dhead { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; width: 100%; text-align: left; background: none; border: 0; padding: 9px 4px; cursor: pointer; }
+.dhead:hover { background: var(--chip); } .dmeta { margin-left: auto; }
+.drow.open .dhead { background: var(--chip); }
+.dbody:not(:empty) { padding: 8px 6px 14px; }
+.dw { font-size: 20px; } .den { font-size: 16.5px; margin: 4px 0; }
+.dbody h4 { margin: 12px 0 4px; font-size: 14px; }

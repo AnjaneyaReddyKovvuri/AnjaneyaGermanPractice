@@ -363,4 +363,25 @@ anfangs|neutral|at first (later it changed)|[Anfangs] war es schwer.|At first it
 selten|neutral|rarely|Wir gehen [selten] aus.|We rarely go out.
 kaum|neutral|hardly, barely|Ich habe [kaum] geschlafen.|I hardly slept.
 vereinzelt|formell|isolated, sporadic|Es gab nur [vereinzelt] Probleme.|There were only isolated problems.
+# gradually, little by little|adv|B1
+allmählich|neutral|gradually (the standard word)|Es wird [allmählich] dunkel.|It's gradually getting dark.
+nach und nach|neutral|little by little (word pair)|[Nach] und nach verstand ich das System.|Little by little I understood the system.
+Schritt für Schritt|neutral|step by step, systematically|Wir gehen [Schritt] für Schritt vor.|We proceed step by step.
+Stück für Stück|neutral|bit by bit (piece by piece)|[Stück] für Stück baute sie ihr Leben wieder auf.|Bit by bit she rebuilt her life.
+peu à peu|gehoben|little by little (French loan)|[Peu] à peu besserte sich die Lage.|Little by little the situation improved.
+zusehends|formell|visibly, noticeably (change you can watch)|Sein Zustand bessert sich [zusehends].|His condition is visibly improving.
+
+# completely, totally|adv|B1
+völlig|neutral|completely (the standard word)|Ich bin [völlig] erschöpft.|I'm completely exhausted.
+ganz und gar|neutral|totally; often "ganz und gar nicht"|Das ist [ganz] und gar unmöglich.|That's totally impossible.
+voll und ganz|neutral|fully (agreement, support)|Ich stimme Ihnen [voll] und ganz zu.|I fully agree with you.
+durch und durch|neutral|through and through (character)|Er ist [durch] und durch ehrlich.|He's honest through and through.
+mit Haut und Haaren|umgs.|body and soul (devoting oneself)|Sie hat sich dem Projekt mit Haut und [Haaren] verschrieben.|She devoted herself body and soul to the project.
+vollends|gehoben|completely, entirely (the final step)|Damit war die Verwirrung [vollends] perfekt.|With that the confusion was complete.
+
+# sooner or later|adv|B2
+früher oder später|neutral|sooner or later (the everyday phrase)|[Früher] oder später wirst du es verstehen.|Sooner or later you'll understand.
+irgendwann|neutral|at some point|[Irgendwann] fahren wir nach Japan.|At some point we'll go to Japan.
+über kurz oder lang|gehoben|sooner or later (inevitable)|Über kurz oder [lang] muss er sich entscheiden.|Sooner or later he'll have to decide.
+auf lange Sicht|formell|in the long run|[Auf] lange Sicht lohnt sich die Investition.|In the long run the investment pays off.
 `);

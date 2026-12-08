@@ -154,6 +154,7 @@ const MODULES = [
   { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
   { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
   { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
+  { id: 'pairs', icon: '♊', t: 'Wortpaare', d: 'nach und nach, Schritt für Schritt, Tür an Tür, klipp und klar … feste Zwillingsformeln' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
@@ -222,7 +223,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -1081,6 +1082,92 @@ function synList() {
   $('#q').oninput = draw; $('#b').onclick = synMenu; draw();
 }
 
+// ================= Wortpaare (Zwillingsformeln) =================
+let _pairs = null;
+function PAIRS() {
+  if (_pairs) return _pairs;
+  const groups = [], items = [], seen = new Set();
+  for (const block of (window.PAIRS_RAW || [])) {
+    let g = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) { const [pat, ex] = l.slice(1).trim().split('|'); g = { pat, ex, items: [] }; groups.push(g); continue; }
+      const f = l.split('|'); if (!g || f.length < 6) continue;
+      const [raw, en, deExp, ex, exEn, level] = f;
+      const de = raw.replace(/[\[\]]/g, ''); if (seen.has(de)) continue; seen.add(de);
+      const m = raw.match(/\[([^\]]+)\]/);
+      const it = { id: 'wp:' + de, raw, de, en, deExp, ex, exEn, level: (level || 'B1').trim(), key: m ? m[1] : '', g };
+      g.items.push(it); items.push(it);
+    }
+  }
+  _pairs = { groups, items };
+  return _pairs;
+}
+// linking words of the "X an X / X für X / von X bis Y" patterns – distractors for each other
+const PAIR_LINK = ['für', 'an', 'um', 'auf', 'über', 'zu', 'bis', 'in', 'und', 'oder', 'wie'];
+const pairInfo = p => `<div class="winfo">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} <span class="lvbadge">${p.level}</span> <span class="lvbadge">${esc(p.g.pat)}</span></div>
+  <div><b>Bedeutung:</b> ${esc(p.en)}</div><div class="small">🇩🇪 ${esc(p.deExp)} ${spk(p.deExp)}</div>
+  <div class="ex">${esc(p.ex)} ${spk(p.ex)}<div class="en">${esc(p.exEn)}</div></div>
+  <div class="muted small">Muster <b>${esc(p.g.pat)}</b>: ${esc(p.g.ex)}</div>`;
+let wpLv = store.get('pairLv', 'all');
+const wpPool = () => PAIRS().items.filter(p => wpLv === 'all' || p.level === wpLv);
+function pairQ(p, mode) {
+  let kind = mode === 'mixed' ? rnd(['gap', 'gap', 'meaning', 'pick', 'listen', 'context']) : mode;
+  if ((kind === 'gap' || kind === 'gapt') && !p.key) kind = 'meaning';
+  const all = PAIRS().items;
+  const base = { key: p.id, level: p.level, reveal: pairInfo(p), sum: esc(p.de) + ` <span class="muted">– ${esc(p.en)}</span>`, sumSay: p.de };
+  const enOpts = () => distinct(p.en, all.filter(x => x !== p && x.en !== p.en).map(x => x.en));
+  if (kind === 'gap') {
+    const link = PAIR_LINK.includes(p.key);
+    const pool = link ? PAIR_LINK : p.g.items.concat(shuffle(all)).map(x => x.key).filter(k => k && !PAIR_LINK.includes(k));
+    return Object.assign(base, { kind: 'mc', head: link ? '🧩 Welches Verbindungswort gehört in das Wortpaar?' : '🧩 Ergänze das Wortpaar', play: p.de,
+      prompt: `<div class="sent">${gapOf(p.raw)}</div><div class="en">${esc(p.en)}</div>`, options: distinct(p.key, pool), answer: p.key, sayAfter: p.de });
+  }
+  if (kind === 'gapt') return Object.assign(base, { kind: 'type', head: '⌨️ Schreib das fehlende Wort', play: p.de, playOnly: true,
+    prompt: `<div class="sent">${gapOf(p.raw)}</div><div class="en">${esc(p.en)}</div>`, accept: [p.key], sayAnswer: p.de, ph: 'Das fehlende Wort …' });
+  if (kind === 'meaning') return Object.assign(base, { kind: 'mc', head: 'Was bedeutet das Wortpaar?', play: p.de,
+    prompt: `<div class="sent"><b>${hideIf(esc(p.de), S.audioFirst)}</b></div>`, options: enOpts(), answer: p.en });
+  if (kind === 'pick') return Object.assign(base, { kind: 'mc', head: 'Welches Wortpaar passt?',
+    prompt: `<div class="sent en">${esc(p.en)}</div><div class="muted small">🇩🇪 ${esc(p.deExp)}</div>`, options: distinct(p.de, all.filter(x => x.en !== p.en).map(x => x.de)), answer: p.de, sayAfter: p.de });
+  if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: '🎧 Hör zu: Was bedeutet das Wortpaar?', play: p.de, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(p.de)}</span></div>`, options: enOpts(), answer: p.en });
+  if (kind === 'context') return Object.assign(base, { kind: 'mc', head: '🎧 Hör den Satz: Was bedeutet das Wortpaar darin?', play: p.ex, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(p.ex)}</span></div>`, options: enOpts(), answer: p.en });
+  return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.ex, playOnly: true, target: p.ex });
+}
+function pairMenu() {
+  const lvs = ['all', ...G.LEVELS];
+  const chips = `<div class="chips" id="wpLv">${lvs.map(l => `<button class="chip ${wpLv === l ? 'on' : ''}" data-l="${l}">${l === 'all' ? 'Alle' : l}</button>`).join('')}</div>`;
+  const R = (title, mode, pool = wpPool) => () => { const f = () => { const p = pool(); if (!p.length) return toast('Keine Wortpaare ausgewählt.'); run(title, pickN(p, S.len).map(x => pairQ(x, mode)), f); }; f(); };
+  const P1 = PAIRS();
+  menu('♊ Wortpaare', `Zwillingsformeln wie <i>nach und nach, Schritt für Schritt, Tür an Tür, von Kopf bis Fuß, klipp und klar</i> – ${P1.items.length} feste Wortpaare in ${P1.groups.length} Mustern, mit Bedeutung, Beispiel und Audio. <span class="muted small">Auswahl: ${wpPool().length}</span>`, [
+    { t: '🎲 Gemischt', d: 'Ergänzen, Bedeutung, Hören, Kontext', f: R('Wortpaare gemischt', 'mixed') },
+    { t: '🧩 Wortpaar ergänzen', d: 'Fehlendes Wort wählen – bei „X an X“ das Verbindungswort', f: R('Wortpaar ergänzen', 'gap') },
+    { t: '⌨️ Ergänzen schreiben', d: 'Hören und das fehlende Wort tippen', f: R('Ergänzen schreiben', 'gapt') },
+    { t: '🇩🇪 → 🇬🇧 Bedeutung', d: 'Wortpaar lesen, Bedeutung wählen', f: R('Bedeutung', 'meaning') },
+    { t: '🇬🇧 → 🇩🇪 Welches Wortpaar?', d: 'Bedeutung lesen, Wortpaar wählen', f: R('Welches Wortpaar?', 'pick') },
+    { t: '🎧 Hören', d: 'Wortpaar oder Beispielsatz hören, Bedeutung wählen', f: R('Wortpaare hören', 'context') },
+    { t: '📝 Diktat', d: 'Beispielsätze hören und schreiben', f: R('Diktat Wortpaare', 'dict') },
+    { t: `⭐ Meine Wortpaare (${P1.items.filter(p => FAV.has(p.id)).length})`, d: 'Nur markierte Wortpaare', f: R('Meine Wortpaare', 'mixed', () => PAIRS().items.filter(p => FAV.has(p.id))) },
+    { t: '📖 Alle Wortpaare nach Muster', d: 'Übersicht mit Suche, Erklärung und Audio', f: pairList },
+  ], chips);
+  $$('#wpLv .chip').forEach(b => b.onclick = () => { wpLv = b.dataset.l; store.set('pairLv', wpLv); pairMenu(); });
+}
+function pairList() {
+  view(`<section class="card"><h2>📖 Wortpaare nach Muster</h2>
+    <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
+    <div id="cnt" class="muted small"></div><div id="pl"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value); let n = 0;
+    $('#pl').innerHTML = PAIRS().groups.map(g => {
+      const its = g.items.filter(p => (wpLv === 'all' || p.level === wpLv) && (!q || norm(p.de + ' ' + p.en + ' ' + p.deExp).includes(q)));
+      n += its.length; if (!its.length) return '';
+      return `<h3>${esc(g.pat)} <span class="muted small">– ${esc(g.ex)}</span></h3>` + its.map(p => `<div class="card inner">${pairInfo(p)}</div>`).join('');
+    }).join('');
+    $('#cnt').textContent = n + ' Wortpaare';
+  };
+  $('#q').oninput = draw; $('#b').onclick = pairMenu; draw();
+}
+
 // ================= Conjugation =================
 const TENSE_GROUPS = ['praes', 'praet', 'perf', 'plusq', 'fut1', 'fut2', 'k2', 'k2v', 'k1', 'imp', 'pass_praes', 'pass_praet', 'pass_perf'];
 function tenseTable(v, t, hi) {
@@ -1345,6 +1432,7 @@ function reviewStart() {
   window.IT.talks.forEach(t => byKey[t.id] = () => talkQ(t));
   IDIOMS().forEach(d => byKey[d.id] = () => idiomQ(d, 'mixed'));
   SYN().members.forEach(m => byKey[m.id] = () => synQ(m, 'mixed'));
+  PAIRS().items.forEach(p => byKey[p.id] = () => pairQ(p, 'mixed'));
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
@@ -1395,6 +1483,7 @@ function coverageRows() {
     { id: 'cj', label: 'Konjunktionen', items: G.CONJ, seen: vs, known: vk, go: 'cj' },
     { id: 'idiom', label: 'Redewendungen', items: IDIOMS(), seen: vs, known: vk, go: 'idiom' },
     { id: 'syn', label: 'Synonyme', items: SYN().members, seen: vs, known: vk, go: 'syn' },
+    { id: 'pairs', label: 'Wortpaare', items: PAIRS().items, seen: vs, known: vk, go: 'pairs' },
   ];
   rows.forEach(r => { r.byLv = {}; G.LEVELS.forEach(l => r.byLv[l] = covOf(r.items.filter(x => x.level === l), r.seen, r.known)); });
   return rows;

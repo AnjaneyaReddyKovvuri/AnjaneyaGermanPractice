@@ -173,3 +173,28 @@ details summary { cursor: pointer; margin: 6px 0; }
 .dbody:not(:empty) { padding: 8px 6px 14px; }
 .dw { font-size: 20px; } .den { font-size: 16.5px; margin: 4px 0; }
 .dbody h4 { margin: 12px 0 4px; font-size: 14px; }
+/* Popup */
+.ovl { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 12px; overflow-y: auto; }
+.ovbox { max-width: 720px; width: 100%; position: relative; margin: 0; }
+.ovx { position: absolute; top: 10px; right: 10px; }
+.ovc { overflow-x: auto; }
+.ovc h2, .ovc h3 { padding-right: 40px; }
+/* Tagesplan */
+.tdh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tdh h2 { margin: 0; }
+.streak { font-weight: 600; }
+.goalbar { height: 10px; background: var(--chip); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+.goalbar > div { height: 100%; background: var(--good); border-radius: 99px; transition: width .3s; }
+.today .actions { align-items: center; flex-wrap: wrap; }
+/* Lesen */
+.rtext { font-size: 17.5px; line-height: 1.8; margin: 12px 0; }
+.rw { cursor: pointer; border-radius: 4px; }
+.rw:hover { background: var(--hi); }
+.rw.looked { background: var(--hi); text-decoration: underline dotted; }
+/* Grammatik */
+.gram { overflow-x: auto; }
+.gram h4 { margin: 16px 0 6px; }
+table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size: 14.5px; }
+.gt th, .gt td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.gt th { background: var(--chip); font-weight: 600; }
+.gramlink { margin-top: 10px; }

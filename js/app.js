@@ -39,6 +39,7 @@ function record(key, ok) {
   const day = new Date().toISOString().slice(0, 10);
   H[day] = H[day] || { q: 0, ok: 0 }; H[day].q++; if (ok) H[day].ok++;
   store.set('hist', H);
+  if (H[day].q === (S.goal || 30)) setTimeout(() => toast('🎯 Tagesziel erreicht – stark!'), 600);
 }
 function pick(pool, n, keyFn = x => x.id) {
   const now = Date.now();
@@ -156,6 +157,7 @@ const MODULES = [
   { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
   { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
   { id: 'pairs', icon: '♊', t: 'Wortpaare', d: 'nach und nach, Schritt für Schritt, Tür an Tür, klipp und klar … feste Zwillingsformeln' },
+  { id: 'read', icon: '📰', t: 'Lesen', d: 'Texte A1–C2: Wort antippen → Bedeutung, dann Verständnisfragen' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
@@ -163,23 +165,24 @@ const MODULES = [
   { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akk, Dat, Gen, Wechselpräpositionen' },
   { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
   { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
+  { id: 'gram', icon: '📘', t: 'Grammatik-Regeln', d: 'Kurz erklärt mit Tabellen: Artikel, Fälle, Perfekt, Satzbau … Konjunktiv' },
   { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
   { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
   { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
   { id: 'table', icon: '📋', t: 'Verbtabellen', d: 'Komplette Konjugationstabellen zum Anhören' },
   { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an A1, A2, B1 … C2?' },
+  { id: 'backup', icon: '💾', t: 'Sicherung', d: 'Fortschritt sichern und auf ein anderes Gerät übertragen' },
 ];
 
 function home() {
   setTimeout(() => { const b = document.getElementById('installBtn'); if (b) b.onclick = async () => { const e = window.__installEvt; window.__installEvt = null; e.prompt(); await e.userChoice; home(); }; }, 0);
-  const today = H[new Date().toISOString().slice(0, 10)] || { q: 0, ok: 0 };
-  const due = Object.values(P).filter(p => p.d <= Date.now() && p.w > 0).length;
   view(`
   <section class="card dsearch"><input id="homeQ" placeholder="📖 Wörterbuch – Wort nachschlagen (deutsch oder englisch) …" autocomplete="off" spellcheck="false"></section>
+  ${todayCard()}
   <section class="card">
     <h2>Niveau wählen</h2>
     <div class="chips" id="lvChips">${G.LEVELS.map(l => `<button class="chip ${S.levels.includes(l) ? 'on' : ''}" data-l="${l}">${l}</button>`).join('')}</div>
-    <p class="muted small">Mehrere Stufen kombinierbar. Heute: <b>${today.q}</b> Aufgaben, ${today.q ? Math.round(today.ok / today.q * 100) : 0}% richtig${due ? ` · <b>${due}</b> Fehler zum Wiederholen fällig` : ''}.</p>
+    <p class="muted small">Mehrere Stufen kombinierbar – alle Übungen und der Tagesplan nutzen diese Niveaus.</p>
   </section>
   ${window.__installEvt ? `<section class="card"><button class="btn primary" id="installBtn">📲 Als App installieren</button> <span class="muted small">Eigenes Symbol auf dem Startbildschirm, funktioniert auch offline.</span></section>` : ''}
   <section class="grid">${MODULES.map(m => `<button class="tile" data-m="${m.id}"><span class="ic">${m.icon}</span><b>${m.t}</b><span>${m.d}</span></button>`).join('')}</section>
@@ -204,6 +207,10 @@ function home() {
     S.levels.sort(); saveS(); home();
   });
   $$('.tile').forEach(t => t.onclick = () => go(t.dataset.m));
+  $('#daily').onclick = dailyStart;
+  $('#goal').onchange = e => { S.goal = +e.target.value; saveS(); home(); };
+  $('#npd').onchange = e => { S.newPerDay = +e.target.value; saveS(); home(); };
+  if ($('#bkl')) $('#bkl').onclick = e => { e.preventDefault(); backupView(); };
   $('#homeQ').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) dictView(e.target.value); };
   const ft = $('.tile[data-m="fav"] b'); if (ft) ft.textContent = `Merkliste (${FAV.size})`;
   fillVoices($('#voiceSel'));
@@ -226,7 +233,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ dict: () => dictView(''), pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -351,7 +358,7 @@ function finish(ok, html = '', allowOverride = false) {
   if (ok) SES.ok++; else SES.wrong.push(q);
   record(q.key, ok);
   $$('.hid').forEach(h => h.classList.remove('hid'));
-  $('#fb').innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '✓ Richtig!' : '✗ Leider falsch.'}</div>${html}${q.reveal || ''}` +
+  $('#fb').innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '✓ Richtig!' : '✗ Leider falsch.'}</div>${html}${q.reveal || ''}${q.gram ? gramLink(q.gram) : ''}` +
     (allowOverride ? '<button class="btn small ghost" id="ovr">Ich hatte doch recht</button>' : '');
   const g = $('#go'); g.style.display = ''; g.textContent = 'Weiter →'; g.focus();
   $('#skip').style.display = 'none';
@@ -372,7 +379,7 @@ function summary() {
   $('#home2').onclick = home;
 }
 document.addEventListener('keydown', e => {
-  if (!SES || !$('.quiz')) return;
+  if (!SES || !$('.quiz') || $('.ovl')) return;
   const q = SES.qs[SES.i];
   if (e.altKey && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); if (q.play) A.say(q.play, { vi: q.playVoice }); return; }
   if (e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (q.play) A.say(q.play, { rate: 0.7, vi: q.playVoice }); return; }
@@ -465,12 +472,12 @@ const VQ = {
       accept: acc, missingArticle: it.pos === 'n' ? it.word : null, ph: it.pos === 'n' ? 'der/die/das + Nomen' : 'Wort …', sayAfter: it.de, reveal: wordInfo(it) };
   },
   article(it) {
-    return { kind: 'mc', head: 'Der, die oder das?', play: it.word, level: it.level,
+    return { kind: 'mc', gram: 'artikel', head: 'Der, die oder das?', play: it.word, level: it.level,
       prompt: `<div class="big">${esc(it.word)}</div><div class="sub">${esc(it.en)}</div>`,
       options: ['der', 'die', 'das'], answer: G.ART[it.gender], sayAfter: it.de + (it.plural ? ', die ' + it.plural : ''), reveal: wordInfo(it) };
   },
   plural(it) {
-    return { kind: 'type', head: 'Wie heißt der Plural?', play: it.de, level: it.level,
+    return { kind: 'type', gram: 'artikel', head: 'Wie heißt der Plural?', play: it.de, level: it.level,
       prompt: `<div class="big">${esc(it.de)} → die …</div><div class="sub">${esc(it.en)}</div>`,
       accept: [it.plural, 'die ' + it.plural], ph: 'Pluralform', sayAfter: 'die ' + it.plural, reveal: wordInfo(it) };
   },
@@ -1288,11 +1295,14 @@ function dictView(q = dictLast) {
     if (r[0].s >= 90) open(0);
   };
   let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(draw, 150); };
-  res.onclick = e => {
-    const c = e.target.closest('.dconj'); if (c) { const v = G.VERBS.find(x => x.inf === c.dataset.inf), box = c.nextElementSibling; box.innerHTML = box.innerHTML ? '' : `<div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`; return; }
-    const p = e.target.closest('.dpractice'); if (p) practiseWord(p.dataset.id);
-  };
+  res.onclick = dictActions;
   draw(); inp.focus();
+}
+function dictActions(e) {
+  {
+    const c = e.target.closest('.dconj'); if (c) { const v = G.VERBS.find(x => x.inf === c.dataset.inf), box = c.nextElementSibling; box.innerHTML = box.innerHTML ? '' : `<div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`; return; }
+    const p = e.target.closest('.dpractice'); if (p) { closeOverlay(); practiseWord(p.dataset.id); }
+  }
 }
 
 // ================= Conjugation =================
@@ -1307,7 +1317,7 @@ function conjQ(v, t, mode) {
   const idx = forms.map((f, i) => f ? i : -1).filter(i => i >= 0); const i = rnd(idx);
   const form = forms[i], say = G.speakForm(t, i, form);
   const kind = mode === 'type' ? 'type' : mode === 'listen' ? rnd(['listen', 'dict']) : rnd(['type', 'type', 'listen', 'dict']);
-  const base = { key: v.id + ':' + t, level: v.level, sum: `<b>${esc(v.inf)}</b> · ${G.TENSES[t]} · ${G.personLabel(t, i)}: ${esc(form)}`, sumSay: say,
+  const base = { key: v.id + ':' + t, level: v.level, gram: tenseGram(v, t), sum: `<b>${esc(v.inf)}</b> · ${G.TENSES[t]} · ${G.personLabel(t, i)}: ${esc(form)}`, sumSay: say,
     reveal: `<div class="winfo"><b>${esc(v.inf)}</b> – ${esc(v.en)} · Partizip II: ${esc(v.part)} (${v.aux})</div>` + tenseTable(v, t, i) };
   if (kind === 'type') return Object.assign(base, { kind: 'type', head: 'Konjugiere das Verb',
     prompt: `<div class="big">${esc(v.inf)}</div><div class="sub">${esc(v.en)}</div><div class="tags"><span class="tag">${G.TENSES[t]}</span><span class="tag">${G.personLabel(t, i)}</span></div>`,
@@ -1362,7 +1372,7 @@ function declQ(mode) {
   const T = G.END[d.type];
   const table = `<table class="ct small"><caption>Endungen ${d.typeName}</caption><tr><td></td><td>m</td><td>f</td><td>n</td><td>Pl</td></tr>` +
     G.CASES.map((c, i) => `<tr><td class="muted">${c.slice(0, 3)}</td>${['m', 'f', 'n', 'pl'].map(g => `<td class="${g === d.g && i === d.c ? 'hi' : ''}">-${T[g][i]}</td>`).join('')}</tr>`).join('') + '</table>';
-  const base = { key: null, sum: esc(d.sentence), sumSay: d.sentence, sayAfter: d.sentence,
+  const base = { key: null, gram: 'adj', sum: esc(d.sentence), sumSay: d.sentence, sayAfter: d.sentence,
     reveal: `<div class="ex">${esc(d.sentence)} ${spk(d.sentence)}</div><div class="note"><b>${d.caseName}</b> · ${gname} · ${d.typeName} → <b>-${d.ending}</b></div>${table}` };
   const prompt = `<div class="sent">${d.gapHtml}</div><div class="sub">${esc(d.adj.w)} = ${esc(d.adj.en)} · ${esc(d.plural ? d.noun.pl : d.noun.w)} (${gname}) = ${esc(d.noun.en)}</div>`;
   if (kind === 'type') return Object.assign(base, { kind: 'type', head: 'Ergänze die Adjektivendung', prompt, accept: [d.form, d.ending, '-' + d.ending], ph: 'Endung (z.B. en) oder ganzes Adjektiv' });
@@ -1381,7 +1391,7 @@ function declMenu() {
 // ================= Prepositions =================
 function prepQ(p, mode) {
   const listen = mode === 'listen' || (mode === 'mixed' && Math.random() < 0.4);
-  return { kind: 'mc', key: p.id, level: p.level, head: listen ? '🎧 Hör zu: Welche Form passt?' : 'Welche Form passt in die Lücke?',
+  return { kind: 'mc', key: p.id, level: p.level, gram: /Wechsel/.test(p.kase) ? 'wechsel' : 'prep', head: listen ? '🎧 Hör zu: Welche Form passt?' : 'Welche Form passt in die Lücke?',
     play: listen ? p.plain : null, prompt: `<div class="sent">${gapOf(p.s)}</div><div class="en small">${esc(p.en)}</div>`,
     options: shuffle([p.answer, ...p.wrong]), answer: p.answer, sayAfter: listen ? null : p.plain,
     reveal: `<div class="ex">${esc(p.plain)} ${spk(p.plain)}</div><div class="note">Kasus: <b>${esc(p.kase)}</b></div>`, sum: esc(p.plain) + ` <span class="muted">(${esc(p.kase)})</span>`, sumSay: p.plain };
@@ -1405,7 +1415,7 @@ const PREP_SET = ['auf', 'an', 'über', 'für', 'mit', 'von', 'zu', 'um', 'nach'
 function rekQ(r, mode) {
   const kinds = mode === 'listen' ? ['listen'] : mode === 'type' ? ['type'] : ['mc', 'type', 'case', 'listen'];
   const kind = rnd(kinds);
-  const base = { key: r.id, level: r.level, sum: `<b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase} – ${esc(r.en)}`, sumSay: r.plain,
+  const base = { key: r.id, level: r.level, gram: 'rek', sum: `<b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase} – ${esc(r.en)}`, sumSay: r.plain,
     reveal: `<div class="ex">${esc(r.plain)} ${spk(r.plain)}</div><div class="note"><b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} – ${esc(r.en)}</div>` };
   const prompt = `<div class="sent">${gapOf(r.s)}</div><div class="sub">${esc(r.verb)} = ${esc(r.en)}</div>`;
   if (kind === 'mc') return Object.assign(base, { kind: 'mc', head: 'Welche Präposition passt?', prompt, options: distinct(r.prep, PREP_SET), answer: r.prep, sayAfter: r.plain });
@@ -1428,7 +1438,7 @@ function listPage(title, rows, back) {
 // ================= Conjunctions =================
 function cjQ(c, mode) {
   const kind = mode === 'order' ? 'order' : mode === 'listen' ? 'listen' : rnd(['mc', 'mc', 'order', 'listen']);
-  const base = { key: c.id, level: c.level, sum: esc(c.plain), sumSay: c.plain,
+  const base = { key: c.id, level: c.level, gram: 'satz', sum: esc(c.plain), sumSay: c.plain,
     reveal: `<div class="ex">${esc(c.plain)} ${spk(c.plain)}<div class="en">${esc(c.en)}</div></div><div class="note"><b>${esc(c.answer)}</b>: ${esc(window.CONJ_TYPES[c.type])}</div>` };
   if (kind === 'order') return Object.assign(base, { kind: 'order', head: '🧱 Satzbau: Achte auf die Position des Verbs!', prompt: `<div class="en">${esc(c.en)}</div>`, tokens: c.plain.split(' '), sayAfter: c.plain });
   const listen = kind === 'listen';
@@ -1552,7 +1562,7 @@ function writeMenu() {
 }
 
 // ================= Review =================
-function reviewStart() {
+function qBuilders() {
   const byKey = {};
   ALLV().forEach(it => byKey[it.id] = () => vqFor(it, VMODES.mixed));
   window.IT.phrases.forEach(p => byKey[p.id] = () => phraseQ(p, 'mixed'));
@@ -1565,6 +1575,10 @@ function reviewStart() {
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
   G.VERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
+  return byKey;
+}
+function reviewStart() {
+  const byKey = qBuilders();
   const keys = Object.entries(P).filter(([k, p]) => p.w > 0 && p.b < 3 && byKey[k]).sort((a, b) => (a[1].b - b[1].b) || (b[1].w - a[1].w)).map(([k]) => k);
   if (!keys.length) { view(`<section class="card"><h2>♻️ Fehler wiederholen</h2><p>Noch keine Fehler gespeichert – übe zuerst ein paar Runden!</p><button class="btn" id="b">← Menü</button></section>`); $('#b').onclick = home; return; }
   run('Fehler wiederholen', shuffle(keys.slice(0, S.len)).map(k => byKey[k]()), reviewStart);
@@ -1588,6 +1602,241 @@ function wordList() {
     }).join('');
   };
   ['q', 'fp', 'fl'].forEach(id => $('#' + id).oninput = draw); $('#ff').onchange = draw; draw();
+}
+
+// ================= Overlay (popup over the current screen) =================
+function overlay(html) {
+  closeOverlay();
+  const o = document.createElement('div'); o.className = 'ovl';
+  o.innerHTML = `<div class="ovbox card" role="dialog"><button class="btn ghost small ovx" title="Schließen (Esc)">✕</button><div class="ovc">${html}</div></div>`;
+  o.onclick = e => { if (e.target === o || e.target.closest('.ovx')) closeOverlay(); };
+  document.body.appendChild(o);
+  return $('.ovc', o);
+}
+function closeOverlay() { const o = $('.ovl'); if (o) o.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.ovl')) { e.preventDefault(); closeOverlay(); } }, true);
+
+// ================= Grammatik-Regeln =================
+const GRAM = () => window.GRAM_RULES || [];
+const gramById = id => GRAM().find(g => g.id === id);
+function tenseGram(v, t) {
+  if (/^pass/.test(t)) return 'passiv';
+  if (t === 'k1') return 'k1';
+  if (/^k2/.test(t)) return 'k2';
+  if (/^fut/.test(t)) return 'fut';
+  if (t === 'praet') return 'praet';
+  if (t === 'perf' || t === 'plusq') return 'perf';
+  return v.modal ? 'modal' : v.prefix ? 'trenn' : 'praes';
+}
+function adjTablesHtml() {
+  const names = { weak: 'nach der / die / das', mixed: 'nach ein / kein / mein', strong: 'ohne Artikel' };
+  return `<div class="tables">${Object.keys(G.END).map(t => `<table class="ct small"><caption>${names[t]}</caption><tr><td></td><td>m</td><td>f</td><td>n</td><td>Pl</td></tr>` +
+    G.CASES.map((c, i) => `<tr><td class="muted">${c.slice(0, 3)}</td>${['m', 'f', 'n', 'pl'].map(g => `<td>-${G.END[t][g][i]}</td>`).join('')}</tr>`).join('') + '</table>').join('')}</div>`;
+}
+function gramBody(g) {
+  let h = g.body.replace(/<ex>([^|<]+)\|([^<]*)<\/ex>/g, (m, de, en) => `<div class="ex">${de} ${spk(de)}<div class="en">${en}</div></div>`);
+  if (g.id === 'adj') h = h.replace('<div id="adjTables"></div>', adjTablesHtml());
+  return h;
+}
+const gramHead = g => `<h2>📘 ${esc(g.t)} <span class="lvbadge">${g.lv}</span></h2>`;
+const gramLink = id => { const g = gramById(id); return g ? `<button class="btn small gramlink" data-g="${id}">📘 Regel: ${esc(g.t)}</button>` : ''; };
+document.addEventListener('click', e => {
+  const a = e.target.closest('.gramlink'); if (!a) return;
+  e.preventDefault(); const g = gramById(a.dataset.g); if (g) overlay(`<div class="gram">${gramHead(g)}${gramBody(g)}</div>`);
+});
+function gramMenu() {
+  const lvs = G.LEVELS.filter(l => GRAM().some(g => g.lv === l));
+  view(`<section class="card"><h2>📘 Grammatik-Regeln</h2>
+    <p class="muted">Kurze Erklärungen mit Tabellen und Beispielen zum Anhören. Machst du im Training einen Fehler, öffnet „📘 Regel“ direkt die passende Karte.</p>
+    ${lvs.map(l => `<h3>${l}</h3><div class="opts">${GRAM().filter(g => g.lv === l).map(g => `<button class="opt" data-g="${g.id}"><b>${esc(g.t)}</b></button>`).join('')}</div>`).join('')}
+    <div class="actions"><button class="btn" id="b">← Menü</button></div></section>`);
+  $$('.opt[data-g]').forEach(b => b.onclick = () => gramView(b.dataset.g));
+  $('#b').onclick = home;
+}
+function gramView(id) {
+  const g = gramById(id);
+  view(`<section class="card gram">${gramHead(g)}${gramBody(g)}
+    <div class="actions">${g.go ? '<button class="btn primary" id="gp">🎯 Jetzt üben</button>' : ''}<button class="btn" id="b">← Alle Regeln</button></div></section>`);
+  if (g.go) $('#gp').onclick = () => go(g.go);
+  $('#b').onclick = gramMenu;
+}
+
+// ================= Sicherung (backup & restore) =================
+const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} Tagen`; };
+function backupData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dt_')) data[k] = localStorage.getItem(k); }
+  return { app: 'german-trainer', v: 2, date: new Date().toISOString(), data };
+}
+const backupFile = () => new File([JSON.stringify(backupData())], `german-trainer-sicherung-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
+// merge: per item the newer state wins; settings of this device are kept. replace: the file overwrites everything.
+function restoreBackup(obj, mode) {
+  let data = obj && obj.data;
+  if (!data && obj && obj.P) data = { dt_progress: JSON.stringify(obj.P), dt_hist: JSON.stringify(obj.H || {}), dt_fav: JSON.stringify(obj.fav || []), ...(obj.S ? { dt_settings: JSON.stringify(obj.S) } : {}) };
+  if (!data || typeof data !== 'object') throw new Error('format');
+  const keys = Object.keys(data).filter(k => k.startsWith('dt_'));
+  if (!keys.length) throw new Error('empty');
+  if (mode === 'replace') {
+    const old = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dt_')) old.push(k); }
+    old.forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, data[k])); return;
+  }
+  for (const k of keys) {
+    let a = null; try { a = JSON.parse(localStorage.getItem(k)); } catch (e) { /* ignore */ }
+    const b = JSON.parse(data[k]); let out = b;
+    if (a != null) {
+      if (k === 'dt_progress') { out = Object.assign({}, a); for (const [id, p] of Object.entries(b)) { const q = out[id]; if (!q || (p.t || 0) > (q.t || 0)) out[id] = p; } }
+      else if (k === 'dt_hist') { out = Object.assign({}, a); for (const [d, h] of Object.entries(b)) if (!out[d] || h.q > out[d].q) out[d] = h; }
+      else if (k === 'dt_fav') out = [...new Set([...a, ...b])];
+      else if (k === 'dt_lastBackup') out = Math.max(a, b);
+      else out = a;
+    }
+    localStorage.setItem(k, JSON.stringify(out));
+  }
+}
+function backupView() {
+  const last = store.get('lastBackup', 0);
+  let canShare = false; try { canShare = !!(navigator.canShare && navigator.canShare({ files: [backupFile()] })); } catch (e) { /* no file sharing */ }
+  view(`<section class="card"><h2>💾 Sicherung & Wiederherstellung</h2>
+    <p>Dein Fortschritt ist nur <b>in diesem Browser</b> gespeichert. Browserdaten löschen, ein neues Handy oder eine Neuinstallation – und er ist weg. Sichere ihn deshalb regelmäßig als Datei, z.B. in Google Drive, OneDrive, per E-Mail oder auf dem PC.</p>
+    <p class="muted">Gespeichert: <b>${Object.keys(P).length}</b> geübte Elemente · <b>${Object.keys(H).length}</b> Übungstage · <b>${FAV.size}</b> Wörter auf der Merkliste<br>
+      Letzte Sicherung: <b>${last ? new Date(last).toLocaleDateString('de-DE') + ' (' + ago(last) + ')' : 'noch nie'}</b><br><span id="persist"></span></p>
+    <div class="actions"><button class="btn primary" id="dl">⬇️ Sicherung herunterladen</button>${canShare ? '<button class="btn" id="sh">📤 Teilen / in Cloud speichern</button>' : ''}</div>
+    <h3>Wiederherstellen oder auf ein anderes Gerät übertragen</h3>
+    <p class="muted small">Öffne die App auf dem anderen Gerät und lade dort die Datei. <b>Zusammenführen</b> behält bei jedem Wort den neueren Stand – ideal, wenn du auf zwei Geräten übst. <b>Ersetzen</b> überschreibt alles auf diesem Gerät mit der Datei.</p>
+    <div class="set"><label class="ck"><input type="radio" name="rm" value="merge" checked> Zusammenführen</label><label class="ck"><input type="radio" name="rm" value="replace"> Ersetzen</label></div>
+    <label class="btn">📥 Sicherungsdatei wählen<input type="file" id="imp" accept=".json,application/json" hidden></label>
+    <div class="actions"><button class="btn" id="b">← Menü</button></div></section>`);
+  const done = () => { store.set('lastBackup', Date.now()); toast('💾 Gesichert'); backupView(); };
+  $('#dl').onclick = () => { const f = backupFile(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); done(); };
+  if ($('#sh')) $('#sh').onclick = () => navigator.share({ files: [backupFile()], title: 'German Trainer – Sicherung' }).then(done).catch(() => {});
+  $('#imp').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const mode = $('input[name="rm"]:checked').value;
+    new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = fail; r.readAsText(f); }).then(t => {
+      const obj = JSON.parse(t);
+      if (mode === 'replace' && !confirm('Alles auf diesem Gerät durch die Sicherung ersetzen?')) return;
+      restoreBackup(obj, mode);
+      toast('✓ Wiederhergestellt – die App lädt neu …'); setTimeout(() => location.reload(), 800);
+    }).catch(() => toast('Das ist keine gültige Sicherungsdatei.'));
+  };
+  $('#b').onclick = home;
+  if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => p || (navigator.storage.persist ? navigator.storage.persist() : false)).then(p => {
+    const el = $('#persist'); if (el) el.innerHTML = p ? '🔒 Der Browser löscht deine Daten nicht automatisch.' : '⚠️ Der Browser darf deine Daten bei Speichermangel löschen – umso wichtiger ist eine Sicherung.';
+  }).catch(() => {});
+}
+
+// ================= Tagesplan =================
+const todayKey = () => new Date().toISOString().slice(0, 10);
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vf:|p:|r:|c:|k:)/;
+function streakDays() {
+  let n = 0; const d = new Date();
+  if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow
+  for (; H[d.toISOString().slice(0, 10)] && H[d.toISOString().slice(0, 10)].q; d.setDate(d.getDate() - 1)) n++;
+  return n;
+}
+function dailyState() { const d = store.get('daily', {}); return d.day === todayKey() ? d : { day: todayKey(), newIds: [] }; }
+const newPerDay = () => S.newPerDay ?? 10;
+const newWordsLeft = () => Math.max(0, newPerDay() - dailyState().newIds.length);
+function todayCard() {
+  const t = H[todayKey()] || { q: 0, ok: 0 }, goal = S.goal || 30, st = streakDays(), now = Date.now();
+  const due = Object.entries(P).filter(([k, p]) => p.d <= now && DUE_RX.test(k)).length;
+  const last = store.get('lastBackup', 0), needB = Object.keys(P).length >= 30 && now - last > 7 * 864e5;
+  return `<section class="card today"><div class="tdh"><h2>📅 Heute</h2><span class="streak" title="Tage in Folge geübt">🔥 ${st} ${st === 1 ? 'Tag' : 'Tage'} in Folge</span></div>
+    <div class="goalbar"><div style="width:${Math.min(100, t.q / goal * 100)}%"></div></div>
+    <p class="small">${t.q} / ${goal} Aufgaben${t.q >= goal ? ' · 🎯 <b>Tagesziel erreicht!</b>' : ''} · ♻️ <b>${due}</b> zum Wiederholen fällig · 🆕 <b>${newWordsLeft()}</b> neue Wörter übrig</p>
+    <div class="actions"><button class="btn primary" id="daily">▶ Tagesplan starten</button>
+      <label class="small">Tagesziel <select id="goal">${[10, 20, 30, 50, 80, 120].map(n => `<option ${n === goal ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="small">Neue Wörter/Tag <select id="npd">${[0, 5, 10, 15, 20, 30].map(n => `<option ${n === newPerDay() ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <p class="muted small">Eine Runde: fällige Wiederholungen + bis zu 5 neue Wörter + kurze Grammatik. So oft starten, bis das Ziel erreicht ist.</p>
+    ${needB ? `<p class="note small">💾 ${last ? 'Letzte Sicherung ' + ago(last) : 'Noch keine Sicherung'} – <a href="#" id="bkl">jetzt sichern</a>, damit dein Fortschritt nicht verloren geht.</p>` : ''}
+  </section>`;
+}
+function dailyStart() {
+  const B = qBuilders(), now = Date.now();
+  const due = Object.entries(P).filter(([k, p]) => p.d <= now && B[k]).sort((a, b) => (a[1].b - b[1].b) || (a[1].d - b[1].d)).slice(0, 10).map(([k]) => B[k]());
+  const ds = dailyState(), take = Math.min(5, newWordsLeft());
+  let fresh = [];
+  for (const l of G.LEVELS.filter(x => S.levels.includes(x))) {
+    if (fresh.length >= take) break;
+    fresh = fresh.concat(shuffle(G.VOCAB.filter(x => x.level === l && !P[x.id] && !ds.newIds.includes(x.id))).slice(0, take - fresh.length));
+  }
+  ds.newIds = ds.newIds.concat(fresh.map(x => x.id)); store.set('daily', ds);
+  const intro = fresh.map(it => vqFor(it, ['mc_de_en', 'listen_mean']));
+  const again = fresh.map(it => vqFor(it, it.pos === 'n' ? ['article', 'mc_en_de'] : ['mc_en_de', 'gap_mc']));
+  const ts = S.levels.some(l => l >= 'B1') ? ['praes', 'praet', 'perf', 'k2'] : S.levels.includes('A2') ? ['praes', 'perf'] : ['praes'];
+  const gram = [];
+  pick(G.PREPS.filter(inLv), 1).forEach(p => gram.push(prepQ(p, 'mixed')));
+  pick(G.CONJ.filter(inLv), 1).forEach(c => gram.push(cjQ(c, 'mixed')));
+  shuffle(G.VERBS.filter(inLv)).slice(0, 2).forEach(v => { const av = G.tensesFor(v).filter(t => ts.includes(t)); if (av.length) gram.push(conjQ(v, rnd(av), 'mixed')); });
+  const half = Math.ceil(due.length / 2);
+  const qs = [...due.slice(0, half), ...intro, ...due.slice(half), ...gram, ...again];
+  if (!qs.length) { toast('Nichts zu tun – wähle mehr Niveaus oder mehr neue Wörter.'); return; }
+  run('📅 Tagesplan', qs, dailyStart);
+}
+
+// ================= Lesen (reading with tap-to-translate) =================
+const WORD_SPLIT = /([A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*)/;
+function lookupWord(w) {
+  const tries = [w];
+  for (const e of ['en', 'em', 'er', 'es', 'e', 'n', 's', 'st', 't', 'te', 'ten', 'test', 'tet']) if (w.length - e.length >= 3 && w.toLowerCase().endsWith(e)) tries.push(w.slice(0, -e.length));
+  const m = w.match(/^ge(.{3,}?)(t|en)$/i); if (m) tries.push(m[1]);
+  for (const x of tries) for (const c of [x, x + 'en', x + 'n']) { const r = dictSearch(c); if (r.length && r[0].s >= 90) return r[0]; }
+  return null;
+}
+function readMenu() {
+  const all = window.READ_TEXTS || [], mine = all.filter(inLv), list = mine.length ? mine : all;
+  menu('📰 Lesen', 'Lies den Text und tippe auf jedes unbekannte Wort: Bedeutung, Aussprache und ⭐ Merkliste sofort. Danach Verständnisfragen.', list.map(t => {
+    const p = P['rd:' + t.title];
+    return { t: `${esc(t.title)} <span class="lvbadge">${t.level}</span>${p ? ` <span class="muted small">✓ ${p.c}× alles richtig</span>` : ''}`, d: esc(t.text.replace(/\s+/g, ' ').slice(0, 90)) + ' …', f: () => readView(t) };
+  }));
+}
+function readView(t) {
+  const looked = new Map();
+  const paras = t.text.split(/\n\s*\n/).map(p => `<p>${p.split(WORD_SPLIT).map((s, i) => i % 2 ? `<span class="rw">${s}</span>` : esc(s).replace(/\n/g, '<br>')).join('')}</p>`).join('');
+  const sents = (t.text.replace(/\s*\n\s*/g, ' ').match(/[^.!?]+[.!?]+[“”"]?/g) || [t.text]).map(s => s.trim()).filter(Boolean);
+  const qs = t.qs.map(q => ({ q: q[0], answer: q[1], opts: shuffle(q.slice(1)) }));
+  view(`<section class="card read"><h2>📰 ${esc(t.title)} <span class="lvbadge">${t.level}</span></h2>
+    <div class="playrow"><button class="btn play" id="all">▶ Vorlesen</button><button class="btn" id="stop">■ Stopp</button><span class="muted small">Tippe auf ein Wort für die Bedeutung.</span></div>
+    <div class="rtext" id="rt">${paras}</div><div id="lk" class="muted small"></div>
+    <h3>Verständnisfragen</h3>${qs.map((q, k) => `<div class="tq" data-k="${k}"><p><b>${k + 1}. ${esc(q.q)}</b></p><div class="mc">${q.opts.map(o => `<button class="mco">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <div id="tres"></div><div class="actions"><button class="btn" id="b">← Alle Texte</button></div></section>`);
+  $('#all').onclick = () => A.queue(sents); $('#stop').onclick = () => A.stop(); $('#b').onclick = readMenu;
+  const drawLk = () => {
+    const ids = [...new Set([...looked.values()].filter(Boolean))];
+    $('#lk').innerHTML = looked.size ? `Nachgeschlagen: ${[...looked.keys()].map(esc).join(', ')}${ids.length ? ` <button class="btn small" id="favAll">⭐ ${ids.length} auf die Merkliste</button>` : ''}` : '';
+    const fa = $('#favAll'); if (fa) fa.onclick = () => { ids.forEach(id => setFav(id, true)); toast(`⭐ ${ids.length} Wörter auf der Merkliste`); };
+  };
+  $('#rt').onclick = e => {
+    const s = e.target.closest('.rw'); if (!s) return;
+    const w = s.textContent; s.classList.add('looked'); A.say(w);
+    const r = lookupWord(w);
+    if (!r) {
+      looked.set(w, null); drawLk();
+      overlay(`<h3>${esc(w)}</h3><p class="muted">Kein Eintrag im Wörterbuch gefunden (oft Namen oder seltene Formen).</p><button class="btn" id="dsr">📖 Im Wörterbuch suchen</button>`);
+      $('#dsr').onclick = () => { closeOverlay(); dictView(w); }; return;
+    }
+    const e2 = r.e, vid = e2.t === 'w' ? e2.it.id : null;
+    looked.set(e2.de, vid); drawLk();
+    const box = overlay(`<div class="mini">${norm(w) !== norm(e2.head) ? `<div class="muted small">🔁 ${esc(w)} → Grundform</div>` : ''}
+      <div class="winfo">${vid ? star(vid) : ''} <b class="dw">${esc(e2.de)}</b> ${spk(e2.de)} <span class="lvbadge">${esc(e2.level)}</span>${e2.t !== 'w' ? ` <span class="lvbadge">${DTYPE[e2.t]}</span>` : ''}</div>
+      <div class="den">${esc(e2.en)}</div><button class="btn small" id="full">📖 Ganzer Eintrag</button><div id="fullE"></div></div>`);
+    $('#full').onclick = () => { $('#fullE').innerHTML = dictEntryHtml(e2); $('#full').remove(); };
+    box.onclick = dictActions;
+  };
+  let answered = 0, right = 0;
+  $$('.tq').forEach(div => {
+    const q = qs[+div.dataset.k];
+    $$('.mco', div).forEach(b => b.onclick = () => {
+      if (div.dataset.done) return; div.dataset.done = 1; answered++;
+      const ok = b.textContent === q.answer; if (ok) right++;
+      $$('.mco', div).forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      record(null, ok);
+      if (answered === qs.length) {
+        record('rd:' + t.title, right === qs.length);
+        $('#tres').innerHTML = `<div class="verdict ${right === qs.length ? 'good' : 'bad'}">${right} / ${qs.length} richtig</div>`;
+      }
+    });
+  });
 }
 
 // ================= Stats =================
@@ -1678,14 +1927,13 @@ function stats() {
     <p>🔥 Serie: <b>${streak}</b> Tag(e) · Insgesamt <b>${tot.q}</b> Aufgaben, <b>${tot.q ? Math.round(tot.ok / tot.q * 100) : 0}%</b> richtig</p>
     ${levelCheckHtml(covRows, lc)}
     <h3>Letzte 14 Tage</h3><div class="chart">${days.map(d => `<div class="col" title="${d}: ${H[d].q} Aufgaben, ${H[d].ok} richtig"><div class="b" style="height:${H[d].q / max * 100}%"><div class="okb" style="height:${H[d].ok / H[d].q * 100}%"></div></div><span>${d.slice(8)}.${d.slice(5, 7)}</span></div>`).join('') || '<p class="muted">Noch keine Daten.</p>'}</div>
-    <div class="actions"><button class="btn" id="exp">Fortschritt exportieren</button><label class="btn">Importieren<input type="file" id="imp" accept=".json" hidden></label><button class="btn ghost bad" id="rst">Zurücksetzen</button></div></section>`);
+    <div class="actions"><button class="btn" id="bk">💾 Sicherung & Wiederherstellung</button><button class="btn ghost bad" id="rst">Zurücksetzen</button></div></section>`);
   $$('.covtd.clk').forEach(td => td.onclick = () => practiseVocab(td.dataset.lv, td.dataset.pos));
   const wg = $('#weakGo'); if (wg) wg.onclick = () => {
     const { r, l } = lc.weak;
     if (r.vocab) practiseVocab(l, r.vocab); else { S.levels = [l]; saveS(); go(r.go); }
   };
-  $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ P, H, S, fav: [...FAV] })], { type: 'application/json' })); a.download = 'deutsch-trainer-fortschritt.json'; a.click(); };
-  $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); Object.assign(P, d.P || {}); Object.assign(H, d.H || {}); (d.fav || []).forEach(k => FAV.add(k)); saveFav(); store.set('progress', P); store.set('hist', H); toast('Importiert!'); stats(); }); };
+  $('#bk').onclick = backupView;
   $('#rst').onclick = () => { if (confirm('Wirklich den gesamten Fortschritt löschen?')) { Object.keys(P).forEach(k => delete P[k]); Object.keys(H).forEach(k => delete H[k]); store.set('progress', P); store.set('hist', H); stats(); } };
 }
 
@@ -1694,4 +1942,5 @@ $('#homeBtn').onclick = home;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installEvt = e; if ($('#lvChips')) home(); });
 window.addEventListener('appinstalled', () => { window.__installEvt = null; toast('App installiert ✓'); });
 home();
+if (navigator.storage && navigator.storage.persist && Object.keys(P).length) navigator.storage.persist().catch(() => {});
 })();

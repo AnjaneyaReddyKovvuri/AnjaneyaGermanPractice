@@ -16,6 +16,12 @@ If no German voice is listed: Windows Settings → Time & Language → Language 
 **Levels A1–C2.** A1/A2 add 428 basic words (`js/vocab/a1_*.js`, `a2_*.js`), basic verbs in the conjugation trainer
 (sein, haben, heißen, wohnen …), A1/A2 prepositions and conjunctions, and four A1/A2 listening texts.
 
+**Daily use:** the 📅 *Heute* card on the home screen starts a daily plan (due reviews + new words + short grammar),
+with a daily goal and a streak. 📰 *Lesen*: graded texts A1–C2 – tap any word for its dictionary entry, then answer
+questions (`js/data_reading.js`). 📘 *Grammatik-Regeln*: 17 rule cards (`js/data_rules.js`); after an answer in a
+grammar drill, "📘 Regel" opens the matching card. 💾 *Sicherung*: download/share a backup file, restore by merging
+(newer state per item wins) or replacing.
+
 ## Modules
 **Wörterbuch** (dictionary): search box on the home screen – German or English, umlauts optional, inflected forms
 (ging → gehen, Umzüge → Umzug). Each entry shows meaning, example, synonyms, conjugation, verb + preposition,

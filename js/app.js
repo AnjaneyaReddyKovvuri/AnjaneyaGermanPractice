@@ -165,7 +165,7 @@ const MODULES = [
   { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
   { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
   { id: 'table', icon: '📋', t: 'Verbtabellen', d: 'Komplette Konjugationstabellen zum Anhören' },
-  { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an B1, B2, C1?' },
+  { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an B1, B2, C1, C2?' },
 ];
 
 function home() {
@@ -907,7 +907,7 @@ function idiomQ(d, mode) {
     target: d.ex, model: d.ex, modelEn: d.exEn, sayAfter: d.ex, ph: 'Sag (🎤) oder schreib den Satz auf Deutsch …' });
 }
 function idiomMenu() {
-  const lvs = ['all', 'B1', 'B2', 'C1'];
+  const lvs = ['all', ...G.LEVELS];
   const chips = `<div class="chips" id="idLv">${lvs.map(l => `<button class="chip ${idLv === l ? 'on' : ''}" data-l="${l}">${l === 'all' ? 'Alle' : l}</button>`).join('')}</div>`;
   const R = (title, mode, pool = idPool) => () => { const f = () => { const p = pool(); if (!p.length) return toast('Keine Redewendungen ausgewählt.'); run(title, pickN(p, S.len, x => x.id).map(d => idiomQ(d, mode)), f); }; f(); };
   const favCnt = IDIOMS().filter(d => FAV.has(d.id)).length;
@@ -1045,7 +1045,7 @@ function synQ(m, mode) {
 }
 function synMenu() {
   const chip = (id, cur, vals) => `<div class="chips" id="${id}">${vals.map(([k, l]) => `<button class="chip ${cur === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const chips = chip('syLv', syLv, [['all', 'Alle Niveaus'], ['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1']]) +
+  const chips = chip('syLv', syLv, [['all', 'Alle Niveaus'], ...G.LEVELS.map(l => [l, l])]) +
     chip('syPos', syPos, [['all', 'Alle Wortarten'], ['v', 'Verben'], ['n', 'Nomen'], ['adj', 'Adjektive'], ['adv', 'Adverbien']]);
   const regOk = m => m.g.members.filter(x => x.reg === m.reg).length === 1;
   const R = (title, mode) => () => { const f = () => { const p = syPool().filter(m => mode !== 'reg' || regOk(m)); if (!p.length) return toast('Keine Synonyme für diese Auswahl.'); run(title, pickN(p, S.len).map(m => synQ(m, mode)), f); }; f(); };
@@ -1432,7 +1432,7 @@ function levelCheckHtml(rows, out) {
     return `<td class="covtd${r.vocab ? ' clk' : ''}" ${r.vocab ? `data-lv="${l}" data-pos="${r.vocab}"` : ''}>${covBar(c)}<div class="small"><b>${pct(c.pk)}</b> sicher <span class="muted">· ${pct(c.ps)} geübt · ${c.t}</span></div></td>`; };
   const table = (list) => list.map(r => `<tr><td><b>${r.label}</b>${r.hint ? `<div class="muted small">${r.hint}</div>` : ''}</td>${G.LEVELS.map(l => cell(r, l)).join('')}</tr>`).join('');
   const head = `<tr class="muted small"><td></td>${G.LEVELS.map(l => `<td><b>${l}</b></td>`).join('')}</tr>`;
-  return `<h3>🎯 Niveau-Check – wie nah bist du an B1, B2, C1?</h3>
+  return `<h3>🎯 Niveau-Check – wie nah bist du an ${G.LEVELS.join(', ')}?</h3>
     <div class="lvcards">${cards}</div>
     <p class="muted small">Ein Niveau zählt alles bis zu dieser Stufe (B2 = B1 + B2-Stoff). Gewichtung: 70 % Wortschatz, 30 % Grammatik & Redewendungen. „Sicher“ = mehrmals hintereinander richtig beantwortet (Box 3+). Ab 80 % gilt ein Niveau in dieser App als erreicht.</p>
     ${weak ? `<div class="tipbox">👉 Größte Lücke für <b>${target}</b>: <b>${weak.r.label} (${weak.l})</b> – erst ${pct(weak.c.pk)} sicher. <button class="btn primary" id="weakGo">Jetzt üben</button></div>` : ''}

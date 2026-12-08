@@ -1,6 +1,6 @@
 // Language engine: data parsing, conjugation, adjective declension, numbers.
 (function () {
-const LEVELS = ['B1', 'B2', 'C1'];
+const LEVELS = ['B1', 'B2', 'C1', 'C2'];
 const POS_NAMES = { n: 'Nomen', v: 'Verb', adj: 'Adjektiv', adv: 'Adverb' };
 const ART = { m: 'der', f: 'die', n: 'das' };
 const lines = s => s.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//'));
@@ -9,7 +9,7 @@ const lines = s => s.split('\n').map(l => l.trim()).filter(l => l && !l.startsWi
 const VOCAB = [];
 // Sources: core lists (data_vocab.js) first, then the large lists in js/vocab/*.js (window.VOCAB_MORE).
 const SRC = [];
-for (const lv of LEVELS) for (const pos of Object.keys(window.VOCAB_RAW[lv])) SRC.push([lv, pos, window.VOCAB_RAW[lv][pos]]);
+for (const lv of LEVELS) for (const pos of Object.keys(window.VOCAB_RAW[lv] || {})) SRC.push([lv, pos, window.VOCAB_RAW[lv][pos]]);
 for (const b of (window.VOCAB_MORE || [])) for (const pos of Object.keys(b.d)) SRC.push([b.lv, pos, b.d[pos]]);
 const SEEN = new Set();
 for (const [lv, pos, txt] of SRC) {

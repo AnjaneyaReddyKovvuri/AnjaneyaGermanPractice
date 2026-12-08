@@ -1,4 +1,4 @@
-# Deutsch-Trainer B1 → B2 → C1
+# Deutsch-Trainer B1 → B2 → C1 → C2
 
 A browser-based German practice tool focused on **listening**, with audio for every German text.
 
@@ -18,7 +18,7 @@ Wortschatz (MC, gaps, articles, plurals, writing, dictation, flashcards) · Hör
 comprehension, gap dictation, numbers/prices/times/dates/phone numbers, listening texts, shadowing) ·
 Konjugation (13 tenses/moods incl. Konjunktiv I/II and passive, typed and by ear) · Adjektivendungen ·
 Präpositionen & Kasus · Verben mit Präpositionen · Konjunktionen & Satzbau · Schreiben · Fehler wiederholen
-(spaced repetition) · Synonyme (same meaning, other words: register + nuance) · Wortliste · Verbtabellen · Fortschritt & Niveau-Check (% covered per word type and level, readiness for B1/B2/C1, export/import).
+(spaced repetition) · Synonyme (same meaning, other words: register + nuance) · Wortliste · Verbtabellen · Fortschritt & Niveau-Check (% covered per word type and level, readiness for B1/B2/C1/C2, export/import).
 
 ## Add your own words
 Append lines to `js/data_vocab.js` (format is documented at the top of the file), e.g.

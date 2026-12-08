@@ -118,6 +118,28 @@ C1|vernachlässigen||||vernachlässigt|h|to neglect|T
 C1|sich bewähren||||bewährt|h|to prove itself|
 C1|sich ab·zeichnen||||abgezeichnet|h|to emerge|
 C1|ein·räumen||||eingeräumt|h|to concede|T
+C2|gären|||gor|gegoren|h|to ferment|
+C2|glimmen|||glomm|geglommen|h|to smoulder, to glow|
+C2|klimmen|||klomm|geklommen|s|to climb (gehoben)|
+C2|triefen|||troff|getrieft|h|to drip|
+C2|dreschen|drischst|drischt|drosch|gedroschen|h|to thresh; to bash|T
+C2|flechten|flichtst|flicht|flocht|geflochten|h|to braid, to weave|T
+C2|quellen|quillst|quillt|quoll|gequollen|s|to well up, to swell|
+C2|schinden|||schindete|geschunden|h|to maltreat; to slave away|T
+C2|speien|||spie|gespien|h|to spit, to spew|T
+C2|sieden|||sott|gesotten|h|to boil, to seethe|T
+C2|bersten|birst|birst|barst|geborsten|s|to burst|
+C2|erlöschen|erlischst|erlischt|erlosch|erloschen|s|to go out, to expire|
+C2|gebären|gebierst|gebiert|gebar|geboren|h|to give birth to|T
+C2|verdrießen|||verdross|verdrossen|h|to annoy, to vex|T
+C2|sprießen|||spross|gesprossen|s|to sprout|
+C2|melken|||molk|gemolken|h|to milk|T
+C2|verbleichen|||verblich|verblichen|s|to fade; to pass away|
+C2|an·prangern||||angeprangert|h|to denounce|T
+C2|verunglimpfen||||verunglimpft|h|to vilify|T
+C2|vereiteln||||vereitelt|h|to thwart, to foil|T
+C2|ahnden||||geahndet|h|to punish, to penalise|T
+C2|geloben||||gelobt|h|to vow|T
 `;
 
 // Irregular core verbs with explicit tables
@@ -195,6 +217,20 @@ C1|Mithilfe [eines] Wörterbuchs übersetzte er den Text.|einem,ein,einen|Gen (m
 C1|Bezüglich [Ihrer] Anfrage teilen wir Ihnen Folgendes mit.|Ihre,Ihren,Ihrem|Gen (bezüglich)|With regard to your enquiry we inform you of the following.
 C1|Entgegen [allen] Erwartungen gewann die Mannschaft.|alle,aller,alles|Dat (entgegen)|Contrary to all expectations the team won.
 C1|Anlässlich [seines] Geburtstags gab es eine Feier.|seinem,seinen,sein|Gen (anlässlich)|On the occasion of his birthday there was a party.
+C2|Ungeachtet [der] Kritik hielt er an seinem Plan fest.|die,den,dem|Gen (ungeachtet)|Regardless of the criticism he stuck to his plan.
+C2|Kraft [seines] Amtes ordnete er die Räumung an.|seinem,seinen,sein|Gen (kraft)|By virtue of his office he ordered the evacuation.
+C2|Zwecks [besserer] Verständigung wurde ein Dolmetscher bestellt.|bessere,besseren,besserem|Gen (zwecks)|For better communication an interpreter was booked.
+C2|Mangels [ausreichender] Beweise wurde er freigesprochen.|ausreichende,ausreichenden,ausreichendem|Gen (mangels)|For lack of sufficient evidence he was acquitted.
+C2|Vorbehaltlich [der] Zustimmung des Vorstands tritt der Vertrag in Kraft.|die,dem,den|Gen (vorbehaltlich)|Subject to the board's approval the contract comes into force.
+C2|Unbeschadet [seiner] Verdienste muss er zurücktreten.|seinen,seine,seinem|Gen (unbeschadet)|Notwithstanding his merits he must resign.
+C2|Seitens [der] Behörden gab es keine Stellungnahme.|die,den,dem|Gen (seitens)|There was no statement on the part of the authorities.
+C2|Eingedenk [des] Risikos verzichtete sie auf die Reise.|dem,das,den|Gen (eingedenk)|Mindful of the risk she did without the trip.
+C2|Inmitten [des] Trubels blieb sie ganz ruhig.|dem,den,das|Gen (inmitten)|In the midst of the bustle she remained completely calm.
+C2|Unweit [des] Bahnhofs liegt ein kleines Hotel.|dem,den,das|Gen (unweit)|Not far from the station there's a small hotel.
+C2|Zeit [seines] Lebens blieb er seiner Heimat treu.|seinem,sein,seinen|Gen (zeit)|All his life he remained loyal to his homeland.
+C2|Dem Vertrag [zufolge] ist die Miete monatlich zu zahlen.|wegen,trotz,statt|Dat (zufolge, nachgestellt)|According to the contract the rent is payable monthly.
+C2|Um des lieben Friedens [willen] gab sie nach.|wegen,halber,statt|Gen (um … willen)|For the sake of peace she gave in.
+C2|Der Ordnung [halber] weise ich darauf hin.|wegen,willen,zufolge|Gen (halber, nachgestellt)|For the record, I'd like to point this out.
 `;
 
 // VERB + PREPOSITION: level|verb|preposition|case|English|sentence with [preposition]
@@ -256,6 +292,23 @@ C1|bestehen|auf|Dat|to insist on|Der Kunde besteht [auf] einer Rückerstattung.
 C1|sich erkundigen|nach|Dat|to enquire about|Sie erkundigte sich [nach] den Öffnungszeiten.
 C1|Bezug nehmen|auf|Akk|to refer to (formal)|Ich nehme Bezug [auf] unser Telefonat.
 C1|neigen|zu|Dat|to tend towards|Er neigt [zu] Übertreibungen.
+C2|erpicht sein|auf|Akk|to be keen on|Er ist nicht gerade [auf] Ärger erpicht.
+C2|gefeit sein|gegen|Akk|to be immune to|Niemand ist [gegen] Irrtümer gefeit.
+C2|sich ergehen|in|Dat|to hold forth in, to indulge in|Er erging sich [in] endlosen Ausführungen.
+C2|buhlen|um|Akk|to court, to vie for|Die Parteien buhlen [um] die Gunst der Wähler.
+C2|hadern|mit|Dat|to be at odds with|Sie hadert [mit] ihrem Schicksal.
+C2|sich lossagen|von|Dat|to break away from|Er hat sich [von] seiner Partei losgesagt.
+C2|gereichen|zu|Dat|to redound to|Das gereicht ihm [zu] großer Ehre.
+C2|sich verwahren|gegen|Akk|to protest against|Ich verwahre mich [gegen] diese Unterstellung.
+C2|fußen|auf|Dat|to be based on|Die Theorie fußt [auf] jahrelanger Forschung.
+C2|zehren|von|Dat|to live off, to draw on|Er zehrt noch immer [von] seinem früheren Ruhm.
+C2|sich ergötzen|an|Dat|to delight in|Er ergötzt sich [an] ihrem Unglück.
+C2|abzielen|auf|Akk|to be aimed at|Die Maßnahme zielt [auf] eine Senkung der Kosten ab.
+C2|anknüpfen|an|Akk|to build on, to tie in with|Wir knüpfen [an] die Ergebnisse des letzten Treffens an.
+C2|einhergehen|mit|Dat|to go hand in hand with|Der Wandel geht [mit] großen Unsicherheiten einher.
+C2|herrühren|von|Dat|to stem from|Die Probleme rühren [von] der schlechten Planung her.
+C2|sich verbürgen|für|Akk|to vouch for|Ich verbürge mich [für] seine Zuverlässigkeit.
+C2|trachten|nach|Dat|to strive for|Er trachtet [nach] Macht und Einfluss.
 `;
 
 // CONJUNCTIONS: level|sentence with [conjunction]|wrong options|type|English
@@ -309,6 +362,16 @@ C1|Die Kritik war hart. [Nichtsdestotrotz] hielt er an seinem Plan fest.|Obgleic
 C1|Er hat das Angebot abgelehnt, [weshalb] wir nun einen neuen Partner suchen.|obwohl,damit,sofern|S|He declined the offer, which is why we are now looking for a new partner.
 C1|Die Firma hat expandiert, [wobei] vor allem der Export gewachsen ist.|sodass,zumal,sofern|S|The company expanded, with exports growing in particular.
 C1|[Insofern] du recht hast, sollten wir den Plan ändern.|Sodass,Zumal,Indem|S|Insofar as you're right, we should change the plan.
+C2|[Insofern] die Angaben stimmen, ist der Antrag zulässig.|Indem,Sodass,Obschon|S|Insofar as the information is correct, the application is admissible.
+C2|[Obschon] er reich war, lebte er bescheiden.|Sofern,Sodass,Indem|S|Although he was rich, he lived modestly.
+C2|Er schwieg, [wiewohl] er alles wusste.|sodass,sofern,indem|S|He said nothing, although he knew everything.
+C2|Das Projekt ist gescheitert, [mithin] müssen wir neu planen.|weil,obwohl,sofern|A|The project has failed; consequently we must start planning again.
+C2|Er ist krank, [gleichwohl] kommt er zur Arbeit.|obwohl,weil,damit|A|He is ill; nevertheless he comes to work.
+C2|[Kaum] dass er angekommen war, klingelte das Telefon.|Sobald,Bevor,Nachdem|S|He had hardly arrived when the phone rang.
+C2|[Ehe] wir entscheiden, sollten wir alle Fakten kennen.|Sobald,Nachdem,Seitdem|S|Before we decide, we should know all the facts.
+C2|[Soweit] ich informiert bin, ist die Stelle noch frei.|Sodass,Indem,Obschon|S|As far as I know, the position is still vacant.
+C2|Wir müssen sparen, [andernfalls] droht die Insolvenz.|obwohl,weil,sofern|A|We must save; otherwise insolvency looms.
+C2|Er verließ den Raum, [ohne dass] jemand es bemerkte.|damit,sodass,indem|S|He left the room without anyone noticing.
 `;
 
 window.CONJ_TYPES = {
@@ -383,4 +446,12 @@ window.LISTEN_TEXTS = [
   qs:[['Worauf berufen sich die Gewerkschaften?','Auf Pilotprojekte mit stabiler oder höherer Produktivität','Auf Umfragen unter Arbeitgebern','Auf gesetzliche Vorgaben'],
       ['Was ist das Hauptargument der Arbeitgeber?','Der Fachkräftemangel macht eine flächendeckende Umsetzung unmöglich.','Die Produktivität würde sinken.','Die Mitarbeiter wollen gar keine Viertagewoche.'],
       ['Was fordert der Kommentator?','Differenzierte Lösungen je nach Branche','Die sofortige Einführung für alle','Ein Verbot der Viertagewoche']]},
+ {level:'C2', title:'Essay: Die Vermessung des Selbst', text:'Kaum ein Phänomen verkörpert den Zeitgeist so prägnant wie die Selbstvermessung. Schritte, Puls, Schlafphasen – alles wird erfasst, ausgewertet und in bunten Diagrammen aufbereitet. Was als harmlose Spielerei begann, hat sich längst zu einem regelrechten Optimierungsimperativ ausgewachsen. Befürworter preisen die neu gewonnene Mündigkeit: Wer seine Daten kennt, so das Argument, könne fundierte Entscheidungen über die eigene Gesundheit treffen. Kritiker hingegen sehen darin eine subtile Form der Selbstausbeutung. Der Einzelne, so ihr Einwand, verinnerliche die Logik des Marktes derart, dass er sich selbst wie ein Unternehmen führe, das permanent auf Effizienz getrimmt werden müsse. Bemerkenswert ist zudem, dass die vermeintlich private Datensammlung keineswegs privat bleibt: Versicherer bekunden bereits unverhohlenes Interesse. Ob die Vermessung des Selbst letztlich der Emanzipation oder der Gängelung dient, hängt wohl weniger von der Technik ab als davon, wer über die Daten verfügt.',
+  qs:[['Womit argumentieren die Befürworter?','Wer seine Daten kennt, kann fundierte Gesundheitsentscheidungen treffen.','Die Technik ist besonders billig.','Daten sind grundsätzlich privat.'],
+      ['Was werfen die Kritiker vor?','Man behandelt sich selbst wie ein Unternehmen, das effizient sein muss.','Die Geräte sind ungenau.','Niemand nutzt die Daten wirklich.'],
+      ['Wovon hängt laut Autor die Bewertung ab?','Davon, wer über die Daten verfügt','Von der Qualität der Technik','Von der Zahl der Nutzer']]},
+ {level:'C2', title:'Glosse: Die Kunst des Nicht-Antwortens', text:'Man muss es neidlos anerkennen: Die Kunst, auf eine Frage ausführlich zu antworten, ohne irgendetwas zu sagen, hat in der Politik eine schier unübertreffliche Perfektion erreicht. Fragt man eine Ministerin, ob die Steuern steigen, erhält man einen wohlformulierten Exkurs über die Herausforderungen unserer Zeit, die Notwendigkeit, alle Optionen sorgfältig abzuwägen, und das unerschütterliche Bekenntnis zur Generationengerechtigkeit. Die Frage selbst bleibt dabei unberührt wie ein Kleinod im Museum. Sprachwissenschaftler sprechen von Ausweichstrategien; der Volksmund nennt es schlichtweg Herumeiern. Bemerkenswert ist, dass das Publikum diese Rituale längst durchschaut und dennoch klaglos über sich ergehen lässt – vermutlich, weil eine klare Antwort inzwischen fast schon als Affront empfunden würde.',
+  qs:[['Worum geht es in der Glosse?','Um Politiker, die viel reden, ohne zu antworten','Um eine neue Steuerreform','Um die Arbeit von Sprachwissenschaftlern'],
+      ['Wie nennt der Volksmund diese Strategie?','Herumeiern','Abwägen','Exkurs'],
+      ['Warum lässt das Publikum das laut Autor über sich ergehen?','Eine klare Antwort würde fast als Affront empfunden.','Es versteht die Antworten nicht.','Es interessiert sich nicht für Politik.']]},
 ];

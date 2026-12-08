@@ -151,6 +151,8 @@ document.addEventListener('mousedown', e => {
 
 const MODULES = [
   { id: 'dict', icon: '📖', t: 'Wörterbuch', d: 'Nachschlagen statt üben: Bedeutung, Beispiele, Synonyme, Konjugation' },
+  { id: 'place', icon: '🧭', t: 'Einstufungstest', d: 'Welches Niveau habe ich? Adaptiver Test, ca. 10–30 Fragen' },
+  { id: 'exam', icon: '📝', t: 'Prüfungssimulation', d: 'Modelltest A1–C2: Lesen, Hören, Grammatik, Wortschatz – mit Zeitlimit' },
   { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
   { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
   { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
@@ -200,6 +202,7 @@ function home() {
       <label>Aufgaben pro Runde <select id="len">${[10, 15, 20, 30, 50].map(n => `<option ${n === S.len ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
     <p class="muted small" id="voiceTip"></p>
+    <p class="small"><a href="#" id="repl">⚑ Gemeldete Fehler (${REPORTS().length})</a> <span class="muted">– Liste der Aufgaben, die du als fehlerhaft markiert hast.</span></p>
   </section>`);
   $$('#lvChips .chip').forEach(b => b.onclick = () => {
     const l = b.dataset.l; S.levels = S.levels.includes(l) ? S.levels.filter(x => x !== l) : S.levels.concat(l);
@@ -208,6 +211,7 @@ function home() {
   });
   $$('.tile').forEach(t => t.onclick = () => go(t.dataset.m));
   $('#daily').onclick = dailyStart;
+  $('#repl').onclick = e => { e.preventDefault(); reportsView(); };
   $('#goal').onchange = e => { S.goal = +e.target.value; saveS(); home(); };
   $('#npd').onchange = e => { S.newPerDay = +e.target.value; saveS(); home(); };
   if ($('#bkl')) $('#bkl').onclick = e => { e.preventDefault(); backupView(); };
@@ -233,7 +237,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ place: placementMenu, exam: examMenu, read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -244,10 +248,10 @@ function menu(title, intro, opts, extraHtml = '') {
 
 // ================= Quiz session =================
 let SES = null;
-function run(title, qs, again) {
+function run(title, qs, again, opts = {}) {
   qs = qs.filter(Boolean);
   if (!qs.length) { toast('Keine passenden Aufgaben für diese Niveaus.'); return; }
-  SES = { title, qs, i: 0, ok: 0, wrong: [], again };
+  SES = Object.assign({ title, qs, i: 0, ok: 0, wrong: [], again }, opts);
   showQ();
 }
 function showQ() {
@@ -261,7 +265,7 @@ function showQ() {
     <div class="prompt">${q.prompt || ''}</div>
     <div id="ans"></div>
     <div id="fb" class="fb"></div>
-    <div class="actions"><button class="btn primary" id="go">Prüfen</button><button class="btn ghost" id="skip">Weiß nicht</button><span class="sp"></span><button class="btn ghost" id="quit">Beenden</button></div>
+    <div class="actions"><button class="btn primary" id="go">Prüfen</button><button class="btn ghost" id="skip">Weiß nicht</button><span class="sp"></span><button class="btn ghost small" id="flag" title="Fehler in dieser Aufgabe melden">⚑</button><button class="btn ghost" id="quit">Beenden</button></div>
     <p class="keys muted small">Tasten: Enter = prüfen/weiter · 1–4 = Antwort wählen · Alt+R = wiederholen · Alt+S = langsam</p>
   </section>`);
   if (hasPlay) {
@@ -302,7 +306,8 @@ function showQ() {
     else if (q.kind === 'mc') $$('.mco').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); });
     finish(false, h);
   };
-  $('#quit').onclick = summary;
+  $('#quit').onclick = () => (SES.onEnd || summary)();
+  $('#flag').onclick = flagCurrent;
 }
 function answerMC(i) {
   const q = SES.qs[SES.i]; if (q.done) return;
@@ -365,7 +370,11 @@ function finish(ok, html = '', allowOverride = false) {
   if (q.sayAfter && S.autoplay) A.say(q.sayAfter);
   const o = $('#ovr'); if (o) o.onclick = () => { q.ok = true; SES.ok++; SES.wrong = SES.wrong.filter(x => x !== q); record(q.key, true); o.remove(); $('.verdict').className = 'verdict good'; $('.verdict').textContent = '✓ Als richtig gewertet'; };
 }
-function next() { SES.i++; if (SES.i >= SES.qs.length) summary(); else showQ(); }
+function next() {
+  SES.i++;
+  if (SES.i >= SES.qs.length && SES.more) SES.qs.push(...(SES.more() || []).filter(Boolean)); // adaptive sessions (placement test)
+  if (SES.i >= SES.qs.length) (SES.onEnd || summary)(); else showQ();
+}
 function summary() {
   const done = SES.qs.filter(q => q.done).length, pct = done ? Math.round(SES.ok / done * 100) : 0;
   const wrong = SES.wrong;
@@ -423,7 +432,7 @@ function distinct(correct, candidates, n = 3) {
   return shuffle([correct, ...out]);
 }
 const exBlock = it => `<div class="ex">${esc(it.exPlain)} ${spk(it.exPlain)}<div class="en">${esc(it.exEn)} ${spk(it.exEn, 'en')}</div></div>`;
-const wordInfo = it => `<div class="winfo">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)} – ${esc(it.en)}${it.pos === 'n' ? `<span class="muted"> · Plural: ${it.plural ? 'die ' + esc(it.plural) : '—'}</span>` : ''}</div>${exBlock(it)}${synHtml(it)}`;
+const wordInfo = it => `<div class="winfo">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)} – ${esc(it.en)}${it.pos === 'n' ? `<span class="muted"> · Plural: ${it.plural ? 'die ' + esc(it.plural) : '—'}</span>` : ''}</div>${genderTip(it)}${exBlock(it)}${synHtml(it)}`;
 const poolOf = it => it.topic ? window.IT.vocab : G.VOCAB;
 const POSLBL = { n: 'Nomen', v: 'Verb', adj: 'Adjektiv', adv: 'Adverb' };
 // distractors for meaning questions: same word type, but never a synonym of the answer (shared English gloss or same synonym group)
@@ -1250,7 +1259,7 @@ function dictEntryHtml(e, via) {
   if (e.t === 'w') {
     const it = e.it;
     h += `<div class="winfo">${star(it.id)} <b class="dw">${esc(it.de)}</b> ${spk(it.de)} <span class="lvbadge">${esc(e.level)}</span> <span class="lvbadge">${POSLBL[it.pos]}</span> ${st(it.id)}</div>
-      <div class="den">${esc(it.en)}</div>${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>` : ''}
+      <div class="den">${esc(it.en)}</div>${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>${genderTip(it)}` : ''}
       ${exBlock(it)}${synHtml(it)}`;
   } else if (e.t === 'verb') h += `<div class="winfo"><b class="dw">${esc(e.v.inf)}</b> ${spk(e.v.inf)} <span class="lvbadge">${e.level}</span> <span class="lvbadge">Verb</span></div><div class="den">${esc(e.en)}</div>${synHtml({ word: e.v.inf, pos: 'v', en: e.en })}`;
   else if (e.t === 'fam') h += famVerbHtml(e.fam) + `<p class="small"><a href="#" class="famlink" data-root="${esc(e.fam.root)}">🌳 Ganze Familie „${esc(e.fam.root)}“</a></p>`;
@@ -1264,7 +1273,7 @@ function dictEntryHtml(e, via) {
   if (e.rek) h += `<h4>🔗 Mit Präposition</h4>${e.rek.map(r => `<div class="small"><b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase} – ${esc(r.en)}<div>${esc(r.plain)} ${spk(r.plain)}</div></div>`).join('')}`;
   if (e.fam && (e.t === 'w' || e.t === 'verb')) h += `<h4>🌳 Verbfamilie</h4>${famVerbHtml(e.fam)}<p class="small"><a href="#" class="famlink" data-root="${esc(e.fam.root)}">Ganze Familie „${esc(e.fam.root)}“ ansehen</a></p>`;
   h += dictMentions(e);
-  if (e.t === 'w') h += `<div class="actions"><button class="btn primary dpractice" data-id="${esc(e.it.id)}">🎯 Dieses Wort üben</button></div>`;
+  h += `<div class="actions">${e.t === 'w' ? `<button class="btn primary dpractice" data-id="${esc(e.it.id)}">🎯 Dieses Wort üben</button>` : ''}<button class="btn ghost small dflag" data-de="${esc(e.de)}" data-en="${esc(e.en)}" data-t="${e.t}">⚑ Fehler melden</button></div>`;
   return h;
 }
 function practiseWord(id) {
@@ -1302,6 +1311,8 @@ function dictActions(e) {
   {
     const c = e.target.closest('.dconj'); if (c) { const v = G.VERBS.find(x => x.inf === c.dataset.inf), box = c.nextElementSibling; box.innerHTML = box.innerHTML ? '' : `<div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`; return; }
     const p = e.target.closest('.dpractice'); if (p) { closeOverlay(); practiseWord(p.dataset.id); }
+    const fl = e.target.closest('.dflag');
+    if (fl) { const note = prompt('Was ist an diesem Eintrag falsch? (optional)', ''); if (note !== null) addReport({ where: 'Wörterbuch', key: fl.dataset.de, task: DTYPE[fl.dataset.t] || 'Eintrag', text: fl.dataset.de + ' – ' + fl.dataset.en, answer: '', note }); }
   }
 }
 
@@ -1437,7 +1448,7 @@ function listPage(title, rows, back) {
 
 // ================= Conjunctions =================
 function cjQ(c, mode) {
-  const kind = mode === 'order' ? 'order' : mode === 'listen' ? 'listen' : rnd(['mc', 'mc', 'order', 'listen']);
+  const kind = mode === 'order' ? 'order' : mode === 'listen' ? 'listen' : mode === 'mc' ? 'mc' : rnd(['mc', 'mc', 'order', 'listen']);
   const base = { key: c.id, level: c.level, gram: 'satz', sum: esc(c.plain), sumSay: c.plain,
     reveal: `<div class="ex">${esc(c.plain)} ${spk(c.plain)}<div class="en">${esc(c.en)}</div></div><div class="note"><b>${esc(c.answer)}</b>: ${esc(window.CONJ_TYPES[c.type])}</div>` };
   if (kind === 'order') return Object.assign(base, { kind: 'order', head: '🧱 Satzbau: Achte auf die Position des Verbs!', prompt: `<div class="en">${esc(c.en)}</div>`, tokens: c.plain.split(' '), sayAfter: c.plain });
@@ -1837,6 +1848,164 @@ function readView(t) {
       }
     });
   });
+}
+
+// ================= Genus-Tipps (gender from the ending) =================
+// Rules checked against the vocabulary: only endings that are reliable are used, labelled honestly.
+const GENUS_RULES = [
+  ['schaft', 'f', 'immer'], ['ismus', 'm', 'immer'], ['heit', 'f', 'immer'], ['keit', 'f', 'immer'], ['chen', 'n', 'fast immer', 'Verkleinerung'],
+  ['lein', 'n', 'immer', 'Verkleinerung'], ['ment', 'n', 'fast immer'], ['ling', 'm', 'fast immer'], ['ung', 'f', 'immer'], ['ion', 'f', 'immer'],
+  ['tät', 'f', 'immer'], ['enz', 'f', 'immer'], ['anz', 'f', 'fast immer'], ['ie', 'f', 'fast immer'], ['ik', 'f', 'meist'], ['ur', 'f', 'meist'],
+  ['ei', 'f', 'meist'], ['nis', 'n', 'meist'], ['tum', 'n', 'meist'], ['um', 'n', 'meist', 'Fremdwörter wie Museum, Zentrum', w => !/aum$/.test(w)], ['e', 'f', 'meist'],
+];
+function genderTip(it) {
+  if (it.pos !== 'n' || !it.gender) return '';
+  const w = it.word.toLowerCase();
+  const r = GENUS_RULES.find(([suf, , , , ok]) => w.endsWith(suf) && w.length > suf.length + 1 && (!ok || ok(w)));
+  if (!r) return '';
+  const [suf, g, how, note] = r, rule = `Wörter auf <b>-${suf}</b> sind ${how} <b>${G.ART[g]}</b>${note ? ` (${note})` : ''}`;
+  return g === it.gender ? `<div class="gtip">💡 ${rule}.</div>` : `<div class="gtip warn">⚠️ Ausnahme! ${rule} – aber es heißt <b>${esc(it.de)}</b>.</div>`;
+}
+
+// ================= Fehler melden =================
+const REPORTS = () => store.get('reports', []);
+function addReport(r) {
+  const a = REPORTS(); a.push(Object.assign({ date: new Date().toISOString() }, r)); store.set('reports', a);
+  toast('⚑ Danke – gemeldet. Liste: Startseite → Einstellungen → Gemeldete Fehler.');
+}
+function flagCurrent() {
+  const q = SES.qs[SES.i];
+  const note = prompt('Was ist an dieser Aufgabe falsch? (optional – z.B. „Artikel falsch“, „Übersetzung passt nicht“)', '');
+  if (note === null) return;
+  const t = s => ($(s) ? $(s).textContent.replace(/\s+/g, ' ').trim() : '');
+  addReport({ where: SES.title, key: q.key || '', task: t('.qhead'), text: t('.prompt'), answer: String(q.answer || (q.accept && q.accept[0]) || q.target || ''), note });
+}
+const reportsText = () => REPORTS().map((r, i) => `${i + 1}. [${r.where}] ${r.key}\n   Aufgabe: ${r.task}${r.text ? `\n   Text: ${r.text}` : ''}${r.answer ? `\n   Antwort laut App: ${r.answer}` : ''}\n   Notiz: ${r.note || '–'}`).join('\n\n');
+function reportsView() {
+  const a = REPORTS();
+  view(`<section class="card"><h2>⚑ Gemeldete Fehler (${a.length})</h2>
+    <p class="muted">Aufgaben und Wörterbuch-Einträge, die du als fehlerhaft markiert hast. Kopiere die Liste und gib sie weiter – dann können alle Einträge in einem Durchgang korrigiert werden.</p>
+    ${a.length ? `<pre class="replist">${esc(reportsText())}</pre>` : '<p>Noch nichts gemeldet. In jeder Aufgabe gibt es unten den Knopf <b>⚑</b>, im Wörterbuch „⚑ Fehler melden“.</p>'}
+    <div class="actions">${a.length ? '<button class="btn primary" id="cp">📋 Kopieren</button><button class="btn" id="dlr">⬇️ Als Datei</button><button class="btn ghost bad" id="clr">Liste leeren</button>' : ''}<button class="btn" id="b">← Menü</button></div></section>`);
+  $('#b').onclick = home;
+  if (!a.length) return;
+  $('#cp').onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(reportsText()) : Promise.reject()).then(() => toast('📋 Kopiert')).catch(() => { const r = document.createRange(); r.selectNodeContents($('.replist')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Text markiert – mit Strg+C kopieren'); });
+  $('#dlr').onclick = () => { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([reportsText()], { type: 'text/plain' })); a2.download = 'german-trainer-fehler.txt'; a2.click(); };
+  $('#clr').onclick = () => { if (confirm('Liste wirklich leeren?')) { store.set('reports', []); reportsView(); } };
+}
+
+// ================= Einstufungstest (adaptive placement) =================
+// Blocks of 5 questions per level. ≥4 right → next level up; otherwise down, until the boundary is found.
+function placementBlock(L) {
+  const lv = G.LEVELS[L], at = x => x.level === lv, voc = shuffle(G.VOCAB.filter(at)), qs = [];
+  voc.slice(0, 2).forEach(it => qs.push(vqFor(it, ['mc_en_de'])));
+  voc.slice(2, 3).forEach(it => qs.push(vqFor(it, ['gap_mc'])));
+  qs.push(...shuffle([...G.PREPS.filter(at).map(p => prepQ(p, 'read')), ...G.CONJ.filter(at).map(c => cjQ(c, 'mc'))]).slice(0, 2));
+  voc.slice(3).forEach(it => { if (qs.length < 5) qs.push(vqFor(it, ['gap_mc'])); });
+  return qs.map(q => Object.assign(q, { key: null, gram: null, level: null, plv: L }));
+}
+function placementStart() {
+  const st = { L: 1, passed: new Set(), failed: new Set(), score: {}, blocks: 1 };
+  const more = () => {
+    const L = st.L, last = SES.qs.filter(q => q.plv === L && q.done), ok = last.filter(q => q.ok).length;
+    st.score[L] = ok + ' / ' + last.length;
+    if (ok >= 4) { st.passed.add(L); if (L === G.LEVELS.length - 1 || st.failed.has(L + 1)) return []; st.L = L + 1; }
+    else { st.failed.add(L); if (L === 0 || st.passed.has(L - 1)) return []; st.L = L - 1; }
+    if (++st.blocks > 7) return [];
+    return placementBlock(st.L);
+  };
+  const end = () => {
+    const top = st.passed.size ? Math.max(...st.passed) : -1;
+    const res = top < 0 ? 'A1 (Anfang)' : G.LEVELS[top];
+    const rec = top < 0 ? ['A1'] : top === G.LEVELS.length - 1 ? ['C1', 'C2'] : [G.LEVELS[top], G.LEVELS[top + 1]];
+    view(`<section class="card"><h2>🧭 Dein Ergebnis: ${res}</h2>
+      <p>${top < 0 ? 'Fang mit <b>A1</b> an – die Grundlagen bringen dich schnell voran.' : `Du beherrschst Wortschatz und Grammatik auf <b>${res}</b>-Niveau sicher. Als Nächstes: <b>${G.LEVELS[Math.min(top + 1, G.LEVELS.length - 1)]}</b>.`}</p>
+      <table class="gt"><tr><th>Niveau</th><th>Richtig</th><th></th></tr>${Object.keys(st.score).sort().map(L => `<tr><td>${G.LEVELS[L]}</td><td>${st.score[L]}</td><td>${st.passed.has(+L) ? '✅ bestanden' : '❌ noch nicht'}</td></tr>`).join('')}</table>
+      <p class="muted small">Schätzung nach ${SES.qs.filter(q => q.done).length} Fragen zu Wortschatz und Grammatik. Hören, Lesen und Sprechen prüft der Modelltest genauer.</p>
+      <div class="actions"><button class="btn primary" id="take">✓ Niveaus ${rec.join(' + ')} einstellen</button><button class="btn" id="b">Menü</button></div></section>`);
+    $('#take').onclick = () => { S.levels = rec; saveS(); toast('Niveaus eingestellt: ' + rec.join(' + ')); home(); };
+    $('#b').onclick = home;
+  };
+  run('🧭 Einstufungstest', placementBlock(st.L), null, { more, onEnd: end });
+}
+function placementMenu() {
+  view(`<section class="card"><h2>🧭 Einstufungstest</h2>
+    <p>Etwa 10–30 Fragen zu Wortschatz und Grammatik. Der Test beginnt bei A2 und passt sich an: Antwortest du sicher, wird es schwerer, sonst leichter. Am Ende bekommst du dein geschätztes Niveau und kannst die passenden Stufen direkt einstellen.</p>
+    <p class="muted small">Tipp: Nicht raten – „Weiß nicht“ macht das Ergebnis genauer. Der Test zählt nicht für deinen Lernfortschritt.</p>
+    <div class="actions"><button class="btn primary" id="go1">▶ Test starten</button><button class="btn" id="b">← Menü</button></div></section>`);
+  $('#go1').onclick = placementStart; $('#b').onclick = home;
+}
+
+// ================= Prüfungssimulation (mock exam) =================
+const EXAM_MIN = { A1: 15, A2: 20, B1: 25, B2: 30, C1: 35, C2: 35 };
+const EXAM_SEC = [['Lesen', '📰', 'read'], ['Hören', '🎧', 'listen'], ['Grammatik', '🧩', 'gram'], ['Wortschatz', '📚', 'vocab']];
+let examTimer = null;
+function examMenu() {
+  const hist = store.get('exams', []);
+  const best = l => { const r = hist.filter(x => x.lv === l); return r.length ? Math.max(...r.map(x => x.pct)) : null; };
+  view(`<section class="card"><h2>📝 Prüfungssimulation</h2>
+    <p class="muted">Ein Modelltest pro Niveau im Stil von Goethe/telc: <b>Lesen, Hören, Grammatik, Wortschatz</b> – mit Zeitlimit, Ergebnis erst am Ende. Bestanden ab <b>60 %</b>. Jeder Durchgang wird neu zusammengestellt.</p>
+    <div class="opts">${G.LEVELS.map(l => { const b = best(l); return `<button class="opt" data-l="${l}"><b>${l} – Modelltest${b != null ? ` <span class="muted small">· Bestes Ergebnis ${b}% ${b >= 60 ? '✅' : ''}</span>` : ''}</b><span>${EXAM_MIN[l]} Minuten · ca. 22 Aufgaben</span></button>`; }).join('')}</div>
+    ${hist.length ? `<h3>Letzte Tests</h3><p class="small">${hist.slice(-6).reverse().map(x => `${x.lv}: <b>${x.pct}%</b> ${x.pct >= 60 ? '✅' : '❌'} <span class="muted">(${new Date(x.date).toLocaleDateString('de-DE')})</span>`).join(' · ')}</p>` : ''}
+    <div class="actions"><button class="btn" id="b">← Menü</button></div></section>`);
+  $$('.opt[data-l]').forEach(b => b.onclick = () => examStart(b.dataset.l));
+  $('#b').onclick = home;
+}
+function examStart(lv) {
+  const at = x => x.level === lv, items = [];
+  const mk = (sec, q, opts, answer) => items.push({ sec, q, opts: shuffle(opts), answer, sel: null });
+  const rt = rnd((window.READ_TEXTS || []).filter(at)), lt = rnd(window.LISTEN_TEXTS.filter(at));
+  if (rt) rt.qs.forEach(q => mk('Lesen', esc(q[0]), q.slice(1), q[1]));
+  if (lt) lt.qs.forEach(q => mk('Hören', esc(q[0]), q.slice(1), q[1]));
+  const gp = shuffle([...G.PREPS.filter(at).map(p => [p.s, p.answer, p.wrong]), ...G.CONJ.filter(at).map(c => [c.s, c.answer, c.wrong]),
+    ...G.REKTION.filter(at).map(r => [r.s, r.prep, distinct(r.prep, PREP_SET).filter(x => x !== r.prep)])]).slice(0, 8);
+  gp.forEach(([s, a, w]) => mk('Grammatik', `<span class="sent">${gapOf(s)}</span>`, [a, ...w.slice(0, 3)], a));
+  const voc = shuffle(G.VOCAB.filter(at)).slice(0, 16 - gp.length);
+  voc.forEach(it => mk('Wortschatz', `<span class="sent">${gapOf(it.ex)}</span>`, distinct(it.blank, G.VOCAB.filter(x => x.pos === it.pos && x.level === lv && x.blank !== it.blank).map(x => x.blank)), it.blank));
+  const lsents = lt ? (lt.text.match(/[^.!?]+[.!?]+(\s*–)?/g) || [lt.text]).map(s => s.trim()) : [];
+  let plays = 2, n = 0;
+  view(`<section class="card exam"><div class="examtop"><h2>📝 Modelltest ${lv}</h2><span class="timer" id="tm"></span></div>
+    <p class="muted small">Beantworte alle ${items.length} Aufgaben. Antworten kannst du bis zur Abgabe ändern.</p>
+    ${EXAM_SEC.map(([sec, ic]) => {
+      const its = items.filter(x => x.sec === sec); if (!its.length) return '';
+      const intro = sec === 'Lesen' ? `<h4>${esc(rt.title)}</h4><div class="rtext small">${rt.text.split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>`
+        : sec === 'Hören' ? `<p class="muted small">Du hörst den Text höchstens zweimal – wie in der Prüfung. Kein Transkript.</p><div class="playrow"><button class="btn play" id="hp">▶ Abspielen (noch <span id="hn">2</span>×)</button></div>`
+        : sec === 'Grammatik' ? '<p class="muted small">Welche Form passt in die Lücke?</p>' : '<p class="muted small">Welches Wort passt in die Lücke?</p>';
+      return `<h3>${ic} ${sec}</h3>${intro}` + its.map(it => { const i = items.indexOf(it); return `<div class="tq eq" data-i="${i}"><p><b>${++n}.</b> ${it.q}</p><div class="mc">${it.opts.map(o => `<button class="mco">${esc(o)}</button>`).join('')}</div></div>`; }).join('');
+    }).join('')}
+    <div id="eres"></div><div class="actions" id="eact"><button class="btn primary" id="sub">✓ Abgeben</button><button class="btn ghost" id="b">Abbrechen</button></div></section>`);
+  if ($('#hp')) $('#hp').onclick = () => { if (plays <= 0) return; plays--; $('#hn').textContent = plays; if (!plays) $('#hp').disabled = true; A.queue(lsents); };
+  $$('.eq').forEach(div => { const it = items[+div.dataset.i]; $$('.mco', div).forEach(b => b.onclick = () => { if (div.dataset.done) return; it.sel = b.textContent; $$('.mco', div).forEach(x => x.classList.toggle('sel', x === b)); }); });
+  const end = Date.now() + EXAM_MIN[lv] * 60000;
+  clearInterval(examTimer);
+  examTimer = setInterval(() => {
+    const tm = $('#tm'); if (!tm) { clearInterval(examTimer); return; }
+    const left = Math.max(0, end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+    tm.textContent = `⏱ ${m}:${String(s).padStart(2, '0')}`; tm.classList.toggle('low', left < 120000);
+    if (!left) { clearInterval(examTimer); toast('⏱ Zeit ist um – der Test wird ausgewertet.'); submit(); }
+  }, 500);
+  const submit = () => {
+    clearInterval(examTimer); A.stop();
+    const secs = {};
+    items.forEach((it, i) => {
+      const ok = it.sel === it.answer, sc = secs[it.sec] = secs[it.sec] || { ok: 0, t: 0 }; sc.t++; if (ok) sc.ok++;
+      const div = $(`.eq[data-i="${i}"]`); div.dataset.done = 1;
+      $$('.mco', div).forEach(x => { x.disabled = true; if (x.textContent === it.answer) x.classList.add('right'); else if (x.textContent === it.sel) x.classList.add('wrong'); });
+    });
+    const ok = items.filter(it => it.sel === it.answer).length, pct = Math.round(ok / items.length * 100), pass = pct >= 60;
+    const hist = store.get('exams', []); hist.push({ lv, date: Date.now(), pct, secs }); store.set('exams', hist.slice(-50));
+    const weak = EXAM_SEC.filter(([s]) => secs[s]).sort((a, b) => secs[a[0]].ok / secs[a[0]].t - secs[b[0]].ok / secs[b[0]].t)[0];
+    $('#eres').innerHTML = `<div class="verdict ${pass ? 'good' : 'bad'}">${pass ? '✅ Bestanden' : '❌ Noch nicht bestanden'}: ${ok} / ${items.length} (${pct} %)</div>
+      <table class="gt"><tr><th>Teil</th><th>Richtig</th><th>%</th></tr>${EXAM_SEC.filter(([s]) => secs[s]).map(([s, ic]) => `<tr><td>${ic} ${s}</td><td>${secs[s].ok} / ${secs[s].t}</td><td>${Math.round(secs[s].ok / secs[s].t * 100)} %</td></tr>`).join('')}</table>
+      ${lt ? `<details><summary>Transkript Hörtext</summary><p>${esc(lt.text)}</p></details>` : ''}
+      ${weak ? `<p>Am meisten Luft nach oben: <b>${weak[1]} ${weak[0]}</b>. <button class="btn small" id="wk">Jetzt üben</button></p>` : ''}`;
+    $('#eact').innerHTML = '<button class="btn primary" id="again">Neuer Test</button><button class="btn" id="b2">Alle Tests</button>';
+    $('#again').onclick = () => examStart(lv); $('#b2').onclick = examMenu;
+    if ($('#wk')) $('#wk').onclick = () => { S.levels = [lv]; saveS(); go(weak[2]); };
+    $('#eres').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#sub').onclick = () => { const open = items.filter(it => !it.sel).length; if (open && !confirm(`${open} Aufgabe(n) noch offen. Trotzdem abgeben?`)) return; submit(); };
+  $('#b').onclick = () => { if (confirm('Test abbrechen? Das Ergebnis wird nicht gespeichert.')) { clearInterval(examTimer); A.stop(); examMenu(); } };
 }
 
 // ================= Stats =================

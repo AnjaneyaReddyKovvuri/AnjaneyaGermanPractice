@@ -22,6 +22,12 @@ questions (`js/data_reading.js`). 📘 *Grammatik-Regeln*: 17 rule cards (`js/da
 grammar drill, "📘 Regel" opens the matching card. 💾 *Sicherung*: download/share a backup file, restore by merging
 (newer state per item wins) or replacing.
 
+**Check your level:** 🧭 *Einstufungstest* – adaptive placement test (blocks of 5 per level, ≥4/5 moves up) that
+sets your levels. 📝 *Prüfungssimulation* – timed mock exam per level (reading, listening max. 2×, grammar,
+vocabulary; pass ≥60 %; results history). Noun cards show **gender tips** from the ending (*-ung → die*,
+exceptions flagged). **⚑** in every task and dictionary entry reports a mistake; the list (settings → Gemeldete
+Fehler) can be copied or downloaded.
+
 ## Modules
 **Wörterbuch** (dictionary): search box on the home screen – German or English, umlauts optional, inflected forms
 (ging → gehen, Umzüge → Umzug). Each entry shows meaning, example, synonyms, conjugation, verb + preposition,

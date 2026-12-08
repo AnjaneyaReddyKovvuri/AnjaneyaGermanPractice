@@ -1,6 +1,6 @@
 {
-  "name": "K-German – Deutsch-Trainer B1–C1",
-  "short_name": "K-German",
+  "name": "German Trainer",
+  "short_name": "German Trainer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

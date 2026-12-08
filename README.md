@@ -1,4 +1,4 @@
-# Deutsch-Trainer A1 → A2 → B1 → B2 → C1 → C2
+# German Trainer (A1 → C2)
 
 A browser-based German practice tool focused on **listening**, with audio for every German text.
 

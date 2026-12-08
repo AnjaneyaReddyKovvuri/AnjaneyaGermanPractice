@@ -28,6 +28,14 @@ vocabulary; pass ≥60 %; results history). Noun cards show **gender tips** from
 exceptions flagged). **⚑** in every task and dictionary entry reports a mistake; the list (settings → Gemeldete
 Fehler) can be copied or downloaded.
 
+**🤖 KI-Tutor (optional, needs internet + your own Anthropic API key):** write or speak freely and get a corrected
+text, every mistake explained in simple German + English, a CEFR estimate and a more natural version. Exam-style
+writing and speaking tasks A1–C2 (`js/data_tasks.js`), "check my own text", a history of the last 30 texts, and a
+🤖 button after free answers in *Übersetzen* / *Eigene Sätze*. Set it up under settings → *KI-Feedback einrichten*
+(key from console.anthropic.com → API Keys; model: Claude Opus 5.5 by default, or Sonnet 5.5 / Haiku 5.5 for lower cost).
+The key is stored only in this browser (`gt_ai_key`, never in backup files); text is sent from your device straight
+to the Anthropic API only when you press "Feedback holen". The rest of the app stays fully offline.
+
 ## Modules
 **Wörterbuch** (dictionary): search box on the home screen – German or English, umlauts optional, inflected forms
 (ging → gehen, Umzüge → Umzug). Each entry shows meaning, example, synonyms, conjugation, verb + preposition,

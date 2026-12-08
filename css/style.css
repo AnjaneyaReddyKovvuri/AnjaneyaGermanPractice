@@ -210,3 +210,15 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .exam h3 { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
 /* Fehler melden */
 .replist { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; max-height: 60vh; overflow: auto; }
+/* AI tutor */
+.aiq { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.aifb { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.aifb h4 { margin: 12px 0 6px; }
+.aihead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.aierr { padding-left: 20px; } .aierr li { margin-bottom: 8px; }
+.aierr s { color: var(--bad); } .aierr b { color: var(--good); }
+.aierr .tag { font-size: 11.5px; padding: 0 6px; font-weight: 500; }
+.aitask textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.aitask .pts { margin: 6px 0 10px; }
+.note.bad { color: var(--bad); }
+.btn.pulse { box-shadow: 0 0 0 3px var(--good-bg); border-width: 2px; }

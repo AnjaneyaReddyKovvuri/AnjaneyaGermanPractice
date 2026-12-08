@@ -28,6 +28,12 @@ vocabulary; pass ≥60 %; results history). Noun cards show **gender tips** from
 exceptions flagged). **⚑** in every task and dictionary entry reports a mistake; the list (settings → Gemeldete
 Fehler) can be copied or downloaded.
 
+**Every verb conjugated:** all ~2,100 verbs of the vocabulary have full tables (13 tenses). 178 core verbs are
+hand-checked (`VERBS_RAW`); the other ~1,930 are conjugated by rules in `js/engine.js` (separable/inseparable
+prefixes, -ieren, strong cores from `VERBS_RAW` + `js/data_strong.js`, haben/sein lists, dative reflexives) and marked
+"automatisch" with a ⚑ report link. Dictionary → "Alle Zeitformen", Verbtabellen search, and the Konjugation trainer
+("Alle Verben aus dem Wortschatz") use them; inflected forms like *wies nach* or *abgewogen* are found in the dictionary.
+
 **🤖 KI-Tutor (optional, needs internet + your own Anthropic API key):** write or speak freely and get a corrected
 text, every mistake explained in simple German + English, a CEFR estimate and a more natural version. Exam-style
 writing and speaking tasks A1–C2 (`js/data_tasks.js`), "check my own text", a history of the last 30 texts, and a

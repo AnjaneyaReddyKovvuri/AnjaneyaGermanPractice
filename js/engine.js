@@ -42,6 +42,7 @@ for (const [lv, pos, txt] of SRC) {
 const PERSONS = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
 const SPEAK_PRON = ['ich', 'du', 'er', 'wir', 'ihr', 'sie'];
 const REFL = ['mich', 'dich', 'sich', 'uns', 'euch', 'sich'];
+const REFL_D = ['mir', 'dir', 'sich', 'uns', 'euch', 'sich'];
 const SEIN = ['bin', 'bist', 'ist', 'sind', 'seid', 'sind'];
 const HABEN = ['habe', 'hast', 'hat', 'haben', 'habt', 'haben'];
 const WERDEN = ['werde', 'wirst', 'wird', 'werden', 'werdet', 'werden'];
@@ -83,6 +84,131 @@ for (const l of lines(window.VERBS_RAW)) {
 }
 for (const s of window.VERBS_SPECIAL) VERBS.push(Object.assign({ base: s.inf, prefix: '', refl: false, id: 'k:' + s.inf, special: true }, s));
 
+// ---------- Automatic conjugation for every vocabulary verb ----------
+// The trainer verbs above are checked by hand. All other vocabulary verbs get their forms from rules:
+// separable/inseparable prefixes, -ieren, strong cores (trainer verbs + STRONG_RAW), haben/sein lists.
+const VERBS_AUTO = [];
+(function buildAutoVerbs() {
+  const STRONG = {};
+  for (const v of VERBS) if (!v.prefix && !v.refl) STRONG[v.base] = v;
+  for (const l of lines(window.STRONG_RAW || '')) {
+    const [inf, du, er, prat, part, aux, flags = ''] = l.split('|');
+    if (!STRONG[inf]) STRONG[inf] = { base: inf, prefix: '', du, er, prat, part, aux: aux === 's' ? 'sein' : 'haben', k2syn: flags.includes('K') };
+  }
+  const have = new Set(VERBS.map(v => v.inf));
+  const SEP = ('auseinander überein entgegen gegenüber hinterher dahinter aufrecht zuwider zugute zurück zusammen voraus vorbei voran vorüber bevor herab heran herauf heraus herbei ' +
+    'herein herüber herum herunter hervor hinab hinauf hinaus hinein hinüber hinunter hinzu empor einher anheim dahin vorweg weiter fest fort frei heim her hin los mit ' +
+    'nach statt teil vor weg zu ab an auf aus bei ein dar dabei dazu dagegen davon daran kennen kaputt fern bekannt bereit fertig hoch nieder ' +
+    'offen preis stand schwer klar kurz wahr sicher still übrig gut lahm nahe weis kund wett wach bloß klein gegen zurecht zuvor entlang abhanden inne irre wieder durch um über unter wider hinter voll').split(' ')
+    .sort((a, b) => b.length - a.length);
+  const INSEP = ['miss', 'emp', 'ent', 'zer', 'ver', 'be', 'ge', 'er'];
+  // prefixes that can be either: default inseparable, unless listed as separable (and vice versa)
+  const AMBIG_INSEP = new Set(['über', 'unter', 'wider', 'hinter', 'voll']);
+  const AMBIG_SEP = new Set(['um', 'durch', 'wieder']);
+  const words = s => new Set(s.split(/\s+/).filter(Boolean));
+  const FORCE_SEP = words('übereinstimmen übereinkommen untergehen unterbringen unterkommen untertauchen unterordnen widerspiegeln übergehen überkochen überlaufen vollmachen volltanken übersiedeln');
+  const FORCE_INSEP = words('umgarnen umschmeicheln umhüllen umsorgen umklammern umringen umreißen umwerben umgeben umarmen umfassen umkreisen umzingeln umranden umschreiben umrunden durchsuchen durchschauen durchdringen durchqueren durchkreuzen durchleuchten wiederholen');
+  const NOT_PREFIXED = words('wetteifern bevorzugen bevormunden offenbaren beten betteln bessern bellen beben beugen erben ernten entern geizen gerben antworten danken dauern hindern herrschen angeln ankern einigen festigen zucken zuckern ahnen');
+  const REGULAR = words('verhängen bereiten begleiten beschaffen verschaffen anschaffen abschaffen aufhängen anhängen umhängen aushängen verwenden anwenden versenden bewegen erschrecken');
+  const NOGE = words('obsiegen frohlocken offenbaren bevorzugen bevormunden');
+  const SEIN = words(`reisen wandern landen folgen begegnen passieren scheitern klettern stolpern explodieren emigrieren immigrieren auswandern einwandern aufwachen erwachen
+    verreisen abreisen anreisen einreisen ausreisen zurückkehren umkehren heimkehren eilen joggen rasen segeln rudern radeln gelangen erfolgen erscheinen verunglücken
+    erkranken ertrinken ersticken erröten erblinden ergrauen verarmen verblühen verwelken verhungern verdursten abstürzen stürzen einstürzen umkippen ausrutschen rutschen
+    zusammenbrechen ausbrechen aufbrechen einbrechen auftauchen untertauchen abtauchen eintreffen zusammentreffen zusammenstoßen aufprallen entstehen einschlafen umziehen
+    einziehen ausziehen wegziehen entkommen entgehen entfliehen entgleisen entspringen entweichen entlaufen vergehen verfallen verkommen versinken verlaufen verbleiben
+    versterben verstreichen verfliegen zergehen zerfallen zerspringen ergehen widerfahren zustoßen unterbleiben erwachsen gedeihen geschehen gelingen misslingen genesen
+    geraten verschwinden schwinden altern verrotten verdampfen verdunsten auftauen schrumpfen ansteigen entfallen entgleiten unterlaufen
+    versiegen verebben verrohen versanden verpuffen verkümmern verwahrlosen veralten verjähren erstarren erschlaffen erlahmen abebben abflauen absacken
+    aufblühen anschwellen ausufern kollabieren eskalieren abdriften versumpfen aufkeimen abstumpfen umschwenken straucheln flüchten abblitzen einkehren
+    bummeln tingeln ermatten dahinsiechen dahinschwinden anheimfallen entrinnen gerinnen einhergehen`);
+  const HABEN = words('antreten befolgen verfolgen abtreten');
+  const INTRANS = words(`arbeiten warten schlafen lachen weinen leben wohnen helfen danken gehören gefallen gratulieren antworten zweifeln verzichten teilnehmen zuhören
+    zustimmen widersprechen vertrauen schaden nützen dienen drohen fehlen passen schmecken gehorchen klingen scheinen regnen schneien lügen lauten dauern gelten bestehen
+    existieren funktionieren reagieren stimmen zögern protestieren telefonieren träumen lächeln staunen schwitzen frieren husten niesen bellen blühen leuchten glänzen
+    strahlen liegen sitzen stehen hängen stinken duften klagen handeln abhängen aufpassen nachdenken mitmachen aufhören übereinstimmen verfügen beitragen beruhen
+    abstimmen zusammenarbeiten zusammenhängen angehören zuschauen zusehen nachgeben zurechtkommen ausreichen genügen beharren schweigen kooperieren profitieren
+    resultieren basieren tendieren rebellieren kapitulieren kandidieren appellieren plädieren zuneigen mangeln harmonieren`);
+  const DAT_REFL = words('merken leisten vornehmen aneignen einbilden ausdenken überlegen wünschen abgewöhnen angewöhnen erlauben gönnen zutrauen anschauen ansehen anhören verschaffen ausmalen zuziehen vorbehalten verbitten anmaßen ausbedingen einprägen zuschreiben');
+  const onsetOk = r => /^([aeiouäöü]|(sch[lmnrw]?|(pf|sp|st|[bcdfgkptvw])[lr]?|qu|kn|gn|zw|ph|th|[hjlmnrsz])[aeiouäöüy])/.test(r);
+  const verbish = r => /(en|ern|eln|n)$/.test(r) && /[aeiouäöüy]/.test(r.replace(/e?n$/, ''));
+  const known = new Set([...Object.keys(STRONG), ...VERBS.map(v => v.base),
+    ...VOCAB.filter(x => x.pos === 'v').map(x => x.word.replace(/^sich /, '').split(' ')[0])]);
+  ['üben', 'tun', 'sein', 'haben', 'werden', 'probieren', 'stellen', 'legen', 'setzen', 'führen', 'zeichnen', 'streben', 'muten', 'teilen', 'bereiten'].forEach(x => known.add(x));
+  const okRest = r => r.length >= 3 && verbish(r) && (known.has(r) || (r.length >= 5 && onsetOk(r) && !/ieren$/.test(r)) ||
+    INSEP.some(p => r.startsWith(p) && known.has(r.slice(p.length))));
+  function insepSplit(w) {
+    if (NOT_PREFIXED.has(w)) return null;
+    for (const p of INSEP) if (w.startsWith(p) && w.length - p.length >= 4 && verbish(w.slice(p.length))) return [p, w.slice(p.length)];
+    for (const p of AMBIG_INSEP) if (w.startsWith(p) && !FORCE_SEP.has(w) && okRest(w.slice(p.length))) return [p, w.slice(p.length)];
+    for (const p of AMBIG_SEP) if (w.startsWith(p) && FORCE_INSEP.has(w)) return [p, w.slice(p.length)];
+    return null;
+  }
+  function sepSplit(w) {
+    if (NOT_PREFIXED.has(w) || FORCE_INSEP.has(w)) return null;
+    for (const p of AMBIG_INSEP) if (w.startsWith(p) && !FORCE_SEP.has(w) && okRest(w.slice(p.length))) return null;
+    for (const p of SEP) {
+      if (!w.startsWith(p)) continue;
+      if (AMBIG_INSEP.has(p) && !FORCE_SEP.has(w)) continue;
+      const r = w.slice(p.length);
+      if (okRest(r)) return [p, r];
+    }
+    return null;
+  }
+  const weakPart = (st, ge) => (ge ? 'ge' : '') + st + (needsE(st) ? 'et' : 't');
+  // conjugation data for a word without separable prefix
+  function core(w, reg) {
+    if (reg) { const ins = insepSplit(w); return { base: w, du: '', er: '', prat: '', part: weakPart(stemOf(w), !ins && !/ieren$/.test(w)), aux: 'haben', insep: !!ins }; }
+    if (STRONG[w] && !REGULAR.has(w)) { const s = STRONG[w]; return { base: w, du: s.du, er: s.er, prat: s.prat, part: s.part, aux: s.aux, k2syn: s.k2syn, pres: s.pres, k2: s.k2, k1: s.k1, imp: s.imp, special: s.special, impOverride: s.impOverride, strong: true }; }
+    const ins = insepSplit(w);
+    if (ins && !REGULAR.has(w)) {
+      const [p, c] = ins, s = STRONG[c];
+      if (s && !s.special && !REGULAR.has(c)) return { base: w, du: s.du ? p + s.du : '', er: s.er ? p + s.er : '', prat: Array.isArray(s.prat) ? null : s.prat ? p + s.prat : '',
+        part: p + s.part.replace(/^ge/, ''), aux: 'haben', k2syn: s.k2syn, impOverride: s.impOverride ? p + s.impOverride : null, strong: true, insep: true };
+    }
+    const st = stemOf(w), noGe = !!ins || /ieren$/.test(w) || NOGE.has(w);
+    return { base: w, du: '', er: '', prat: '', part: weakPart(st, !noGe), aux: 'haben', insep: !!ins };
+  }
+  function auxOf(w, rest, c) {
+    if (HABEN.has(w)) return 'haben';
+    if (SEIN.has(w) || (rest !== w && SEIN.has(rest))) return 'sein';
+    if (c.insep) return 'haben';
+    return c.aux || 'haben';
+  }
+  for (const it of VOCAB) {
+    if (it.pos !== 'v') continue;
+    let w = it.word.trim(), refl = false;
+    const toks = w.split(/\s+/);
+    if (toks[0] === 'sich') { refl = true; toks.shift(); }
+    const prepTail = toks.length === 2 && /^(an|auf|aus|für|mit|nach|über|um|von|vor|zu|als|in|gegen|bei|unter)$/.test(toks[1]);
+    if (toks.length > 1 && !prepTail) continue;           // idioms like "in Kraft treten" stay vocabulary only
+    w = toks[0];
+    if (!/^[a-zäöüß]+$/.test(w) || !verbish(w)) continue;
+    const inf = (refl ? 'sich ' : '') + w;
+    if (have.has(inf) || have.has(w)) continue;
+    have.add(inf);
+    let prefix = '', rest = w;
+    const sp = sepSplit(w);
+    if (sp) [prefix, rest] = sp;
+    let c;
+    if (prefix && STRONG[rest] && STRONG[rest].special) {          // vorhaben, loswerden, dasein …
+      const s = STRONG[rest];
+      c = { base: rest, pres: s.pres, prat: s.prat, k2: s.k2, k1: s.k1, imp: s.imp && s.imp.map(x => x + ' ' + prefix), special: true, part: s.part, aux: s.aux };
+    } else c = core(rest, REGULAR.has(w));
+    const part = prefix + c.part;
+    const aux = refl ? 'haben' : auxOf(w, rest, c);
+    const v = Object.assign({}, c, {
+      level: it.level, inf, base: c.base, prefix, refl, part, aux, en: it.en,
+      trans: aux === 'haben' && !refl && !prepTail && !INTRANS.has(w) && !INTRANS.has(rest) && !/^to be /.test(it.en),
+      reflD: refl && (DAT_REFL.has(rest) || DAT_REFL.has(w)),
+      id: 'k:' + inf, auto: true, word: it.word,
+    });
+    delete v.strong; delete v.insep;
+    if (!v.prat) delete v.prat;
+    VERBS_AUTO.push(v);
+  }
+})();
+const ALLVERBS = VERBS.concat(VERBS_AUTO);
+
 function presentForms(v) {
   if (v.pres) return v.pres.slice();
   const st = stemOf(v.base), e = needsE(st);
@@ -123,7 +249,7 @@ function k1Forms(v) {
 // assemble: finite verb + reflexive + (rest) + separable prefix/infinitive/participle
 function assemble(v, i, finite, tail) {
   const parts = [finite];
-  if (v.refl) parts.push(REFL[i]);
+  if (v.refl) parts.push((v.reflD ? REFL_D : REFL)[i]);
   if (tail) parts.push(tail);
   return parts.join(' ');
 }
@@ -161,8 +287,8 @@ function conjugate(v, tense) {
           if (v.impOverride) d = v.impOverride;
           else if (v.er && !/[äö]/.test(v.er) && /t$/.test(v.er) && v.er !== st + 't') d = v.er.slice(0, -1);
           else d = /eln$/.test(v.base) ? st.slice(0, -2) + 'le' : st + (needsE(st) ? 'e' : '');
-          f = [d, v.refl ? 'dich' : '', P].filter(Boolean).join(' ');
-          if (!d.endsWith('e') && !(v.er && v.er !== st + 't' && !/[äö]/.test(v.er))) alts[i].push([d + 'e', v.refl ? 'dich' : '', P].filter(Boolean).join(' '));
+          f = [d, v.refl ? (v.reflD ? 'dir' : 'dich') : '', P].filter(Boolean).join(' ');
+          if (!d.endsWith('e') && !(v.er && v.er !== st + 't' && !/[äö]/.test(v.er))) alts[i].push([d + 'e', v.refl ? (v.reflD ? 'dir' : 'dich') : '', P].filter(Boolean).join(' '));
         } else if (i === 4) f = [pr[4], v.refl ? 'euch' : '', P].filter(Boolean).join(' ');
         else f = [v.base, 'Sie', v.refl ? 'sich' : '', P].filter(Boolean).join(' ');
         break;
@@ -303,6 +429,6 @@ function makeNumberTask(kind) {
   }
 }
 
-window.G = { LEVELS, POS_NAMES, ART, VOCAB, VERBS, PERSONS, TENSES, PREPS, REKTION, CONJ,
+window.G = { LEVELS, POS_NAMES, ART, VOCAB, VERBS, VERBS_AUTO, ALLVERBS, PERSONS, TENSES, PREPS, REKTION, CONJ,
   conjugate, tensesFor, personLabel, speakForm, makeDecl, numWords, makeNumberTask, CASES, END };
 })();

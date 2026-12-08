@@ -1199,24 +1199,32 @@ let _dict = null;
 const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
 // fold umlauts both ways so "ubung", "uebung" and "übung" all match
 const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
-const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
+const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
 function DICT() {
   if (_dict) return _dict;
   const E = [], forms = {};
   const add = e => { e.n = dfold(e.head); e.nEn = norm(e.en); e.gl = e.en.split(/[,;\/]/).map(glossNorm).filter(Boolean); E.push(e); return e; };
   const addForm = (f, e, label) => { const k = dfold(f); if (!k || k === e.n) return; (forms[k] = forms[k] || []).some(x => x.e === e) || forms[k].push({ e, label }); };
-  const byWord = {};
+  const byWord = {}, verbWords = {}, verbByKey = {};
   for (const it of ALLV()) {
     const e = add({ t: 'w', it, head: it.word, de: it.de, en: it.en, level: it.topic ? window.IT.TOPICS[it.topic] : it.level, pos: it.pos });
     byWord[it.pos + ':' + synKey(it.word)] = e;
+    if (it.pos === 'v') synKeys(it.word).forEach(k => (verbWords[k] = verbWords[k] || []).push(e));
     if (it.pos === 'n' && it.plural) addForm(it.plural, e, 'Plural');
   }
-  for (const v of G.VERBS) {
-    const e = byWord['v:' + synKey(v.inf)] || (byWord['v:' + synKey(v.inf)] = add({ t: 'verb', v, head: v.inf, de: v.inf, en: v.en, level: v.level, pos: 'v' }));
-    e.verb = v;
-    for (const t of Object.keys(G.TENSES)) G.conjugate(v, t).forms.forEach(f => f && f.split(' ').forEach(tok => { if (!SKIP_TOK.has(tok) && tok !== v.prefix) addForm(tok, e, G.TENSES[t]); }));
+  for (const v of G.ALLVERBS) {
+    const cand = (verbWords[synKey(v.inf)] || []).filter(x => !x.verb), sameRefl = cand.filter(x => /^sich /.test(x.it.word) === v.refl);
+    const same = sameRefl.length ? sameRefl : cand;
+    const e = same[0] || byWord['v:' + synKey(v.inf)] || (byWord['v:' + synKey(v.inf)] = add({ t: 'verb', v, head: v.inf, de: v.inf, en: v.en, level: v.level, pos: 'v' }));
+    same.forEach(x => x.verb = v); e.verb = v; verbByKey[synKey(v.inf)] = verbByKey[synKey(v.inf)] || v;
+    for (const t of Object.keys(G.TENSES)) G.conjugate(v, t).forms.forEach(f => {
+      if (!f) return;
+      f.split(' ').forEach(tok => { if (!SKIP_TOK.has(tok) && tok !== v.prefix) addForm(tok, e, G.TENSES[t]); });
+      if (v.prefix && (t === 'praes' || t === 'praet')) addForm(f.split(' ').filter(tok => !SKIP_TOK.has(tok)).join(' '), e, G.TENSES[t]); // "wies nach"
+    });
     addForm(v.part, e, 'Partizip II');
   }
+  for (const k in verbWords) verbWords[k].forEach(x => { if (!x.verb && verbByKey[k]) x.verb = verbByKey[k]; }); // bewerben → sich bewerben
   for (const v of FAM().verbs) {
     const e = byWord['v:' + synKey(v.plain)];
     if (e) { if (!e.fam) e.fam = v; continue; }
@@ -1314,7 +1322,7 @@ function dictView(q = dictLast) {
 }
 function dictActions(e) {
   {
-    const c = e.target.closest('.dconj'); if (c) { const v = G.VERBS.find(x => x.inf === c.dataset.inf), box = c.nextElementSibling; box.innerHTML = box.innerHTML ? '' : `<div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`; return; }
+    const c = e.target.closest('.dconj'); if (c) { const v = G.ALLVERBS.find(x => x.inf === c.dataset.inf), box = c.nextElementSibling; box.innerHTML = box.innerHTML ? '' : `<div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>${autoNote(v)}`; return; }
     const p = e.target.closest('.dpractice'); if (p) { closeOverlay(); practiseWord(p.dataset.id); }
     const fl = e.target.closest('.dflag');
     if (fl) { const note = prompt('Was ist an diesem Eintrag falsch? (optional)', ''); if (note !== null) addReport({ where: 'Wörterbuch', key: fl.dataset.de, task: DTYPE[fl.dataset.t] || 'Eintrag', text: fl.dataset.de + ' – ' + fl.dataset.en, answer: '', note }); }
@@ -1345,14 +1353,16 @@ function conjQ(v, t, mode) {
   return Object.assign(base, { kind: 'mc', head: '🎧 Welche Zeitform hörst du?', play: say, playOnly: true,
     prompt: `<div class="big"><span class="hid">${esc(say)}</span></div>`, options: opts, answer: G.TENSES[t] });
 }
+const conjPool = () => S.conjAll ? G.ALLVERBS : G.VERBS;
 function conjMenu() {
   const sel = new Set(store.get('tenses', ['praes', 'praet', 'perf', 'k2']));
   const extra = `<div class="chips" id="tn">${TENSE_GROUPS.map(t => `<button class="chip ${sel.has(t) ? 'on' : ''}" data-t="${t}">${G.TENSES[t]}</button>`).join('')}</div>
-    <p class="muted small">Zeitformen wählen (Passiv nur 3. Person transitiver Verben). Verben: ${G.VERBS.filter(inLv).length} auf deinen Niveaus – stark, schwach, gemischt, trennbar, reflexiv, Modalverben.</p>`;
+    <div class="chips" id="vp"><button class="chip ${S.conjAll ? '' : 'on'}" data-a="0">Kernverben (${G.VERBS.filter(inLv).length})</button><button class="chip ${S.conjAll ? 'on' : ''}" data-a="1">Alle Verben aus dem Wortschatz (${G.ALLVERBS.filter(inLv).length})</button></div>
+    <p class="muted small">Zeitformen wählen (Passiv nur 3. Person transitiver Verben). Kernverben: von Hand geprüft – stark, schwach, gemischt, trennbar, reflexiv, Modalverben. „Alle Verben“: zusätzlich jedes Verb aus dem Wortschatz, nach Regeln konjugiert.</p>`;
   const round = mode => {
     const f = () => {
       const ts = [...sel]; if (!ts.length) { toast('Wähle mindestens eine Zeitform.'); return; }
-      const verbs = G.VERBS.filter(v => inLv(v) && G.tensesFor(v).some(t => ts.includes(t)));
+      const verbs = conjPool().filter(v => inLv(v) && G.tensesFor(v).some(t => ts.includes(t)));
       const qs = pickN(verbs, S.len).map(v => { const av = G.tensesFor(v).filter(t => ts.includes(t)); return conjQ(v, rnd(av), mode); });
       run('Konjugation', qs, f);
     };
@@ -1364,16 +1374,28 @@ function conjMenu() {
     { t: '🎧 Formen hören', d: 'Zeitform erkennen & Formen mitschreiben', f: () => round('listen') },
   ], extra);
   $$('#tn .chip').forEach(b => b.onclick = () => { const t = b.dataset.t; sel.has(t) ? sel.delete(t) : sel.add(t); b.classList.toggle('on'); store.set('tenses', [...sel]); });
+  $$('#vp .chip').forEach(b => b.onclick = () => { S.conjAll = b.dataset.a === '1'; saveS(); $$('#vp .chip').forEach(x => x.classList.toggle('on', x === b)); });
 }
+function autoNote(v) {
+  return v && v.auto ? `<p class="muted small">ℹ️ Automatisch nach Regeln konjugiert (nicht von Hand geprüft). Fehler entdeckt? <a href="#" class="vflag" data-inf="${esc(v.inf)}">⚑ melden</a></p>` : '';
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('.vflag'); if (!a) return; e.preventDefault();
+  const v = G.ALLVERBS.find(x => x.inf === a.dataset.inf); if (!v) return;
+  const note = prompt('Was ist falsch? (z.B. „Partizip heißt …“)', ''); if (note === null) return;
+  addReport({ where: 'Verbtabelle', key: v.id, task: v.inf, text: `${G.conjugate(v, 'praes').forms[2]} · ${G.conjugate(v, 'praet').forms[2]} · ${G.conjugate(v, 'perf').forms[2]}`, note });
+});
 function verbTables() {
   const verbs = G.VERBS.filter(inLv).sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
-  view(`<section class="card"><h2>📋 Verbtabellen</h2><p class="muted">Wähle ein Verb – jede Form kannst du anhören. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
-    <input id="vs" placeholder="Verb suchen …" list="vl"><datalist id="vl">${verbs.map(v => `<option value="${esc(v.inf)}">`).join('')}</datalist>
+  const all = G.ALLVERBS.slice().sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
+  view(`<section class="card"><h2>📋 Verbtabellen</h2><p class="muted">Wähle ein Verb – jede Form kannst du anhören. Die Suche findet alle ${all.length} Verben (A1–C2), die Knöpfe zeigen die Kernverben deiner Niveaus. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
+    <input id="vs" placeholder="Verb suchen (alle Verben) …" list="vl"><datalist id="vl">${all.map(v => `<option value="${esc(v.inf)}">`).join('')}</datalist>
     <div class="chips small" id="vchips">${verbs.map(v => `<button class="chip" data-v="${esc(v.inf)}">${esc(v.inf)}</button>`).join('')}</div><div id="vt"></div></section>`);
   const showV = inf => {
-    const v = G.VERBS.find(x => x.inf === inf); if (!v) return;
+    inf = inf.trim();
+    const v = G.ALLVERBS.find(x => x.inf === inf) || G.ALLVERBS.find(x => x.inf.replace(/^sich /, '') === inf.replace(/^sich /, '')); if (!v) { if (inf) toast('Verb nicht gefunden.'); return; }
     $('#vt').innerHTML = `<h3>${esc(v.inf)} – ${esc(v.en)} <span class="lvbadge">${v.level}</span></h3><p class="muted">Präteritum: ${esc(G.conjugate(v, 'praet').forms[2])} · Partizip II: ${esc(v.part)} · Hilfsverb: ${v.aux}</p>
-      <div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>`;
+      <div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>${autoNote(v)}`;
     A.say(v.inf); $('#vt').scrollIntoView({ behavior: 'smooth' });
   };
   $('#vs').onchange = e => showV(e.target.value);
@@ -1591,7 +1613,7 @@ function qBuilders() {
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
-  G.VERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
+  G.ALLVERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
   return byKey;
 }
 function reviewStart() {

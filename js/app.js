@@ -160,6 +160,7 @@ const MODULES = [
   { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
   { id: 'pairs', icon: '♊', t: 'Wortpaare', d: 'nach und nach, Schritt für Schritt, Tür an Tür, klipp und klar … feste Zwillingsformeln' },
   { id: 'read', icon: '📰', t: 'Lesen', d: 'Texte A1–C2: Wort antippen → Bedeutung, dann Verständnisfragen' },
+  { id: 'ant', icon: '↔️', t: 'Gegensätze', d: 'groß ↔ klein, kaufen ↔ verkaufen, Anfang ↔ Ende, immer ↔ nie – Gegenteile A1–C2' },
   { id: 'int', icon: '💥', t: 'Verstärker', d: 'völlig erledigt, total begeistert, traumhaft schön, todmüde – welcher Verstärker passt wozu' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
@@ -241,7 +242,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -1407,11 +1408,189 @@ function intList() {
   $('#q').oninput = draw; $('#b').onclick = intMenu; draw();
 }
 
+// ================= Gegensätze (Antonyme) =================
+let _ant = null;
+const APOS = { adj: 'Adjektive', v: 'Verben', n: 'Nomen', adv: 'Adverbien & kleine Wörter' };
+const akey = w => norm(String(w).replace(/…/g, ' ')).replace(/^(der|die|das|sich) /, '');
+function ANT() {
+  if (_ant) return _ant;
+  const groups = [], items = [], seen = new Set(), opp = {};
+  const list = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
+  for (const block of (window.ANT_RAW || [])) {
+    let g = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) { const [name, pos, ex] = l.slice(1).trim().split('|'); g = { name, pos: (pos || 'adj').trim(), ex, items: [] }; groups.push(g); continue; }
+      const f = l.split('|'); if (!g || f.length < 7) continue;
+      const [a, b, enA, enB, level, ex, exEn, also, note] = f;
+      // one word can have several opposites by meaning (schwer ↔ leicht: heavy / serious): the gloss tells them apart
+      let id = 'gs:' + a + '|' + b; if (seen.has(id)) id += '|' + enA; if (seen.has(id)) continue; seen.add(id);
+      const pa = [...ex.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]), pb = [...ex.matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
+      const it = { id, a, b, enA, enB, de: a + ' ↔ ' + b, en: enA + ' ↔ ' + enB, level: (level || 'B1').trim(), ex, exPlain: ex.replace(/[\[\]{}]/g, ''), exEn,
+        pa, pb, also: list(also), note: (note || '').trim(), pos: g.pos, g };
+      g.items.push(it); items.push(it);
+      const put = (k, w) => (opp[akey(k)] = opp[akey(k)] || new Set()).add(akey(w));
+      put(a, b); put(b, a); it.also.forEach(w => { put(a, w); put(w, a); });
+    }
+  }
+  _ant = { groups, items, opp };
+  return _ant;
+}
+const antOpp = w => ANT().opp[akey(w)] || new Set();
+// typed answers: with or without article, "kein … mehr" as "kein mehr"
+const antForms = w => { const s = w.replace(/\s*…\s*/g, ' '); return [...new Set([w, s, s.replace(/^(der|die|das) /, '')])]; };
+// the example sentence with A and B highlighted, or with one side blanked
+const antEx = (p, hide) => esc(p.ex).replace(/\[([^\]]+)\]/g, (_, w) => hide === 'a' ? '<span class="gap">_____</span>' : `<b>${w}</b>`)
+  .replace(/\{([^}]+)\}/g, (_, w) => hide === 'b' ? '<span class="gap">_____</span>' : `<b>${w}</b>`);
+const antInfo = p => {
+  const more = w => [...antOpp(w)].filter(x => x !== akey(p.a) && x !== akey(p.b) && !p.also.some(y => akey(y) === x));
+  const mA = more(p.a), mB = more(p.b);
+  return `<div class="winfo">${star(p.id)} <b>${esc(p.a)}</b> ${spk(p.a)} ↔ <b>${esc(p.b)}</b> ${spk(p.b)} <span class="lvbadge">${p.level}</span> <span class="lvbadge">${APOS[p.pos] || p.pos}</span></div>
+  <div><b>${esc(p.a)}</b> = ${esc(p.enA)} · <b>${esc(p.b)}</b> = ${esc(p.enB)}</div>
+  ${p.also.length ? `<div class="small">✓ Auch Gegenteil von <b>${esc(p.a)}</b>: ${p.also.map(a => `<b>${esc(a)}</b>`).join(', ')}</div>` : ''}
+  ${mA.length || mB.length ? `<div class="small muted">↔ In anderer Bedeutung: ${mA.length ? `${esc(p.a)} ↔ ${esc(mA.join(', '))}` : ''}${mA.length && mB.length ? ' · ' : ''}${mB.length ? `${esc(p.b)} ↔ ${esc(mB.join(', '))}` : ''}</div>` : ''}
+  ${p.note ? `<div class="note small">💡 ${esc(p.note)}</div>` : ''}
+  <div class="ex">${antEx(p)} ${spk(p.exPlain)}<div class="en">${esc(p.exEn)}</div></div>
+  <div class="muted small"><b>${esc(p.g.name.split(' – ')[0])}:</b> ${esc(p.g.ex)}</div>`;
+};
+let gsLv = store.get('antLv', 'all'), gsPos = store.get('antPos', 'all');
+const gsPool = () => ANT().items.filter(p => (gsLv === 'all' || p.level === gsLv) && (gsPos === 'all' || p.pos === gsPos));
+// synonyms of a word (from the Synonyme module): perfect wrong answers – similar meaning, never the opposite
+function antSyns(w, pos) {
+  const P2 = { adj: 'adj', adv: 'adj', v: 'v', n: 'n' }[pos], k = synKey(w);
+  return (SYN().byKey[k + '|' + P2] || []).flatMap(g => g.members.map(m => m.w)).filter(x => synKey(x) !== k);
+}
+// wrong options for "the opposite of X": a synonym of X first, then words of the same kind that are not an opposite of X
+function antWrong(p, x, ans, n = 3) {
+  const all = ANT().items, bad = new Set([akey(x), akey(ans), ...antOpp(x)]);
+  const synAns = new Set(antSyns(ans, p.pos).map(akey)), ok = w => !bad.has(akey(w)) && !synAns.has(akey(w));
+  const fromX = x === p.a ? 'a' : 'b', side = q => fromX === 'a' ? q.a : q.b, other = q => fromX === 'a' ? q.b : q.a;
+  const traps = shuffle(antSyns(x, p.pos)).filter(ok).slice(0, 1);
+  const near = shuffle(p.g.items.filter(q => q !== p).map(side).filter(ok)).slice(0, 2);
+  const rest = shuffle(all.filter(q => q.pos === p.pos && q.g !== p.g).map(other).filter(ok));
+  const out = [], seen = new Set([akey(ans)]);
+  for (const w of [...traps, ...near, ...rest]) { if (seen.has(akey(w))) continue; seen.add(akey(w)); out.push(w); if (out.length >= n) break; }
+  return out;
+}
+function antQ(p, mode) {
+  let kind = mode === 'mixed' ? rnd(['opp', 'opp', 'opp', 'type', 'gap', 'gap', 'odd', 'listen', 'meaning']) : mode;
+  if (kind === 'hear') kind = rnd(['listen', 'listen', 'dict']);
+  const rev = Math.random() < 0.5, x = rev ? p.b : p.a, ans = rev ? p.a : p.b, enX = rev ? p.enB : p.enA;
+  const base = { key: p.id, level: p.level, reveal: antInfo(p), sum: esc(p.de) + ` <span class="muted">– ${esc(p.en)}</span>`, sumSay: p.a + ', ' + p.b };
+  const ofX = `<div class="sent">Gegenteil von <b>${hideIf(esc(x), S.audioFirst && kind === 'opp')}</b></div><div class="en">${esc(enX)}</div>`;
+  if (kind === 'odd') {
+    // one fake pair: X with a synonym (or a word of the same side) – looks like a pair, but isn't an opposite
+    const fake = antSyns(p.a, p.pos).find(w => !antOpp(p.a).has(akey(w)));
+    if (!fake) kind = 'opp';
+    else {
+      const bad = p.a + ' ↔ ' + fake, real = shuffle(ANT().items.filter(q => q !== p && q.pos === p.pos && akey(q.a) !== akey(p.a))).slice(0, 3).map(q => q.de);
+      return Object.assign(base, { kind: 'mc', head: '🚫 Welches Paar ist KEIN Gegensatzpaar?', prompt: '<div class="sub">Drei Paare sind Gegenteile – eins hat (fast) dieselbe Bedeutung.</div>',
+        options: shuffle([bad, ...real]), answer: bad, sayAfter: p.a + ', ' + p.b });
+    }
+  }
+  if (kind === 'opp') return Object.assign(base, { kind: 'mc', head: '↔️ Was ist das Gegenteil?', play: x, prompt: ofX,
+    options: shuffle([ans, ...antWrong(p, x, ans)]), answer: ans, sayAfter: p.a + ', ' + p.b });
+  if (kind === 'type') return Object.assign(base, { kind: 'type', head: '⌨️ Schreib das Gegenteil', play: x, prompt: ofX,
+    accept: [...antForms(ans), ...(rev ? [] : p.also.flatMap(antForms))], sayAnswer: ans, ph: p.pos === 'n' ? 'der/die/das + Nomen …' : 'Gegenteil …' });
+  if (kind === 'gap') {
+    const hide = rev ? 'a' : 'b', parts = rev ? p.pa : p.pb;
+    return Object.assign(base, { kind: 'type', head: '🧩 Ergänze das Gegenteil im Satz',
+      prompt: `<div class="sent">${antEx(p, hide)}</div><div class="en">${esc(p.exEn)}</div><div class="muted small">Gegenteil von <b>${esc(x)}</b>${parts.length > 1 ? ` · ${parts.length} Lücken – Wörter der Reihe nach, mit Leerzeichen` : ''}</div>`,
+      accept: [parts.join(' ')], sayAnswer: p.exPlain, ph: 'Wort in der Form des Satzes …' });
+  }
+  if (kind === 'listen') return Object.assign(base, { kind: 'mc', head: '🎧 Hör das Wort: Was ist das Gegenteil?', play: x, playOnly: true,
+    prompt: `<div class="sent"><span class="hid">${esc(x)}</span></div>`, options: shuffle([ans, ...antWrong(p, x, ans)]), answer: ans, sayAfter: p.a + ', ' + p.b });
+  if (kind === 'meaning') {
+    const all = ANT().items, en = rev ? p.enA : p.enB;
+    const pool = all.filter(q => q !== p && q.pos === p.pos).flatMap(q => [q.enA, q.enB]).filter(e => e !== en && e !== enX);
+    return Object.assign(base, { kind: 'mc', head: 'Was bedeutet das Gegenteil?', play: ans,
+      prompt: `<div class="sent"><b>${esc(x)}</b> ↔ <b>${hideIf(esc(ans), S.audioFirst)}</b></div><div class="en">${esc(x)} = ${esc(enX)}</div>`, options: distinct(en, pool), answer: en });
+  }
+  return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.exPlain, playOnly: true, target: p.exPlain });
+}
+const antLearn = {
+  card: p => `<div class="lcard"><div class="lword">${star(p.id)} <b>${esc(p.a)}</b> ↔ <b>${esc(p.b)}</b> ${spk(p.a + ', ' + p.b)}</div>${antInfo(p).replace(/^<div class="winfo">[\s\S]*?<\/div>/, `<div class="muted small">${p.level} · ${APOS[p.pos] || p.pos}</div>`)}</div>`,
+  say: p => [p.a, p.b, p.exPlain],
+  test: (items, title) => { const f = () => run('🎯 Test: ' + title, shuffle(items).map(p => antQ(p, 'mixed')), f); f(); }
+};
+function antMenu() {
+  const A1 = ANT(), lvs = ['all', ...G.LEVELS], poss = ['all', ...Object.keys(APOS)];
+  const chips = `<div class="chips" id="gsLv">${lvs.map(l => `<button class="chip ${gsLv === l ? 'on' : ''}" data-l="${l}">${l === 'all' ? 'Alle' : l}</button>`).join('')}</div>
+    <div class="chips" id="gsPos">${poss.map(l => `<button class="chip ${gsPos === l ? 'on' : ''}" data-p="${l}">${l === 'all' ? 'Alle Wortarten' : APOS[l]} <span class="muted small">${l === 'all' ? A1.items.length : A1.items.filter(p => p.pos === l).length}</span></button>`).join('')}</div>`;
+  const R = (title, mode, pool = gsPool) => () => { const f = () => { const p = pool(); if (!p.length) return toast('Keine Paare ausgewählt.'); run(title, pickN(p, S.len).map(x => antQ(x, mode)), f); }; f(); };
+  const newPool = () => { const p = gsPool(), fresh = p.filter(isNewWord); return fresh.length ? shuffle(fresh).slice(0, S.len) : pickN(p, Math.min(S.len, p.length)); };
+  menu('↔️ Gegensätze', `<i>groß ↔ klein, kaufen ↔ verkaufen, der Anfang ↔ das Ende, immer ↔ nie, mit ↔ ohne</i> – ${A1.items.length} Gegensatzpaare in ${A1.groups.length} Gruppen, A1 bis C2: Adjektive, Verben, Nomen, Adverbien und Präpositionen. Mit Beispielsatz, Audio und Wörtern mit mehreren Gegenteilen (alt ↔ jung / neu). <span class="muted small">Auswahl: ${gsPool().length}</span>`, [
+    { h: '📖 Lernen' },
+    { t: '📘 Die Regeln', d: 'Arten von Gegensätzen, un-/-los/miss-, Vorsilben-Paare, typische Fallen', f: antRules },
+    { t: '🆕 Paare lernen', d: 'Karte für Karte: beide Wörter, Bedeutung, Beispielsatz, weitere Gegenteile', f: () => learnSession('Gegensätze', newPool, antLearn) },
+    { t: '📖 Alle nach Gruppen', d: 'Übersicht mit Suche und Audio', f: antList },
+    { h: '🎯 Testen' },
+    { t: '🎲 Gemischt', d: 'Gegenteil wählen, schreiben, im Satz ergänzen, Fallen finden, hören', f: R('Gegensätze gemischt', 'mixed') },
+    { t: '↔️ Was ist das Gegenteil?', d: '„Gegenteil von teuer“ – billig, günstig … oder doch kostspielig?', f: R('Was ist das Gegenteil?', 'opp') },
+    { t: '⌨️ Gegenteil schreiben', d: 'Das Gegenteil selbst tippen – bei Nomen mit oder ohne Artikel', f: R('Gegenteil schreiben', 'type') },
+    { t: '🧩 Im Satz ergänzen', d: 'Ein Wort steht im Satz, sein Gegenteil fehlt – in der richtigen Form', f: R('Im Satz ergänzen', 'gap') },
+    { t: '🚫 Welches Paar ist falsch?', d: 'Drei echte Gegensätze, ein Synonympaar – finde es', f: R('Welches Paar ist falsch?', 'odd', () => gsPool().filter(p => antSyns(p.a, p.pos).length)) },
+    { t: '🎧 Hören & Diktat', d: 'Wort hören → Gegenteil wählen, Beispielsätze schreiben', f: R('Hören & Diktat', 'hear') },
+    { t: `⭐ Meine Gegensätze (${A1.items.filter(p => FAV.has(p.id)).length})`, d: 'Nur markierte Paare', f: R('Meine Gegensätze', 'mixed', () => ANT().items.filter(p => FAV.has(p.id))) },
+  ], chips);
+  $$('#gsLv .chip').forEach(b => b.onclick = () => { gsLv = b.dataset.l; store.set('antLv', gsLv); antMenu(); });
+  $$('#gsPos .chip').forEach(b => b.onclick = () => { gsPos = b.dataset.p; store.set('antPos', gsPos); antMenu(); });
+}
+function antRules() {
+  const A1 = ANT();
+  view(`<section class="card"><h2>📘 Gegensätze – die Regeln</h2>
+    <p>Wörter in Paaren zu lernen ist doppelt effektiv: Wer <b>teuer</b> kennt, lernt <b>billig</b> gleich mit. Aber nicht alle Gegensätze funktionieren gleich.</p>
+    <h3>Vier Arten von Gegensätzen</h3>
+    <ol class="small">
+      <li><b>Entweder – oder</b> (kontradiktorisch): nichts dazwischen. <b>lebendig ↔ tot</b>, <b>an ↔ aus</b>, <b>verheiratet ↔ ledig</b>, <b>richtig ↔ falsch</b>. Nicht: <s>sehr tot</s>.</li>
+      <li><b>Mit Stufen</b> (konträr): eine Skala. <b>heiß – warm – lauwarm – kühl – kalt</b>, <b>riesig – groß – klein – winzig</b>. „Nicht groß“ heißt nicht automatisch „klein“.</li>
+      <li><b>Zwei Seiten einer Handlung</b> (konvers): <b>kaufen ↔ verkaufen</b>, <b>geben ↔ nehmen</b>, <b>fragen ↔ antworten</b>, <b>der Lehrer ↔ der Schüler</b>, <b>vermieten ↔ mieten</b>.</li>
+      <li><b>Richtung</b>: <b>kommen ↔ gehen</b>, <b>einsteigen ↔ aussteigen</b>, <b>steigen ↔ sinken</b>, <b>hin ↔ her</b>, <b>aufwärts ↔ abwärts</b>.</li>
+    </ol>
+    <h3>Gegenteile bilden</h3>
+    <ul class="small">
+      <li><b>un-</b>: freundlich ↔ <b>un</b>freundlich, möglich ↔ <b>un</b>möglich, bekannt ↔ <b>un</b>bekannt. Aber nicht immer: <s>ungroß</s>, <s>unalt</s>, <s>unfleißig</s> → klein, jung, faul.</li>
+      <li><b>in-/il-/ir-/a-/des-</b> bei Fremdwörtern: <b>in</b>kompetent, <b>il</b>legal, <b>ir</b>relevant, <b>a</b>sozial, <b>des</b>interessiert.</li>
+      <li><b>-voll / -reich ↔ -los / -arm / -frei</b>: hoffnungs<b>voll</b> ↔ hoffnungs<b>los</b>, kalorien<b>reich</b> ↔ kalorien<b>arm</b>, alkohol<b>haltig</b> ↔ alkohol<b>frei</b>.</li>
+      <li><b>miss-</b> bei Nomen und Verben: Erfolg ↔ <b>Miss</b>erfolg, Vertrauen ↔ <b>Miss</b>trauen, gefallen ↔ <b>miss</b>fallen.</li>
+      <li><b>Vorsilben-Paare</b> bei Verben: <b>ein-/aus-</b> (einsteigen ↔ aussteigen), <b>auf-/zu-</b> (aufmachen ↔ zumachen), <b>an-/aus-</b> (anziehen ↔ ausziehen), <b>auf-/ab-</b> (aufbauen ↔ abbauen), <b>be-/ent-</b> (beladen ↔ entladen), <b>ver-/ent-</b> (verschlüsseln ↔ entschlüsseln), <b>über-/unter-</b> (überschätzen ↔ unterschätzen), <b>zu-/ab-</b> (zunehmen ↔ abnehmen, zusagen ↔ absagen).</li>
+      <li><b>ver-</b> kann das Gegenteil machen: kaufen ↔ <b>ver</b>kaufen, mieten ↔ <b>ver</b>mieten, achten ↔ <b>ver</b>achten.</li>
+    </ul>
+    <h3>Ein Wort – mehrere Gegenteile</h3>
+    <p class="small"><b>alt</b> ↔ jung (Mensch) / neu (Ding) / frisch (Brot) · <b>leicht</b> ↔ schwer (Gewicht, Aufgabe) / schwierig · <b>scharf</b> ↔ mild (Essen) / stumpf (Messer) / unscharf (Foto) · <b>frei</b> ↔ besetzt (Platz) / gefangen (Mensch) / kostenpflichtig · <b>offen</b> ↔ geschlossen (Tür) / verschlossen (Mensch) · <b>falsch</b> ↔ richtig (Antwort) / echt (Geld) / ehrlich (Mensch) · <b>fest</b> ↔ locker (Schraube) / flüssig (Stoff) · <b>süß</b> ↔ sauer / bitter / salzig / herb (Wein)</p>
+    <h3>Typische Fallen</h3>
+    <ul class="small">
+      <li><b>schon</b> ↔ <b>noch nicht</b> · <b>noch</b> ↔ <b>nicht mehr</b> · <b>jemand</b> ↔ <b>niemand</b> · <b>etwas</b> ↔ <b>nichts</b> · <b>sowohl … als auch</b> ↔ <b>weder … noch</b></li>
+      <li><b>leihen</b> heißt beides: „Ich leihe <i>dir</i> das Buch“ (lend) – „Ich leihe <i>mir</i> das Buch“ (borrow). Eindeutig: verleihen ↔ ausleihen.</li>
+      <li><b>billig</b> klingt oft nach schlechter Qualität – das neutrale Gegenteil von teuer ist <b>günstig</b>.</li>
+      <li><b>mit</b> + Dativ, aber <b>ohne</b> + Akkusativ · <b>wegen</b> und <b>trotz</b> + Genitiv · <b>weil</b> ↔ <b>obwohl</b> (Verb am Ende).</li>
+    </ul>
+    <h3>Die Gruppen</h3>
+    ${A1.groups.map(g => `<div class="card inner"><b>${esc(g.name)}</b> <span class="lvbadge">${APOS[g.pos] || g.pos}</span><div class="small">${esc(g.ex)}</div><div class="small muted">z. B. ${g.items.slice(0, 5).map(p => esc(p.de)).join(' · ')}</div></div>`).join('')}
+    <div class="actions"><button class="btn primary" id="lrn">🆕 Paare lernen</button><button class="btn" id="b">← Zurück</button></div></section>`);
+  $('#b').onclick = antMenu;
+  $('#lrn').onclick = () => { const p = gsPool(); learnSession('Gegensätze', () => shuffle(p.filter(isNewWord).length ? p.filter(isNewWord) : p).slice(0, S.len), antLearn); };
+}
+function antList() {
+  view(`<section class="card"><h2>📖 Gegensätze nach Gruppen</h2>
+    <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
+    <div id="cnt" class="muted small"></div><div id="pl"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value); let n = 0;
+    $('#pl').innerHTML = ANT().groups.map(g => {
+      const its = g.items.filter(p => (gsLv === 'all' || p.level === gsLv) && (gsPos === 'all' || p.pos === gsPos) && (!q || norm(p.de + ' ' + p.en + ' ' + p.also.join(' ')).includes(q)));
+      n += its.length; if (!its.length) return '';
+      return `<h3>${esc(g.name)}</h3><p class="muted small">${esc(g.ex)}</p>` + its.map(p => `<div class="card inner">${antInfo(p)}</div>`).join('');
+    }).join('');
+    $('#cnt').textContent = n + ' Paare';
+  };
+  $('#q').oninput = draw; $('#b').onclick = antMenu; draw();
+}
+
 // ================= Wörterbuch (dictionary over all data) =================
 // One index over vocabulary, sector words, verb families, idioms, word pairs, synonyms and conjugation verbs.
 // Inflected forms (ging → gehen, Häuser → Haus) point to their base entry.
 let _dict = null;
-const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
+const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', ant: 'Gegensatz', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
 // fold umlauts both ways so "ubung", "uebung" and "übung" all match
 const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
@@ -1449,6 +1628,7 @@ function DICT() {
   for (const d of IDIOMS()) add({ t: 'idiom', d, head: d.de, de: d.de, en: d.en, level: d.level });
   for (const p of PAIRS().items) add({ t: 'pair', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const p of INTENS().items) add({ t: 'int', p, head: p.de, de: p.de, en: p.en, level: p.level });
+  for (const p of ANT().items) add({ t: 'ant', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const m of SYN().members) { if (byWord[m.g.pos + ':' + synKey(m.w)]) continue; byWord[m.g.pos + ':' + synKey(m.w)] = add({ t: 'syn', m, head: m.w, de: m.w, en: m.g.en + ' – ' + m.note, level: m.level, pos: m.g.pos }); }
   _dict = { E, forms };
   return _dict;
@@ -1480,9 +1660,11 @@ function dictMentions(e) {
   const hit = s => norm(s).split(' ').some(t => t === k || (t.startsWith(k) && t.length - k.length <= 2));
   const ids = IDIOMS().filter(d => hit(d.de)).slice(0, 3), prs = PAIRS().items.filter(p => hit(p.de)).slice(0, 3);
   const ints = e.t === 'int' ? [] : INTENS().items.filter(p => norm(p.word) === k).slice(0, 6);
+  const ants = e.t === 'ant' ? [] : ANT().items.filter(p => akey(p.a) === k || akey(p.b) === k).slice(0, 6);
   return (ids.length ? `<h4>🦜 Redewendungen</h4>${ids.map(d => `<div class="small">${star(d.id)} <b>${esc(d.de)}</b> ${spk(d.de)} – ${esc(d.en)}</div>`).join('')}` : '') +
     (prs.length ? `<h4>♊ Wortpaare</h4>${prs.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)}</div>`).join('')}` : '') +
-    (ints.length ? `<h4>💥 Verstärker</h4>${ints.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)} <span class="muted">· ${IREG[p.reg]}</span></div>`).join('')}` : '');
+    (ints.length ? `<h4>💥 Verstärker</h4>${ints.map(p => `<div class="small">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.de)} – ${esc(p.en)} <span class="muted">· ${IREG[p.reg]}</span></div>`).join('')}` : '') +
+    (ants.length ? `<h4>↔️ Gegenteil</h4>${ants.map(p => `<div class="small">${star(p.id)} <b>${esc(p.a)}</b> ↔ <b>${esc(p.b)}</b> ${spk(p.a + ', ' + p.b)} – ${esc(p.en)}</div>`).join('')}` : '');
 }
 function dictEntryHtml(e, via) {
   const st = id => { const p = P[id]; return !p ? '<span class="muted small">noch nicht geübt</span>' : p.b >= 3 ? '🟢 <span class="small">sicher</span>' : p.w > p.c ? '🔴 <span class="small">oft falsch</span>' : '🟡 <span class="small">in Arbeit</span>'; };
@@ -1497,6 +1679,7 @@ function dictEntryHtml(e, via) {
   else if (e.t === 'idiom') h += idInfo(e.d);
   else if (e.t === 'pair') h += pairInfo(e.p);
   else if (e.t === 'int') h += intInfo(e.p);
+  else if (e.t === 'ant') h += antInfo(e.p);
   else if (e.t === 'syn') h += synGroupHtml(e.m.g, e.m);
   else if (e.t === 'rek') h += `<div class="winfo"><b class="dw">${esc(e.r.verb)} ${esc(e.r.prep)}</b> + ${e.r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} <span class="lvbadge">${e.level}</span></div><div class="den">${esc(e.r.en)}</div><div class="ex">${esc(e.r.plain)} ${spk(e.r.plain)}</div>`;
   const v = e.verb || (e.t === 'verb' ? e.v : null);
@@ -1829,6 +2012,7 @@ function qBuilders() {
   SYN().members.forEach(m => byKey[m.id] = () => synQ(m, 'mixed'));
   PAIRS().items.forEach(p => byKey[p.id] = () => pairQ(p, 'mixed'));
   INTENS().items.forEach(p => byKey[p.id] = () => intQ(p, 'mixed'));
+  ANT().items.forEach(p => byKey[p.id] = () => antQ(p, 'mixed'));
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
@@ -1986,7 +2170,7 @@ function backupView() {
 
 // ================= Tagesplan =================
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|vf:|p:|r:|c:|k:)/;
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|r:|c:|k:)/;
 function streakDays() {
   let n = 0; const d = new Date();
   if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow
@@ -2506,6 +2690,7 @@ function coverageRows() {
     { id: 'syn', label: 'Synonyme', items: SYN().members, seen: vs, known: vk, go: 'syn' },
     { id: 'pairs', label: 'Wortpaare', items: PAIRS().items, seen: vs, known: vk, go: 'pairs' },
     { id: 'int', label: 'Verstärker', items: INTENS().items, seen: vs, known: vk, go: 'int' },
+    { id: 'ant', label: 'Gegensätze', items: ANT().items, seen: vs, known: vk, go: 'ant' },
   ];
   rows.forEach(r => { r.byLv = {}; G.LEVELS.forEach(l => r.byLv[l] = covOf(r.items.filter(x => x.level === l), r.seen, r.known)); });
   return rows;

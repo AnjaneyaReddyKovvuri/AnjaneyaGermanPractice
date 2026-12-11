@@ -224,3 +224,8 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .aitask .pts { margin: 6px 0 10px; }
 .note.bad { color: var(--bad); }
 .btn.pulse { box-shadow: 0 0 0 3px var(--good-bg); border-width: 2px; }
+
+/* Grammatik-Kurs */
+.gken { background: var(--hi); border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; }
+.gkres li { margin: 6px 0; }
+.gkres .bad { color: #c0392b; font-weight: 600; }

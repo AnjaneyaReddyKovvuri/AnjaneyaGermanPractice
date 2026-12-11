@@ -169,7 +169,7 @@ const MODULES = [
   { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akk, Dat, Gen, Wechselpräpositionen' },
   { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
   { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
-  { id: 'gram', icon: '📘', t: 'Grammatik-Regeln', d: 'Kurz erklärt mit Tabellen: Artikel, Fälle, Perfekt, Satzbau … Konjunktiv' },
+  { id: 'gram', icon: '📘', t: 'Grammatik-Kurs A1–C2', d: 'Lektionen mit Erklärung, Übungen und Tests – plus Abschlusstest pro Niveau' },
   { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
   { id: 'ai', icon: '🤖', t: 'KI-Tutor', d: 'Frei schreiben oder sprechen → Korrektur mit Erklärung (Internet + eigener API-Schlüssel)' },
   { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
@@ -242,7 +242,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
-  ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: gramMenu, backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
+  ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
@@ -263,7 +263,7 @@ function showQ() {
   const q = SES.qs[SES.i]; q.done = false;
   const hasPlay = !!q.play;
   view(`<section class="card quiz">
-    <div class="qtop"><span>${esc(SES.title)}</span><span>${SES.i + 1} / ${SES.qs.length} · ✓ ${SES.ok}</span></div>
+    <div class="qtop"><span>${esc(SES.title)}</span><span>${SES.i + 1} / ${SES.qs.length}${SES.test ? ' · Test – Auswertung am Ende' : ' · ✓ ' + SES.ok}</span></div>
     <div class="bar"><div style="width:${SES.i / SES.qs.length * 100}%"></div></div>
     <div class="qhead">${q.head}${q.level ? ` <span class="lvbadge">${q.level}</span>` : ''}</div>
     ${hasPlay ? `<div class="playrow"><button class="btn play" id="rep">🔊 Abspielen</button><button class="btn" id="slow">🐢 Langsam</button>${q.playOnly ? '<span class="muted small">Nur hören – der Text erscheint nach der Antwort.</span>' : ''}</div>` : ''}
@@ -308,7 +308,8 @@ function showQ() {
     else if (q.kind === 'dict' || q.kind === 'speak') h = `<div class="ex">${esc(q.target)} ${spk(q.target)}</div>`;
     else if (q.kind === 'order') h = `<div>Richtig: <b>${esc(q.tokens.join(' '))}</b> ${spk(q.tokens.join(' '))}</div>`;
     else if (q.kind === 'free') h = modelHtml(q);
-    else if (q.kind === 'mc') $$('.mco').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); });
+    else if (q.kind === 'mc') $$('.mco').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer && !SES.test) b.classList.add('right'); });
+    q.given = '—';
     finish(false, h);
   };
   $('#quit').onclick = () => (SES.onEnd || summary)();
@@ -316,15 +317,15 @@ function showQ() {
 }
 function answerMC(i) {
   const q = SES.qs[SES.i]; if (q.done) return;
-  const ok = q.options[i] === q.answer;
-  $$('.mco').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+  const ok = q.options[i] === q.answer; q.given = q.options[i];
+  $$('.mco').forEach((b, k) => { b.disabled = true; if (SES.test) b.classList.toggle('sel', k === i); else if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
   finish(ok);
 }
 function check() {
   const q = SES.qs[SES.i]; const inp = $('#inp');
   if (q.kind === 'type') {
     const v = inp.value.trim(); if (!v) return;
-    let ok, note = '';
+    let ok, note = ''; q.given = v;
     if (q.checkFn) { const r = q.checkFn(v); ok = r === true || r.ok; note = r.note || ''; }
     else {
       const nv = norm(q.strip ? v.replace(q.strip, '') : v);
@@ -355,9 +356,9 @@ function check() {
   } else if (q.kind === 'order') {
     if (q.built.length < q.tokens.length) { toast('Benutze alle Wörter.'); return; }
     const got = q.built.map(b => q.tokens[+b.dataset.i]).join(' ');
-    const ok = norm(got) === norm(q.tokens.join(' '));
-    q.built.forEach((b, k) => b.classList.add(norm(b.textContent) === norm(q.tokens[k]) ? 'right' : 'wrong'));
-    finish(ok, ok ? '' : `<div>Richtig: <b>${esc(q.tokens.join(' '))}</b></div>`);
+    const ok = norm(got) === norm(q.tokens.join(' ')); q.given = got;
+    if (!SES.test) q.built.forEach((b, k) => b.classList.add(norm(b.textContent) === norm(q.tokens[k]) ? 'right' : 'wrong'));
+    finish(ok, ok ? '' : `<div>Richtig: <b>${esc(q.tokens.join(' '))}</b></div>`, !ok && !!q.gkItem); // grammar course: other word orders can be right too
   } else if (q.kind === 'speak') {
     const v = q.heard || ''; if (!v) { toast('Erst aufnehmen (🎤).'); return; }
     const d = wordDiff(q.target, v);
@@ -369,6 +370,7 @@ function finish(ok, html = '', allowOverride = false) {
   const q = SES.qs[SES.i]; if (q.done) return; q.done = true; q.ok = ok;
   if (ok) SES.ok++; else SES.wrong.push(q);
   record(q.key, ok);
+  if (SES.test) { $('#fb').innerHTML = '<div class="muted small">Antwort gespeichert …</div>'; $('#go').style.display = 'none'; $('#skip').style.display = 'none'; setTimeout(() => { if (SES.qs[SES.i] === q) next(); }, 400); return; }
   $$('.hid').forEach(h => h.classList.remove('hid'));
   $('#fb').innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '✓ Richtig!' : '✗ Leider falsch.'}</div>${html}${q.reveal || ''}${q.gram ? gramLink(q.gram) : ''}` +
     (allowOverride ? '<button class="btn small ghost" id="ovr">Ich hatte doch recht</button>' : '');
@@ -2025,6 +2027,7 @@ function qBuilders() {
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
   G.ALLVERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
+  GK().forEach(t => gkItems(t).forEach(it => byKey[it.key] = () => gkQ(it)));
   return byKey;
 }
 function reviewStart() {
@@ -2094,21 +2097,162 @@ document.addEventListener('click', e => {
   const a = e.target.closest('.gramlink'); if (!a) return;
   e.preventDefault(); const g = gramById(a.dataset.g); if (g) overlay(`<div class="gram">${gramHead(g)}${gramBody(g)}</div>`);
 });
-function gramMenu() {
+function gramCards() {
   const lvs = G.LEVELS.filter(l => GRAM().some(g => g.lv === l));
   view(`<section class="card"><h2>📘 Grammatik-Regeln</h2>
     <p class="muted">Kurze Erklärungen mit Tabellen und Beispielen zum Anhören. Machst du im Training einen Fehler, öffnet „📘 Regel“ direkt die passende Karte.</p>
     ${lvs.map(l => `<h3>${l}</h3><div class="opts">${GRAM().filter(g => g.lv === l).map(g => `<button class="opt" data-g="${g.id}"><b>${esc(g.t)}</b></button>`).join('')}</div>`).join('')}
     <div class="actions"><button class="btn" id="b">← Menü</button></div></section>`);
   $$('.opt[data-g]').forEach(b => b.onclick = () => gramView(b.dataset.g));
-  $('#b').onclick = home;
+  $('#b').onclick = () => gkMenu();
 }
 function gramView(id) {
   const g = gramById(id);
   view(`<section class="card gram">${gramHead(g)}${gramBody(g)}
     <div class="actions">${g.go ? '<button class="btn primary" id="gp">🎯 Jetzt üben</button>' : ''}<button class="btn" id="b">← Alle Regeln</button></div></section>`);
   if (g.go) $('#gp').onclick = () => go(g.go);
-  $('#b').onclick = gramMenu;
+  $('#b').onclick = gramCards;
+}
+
+// ================= Grammatik-Kurs A1–C2 (lessons, practice, tests; data in js/grammar/kurs_*.js) =================
+// Exercise lines: mc|Satz mit [Antwort]|falsch;falsch;falsch|English|Warum
+//                 gap|Satz mit [Antwort/Alternative]|Hinweis|English|Warum
+//                 pick|Frage|richtiger Satz|falsch;falsch|Warum
+//                 order|Satz|English|Warum
+//                 tr|Aufgabe|Ausgangssatz|Zielsatz // Alternative|English|Warum
+const GK = () => window.GK || [];
+const GKP = store.get('gk', {}); // topic id → { r: read time, p: best practice %, t: best test % }
+const gkSet = (id, f, v) => { const o = GKP[id] = GKP[id] || {}; if (f === 'r') o.r = o.r || Date.now(); else o[f] = Math.max(o[f] || 0, v); store.set('gk', GKP); };
+const GK_PASS = 80, GK_LV_PASS = 70, GK_TEST_N = 10;
+const gkById = id => GK().find(t => t.id === id);
+const gkOfLv = lv => GK().filter(t => t.lv === lv);
+const gkHash = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+function gkItems(t) {
+  if (t._items) return t._items;
+  t._items = String(t.ex || '').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//')).map(l => {
+    const f = l.split('|'), type = f[0]; let it = null;
+    if (type === 'mc' && /\[[^\]]+\]/.test(f[1])) it = { s: f[1], w: (f[2] || '').split(';').map(x => x.trim()).filter(Boolean), en: f[3], why: f[4] };
+    else if (type === 'gap' && /\[[^\]]+\]/.test(f[1])) it = { s: f[1], hint: f[2], en: f[3], why: f[4] };
+    else if (type === 'pick') it = { q: f[1], a: f[2], w: (f[3] || '').split(';').map(x => x.trim()).filter(Boolean), why: f[4] };
+    else if (type === 'order') it = { s: f[1], en: f[2], why: f[3] };
+    else if (type === 'tr') it = { task: f[1], src: f[2], a: (f[3] || '').split(' // ').map(x => x.trim()), en: f[4], why: f[5] };
+    if (!it) { console.warn('Grammatik-Kurs: Zeile nicht erkannt', t.id, l); return null; }
+    return Object.assign(it, { type, topic: t, key: 'gk:' + t.id + ':' + gkHash(f.slice(0, 3).join('|')) });
+  }).filter(Boolean);
+  return t._items;
+}
+const gkPlain = s => s.replace(/\[([^\]]+)\]/g, (m, a) => a.split('/')[0].trim());
+const gkLessonBtn = t => `<button class="btn small gklink" data-k="${t.id}">📖 Lektion: ${esc(t.t)}</button>`;
+function gkQ(it) {
+  const t = it.topic, why = it.why ? `<div class="note">💡 ${esc(it.why)}</div>` : '';
+  const en = it.en ? `<div class="en muted small">${esc(it.en)}</div>` : '';
+  const q = { key: it.key, level: t.lv, gkItem: it };
+  const full = it.s ? gkPlain(it.s) : (it.type === 'tr' ? it.a[0] : it.a);
+  const exHtml = `<div class="ex">${esc(full)} ${spk(full)}${it.en ? `<div class="en">${esc(it.en)}</div>` : ''}</div>`;
+  Object.assign(q, { sayAfter: full, sum: `<b>${esc(full)}</b> <span class="muted small">· ${esc(t.t)}</span>`, sumSay: full, full, reveal: exHtml + why + gkLessonBtn(t) });
+  if (it.type === 'mc') {
+    const a = it.s.match(/\[([^\]]+)\]/)[1];
+    return Object.assign(q, { kind: 'mc', head: '🧩 Was passt in die Lücke?', prompt: `<div class="sent">${gapOf(it.s)}</div>${en}`, options: shuffle([a, ...it.w]), answer: a });
+  }
+  if (it.type === 'gap') {
+    const acc = it.s.match(/\[([^\]]+)\]/)[1].split('/').map(x => x.trim());
+    return Object.assign(q, { kind: 'type', head: '✏️ Schreib die richtige Form', prompt: `<div class="sent">${gapOf(it.s)}</div>${it.hint ? `<div class="sub">(${esc(it.hint)})</div>` : ''}${en}`, accept: acc, ph: 'Fehlende Form …', sayAnswer: full });
+  }
+  if (it.type === 'pick') return Object.assign(q, { kind: 'mc', head: '✅ ' + esc(it.q), prompt: '', options: shuffle([it.a, ...it.w]), answer: it.a });
+  if (it.type === 'order') return Object.assign(q, { kind: 'order', head: '🧱 Bring die Wörter in die richtige Reihenfolge', prompt: en, tokens: it.s.split(' ') });
+  return Object.assign(q, { kind: 'type', head: '✍️ ' + esc(it.task), prompt: `<div class="sent">${esc(it.src)}</div>${en}`, accept: it.a, ph: 'Ganzer Satz …', sayAnswer: it.a[0] });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('.gklink'); if (!a) return;
+  e.preventDefault(); const t = gkById(a.dataset.k); if (t) overlay(`<div class="gram">${gkHead(t)}${gkBody(t)}</div>`);
+});
+const gkHead = t => `<h2>📖 ${esc(t.t)} <span class="lvbadge">${t.lv}</span></h2>`;
+const gkBody = t => (t.en ? `<p class="gken">🇬🇧 ${esc(t.en)}</p>` : '') + String(t.learn || '').replace(/<ex>([^|<]+)\|([^<]*)<\/ex>/g, (m, de, en) => `<div class="ex">${de} ${spk(de.replace(/<[^>]+>/g, ''))}<div class="en">${en}</div></div>`);
+const gkLvSel = () => { const l = store.get('gkLevel', ''); return G.LEVELS.includes(l) ? l : (S.levels[0] || 'A1'); };
+const gkDone = t => (GKP[t.id] || {}).t >= GK_PASS;
+function gkStatus(t) {
+  const p = GKP[t.id] || {};
+  return `${p.r ? '📖✓' : '📖'} · 🎯 ${p.p != null ? p.p + ' %' : '–'} · 📝 ${p.t != null ? p.t + ' %' + (p.t >= GK_PASS ? ' ✅' : '') : '–'}`;
+}
+function gkMenu(lv = gkLvSel()) {
+  store.set('gkLevel', lv);
+  const ts = gkOfLv(lv), done = ts.filter(gkDone).length, hist = store.get('gkLvTests', []);
+  const best = l => { const r = hist.filter(x => x.lv === l); return r.length ? Math.max(...r.map(x => x.pct)) : null; };
+  const b = best(lv), n = G.LEVELS.reduce((s, l) => s + gkOfLv(l).length, 0);
+  view(`<section class="card"><h2>📘 Grammatik-Kurs A1–C2</h2>
+    <p class="muted">${n} Lektionen. Jede Lektion: <b>📖 Lernen</b> (Erklärung, Tabellen, Beispiele mit Audio) → <b>🎯 Üben</b> (sofortiges Feedback mit Begründung) → <b>📝 Test</b> (${GK_TEST_N} Aufgaben, Auswertung am Ende, bestanden ab ${GK_PASS} %). Am Ende jedes Niveaus: <b>🏁 Abschlusstest</b>.</p>
+    <div class="chips" id="gkl">${G.LEVELS.map(l => { const t = gkOfLv(l), d = t.filter(gkDone).length, bl = best(l); return `<button class="chip ${l === lv ? 'on' : ''}" data-l="${l}">${l} <span class="small">${d}/${t.length}${bl != null && bl >= GK_LV_PASS ? ' 🏅' : ''}</span></button>`; }).join('')}</div>
+    <div class="bar"><div style="width:${ts.length ? done / ts.length * 100 : 0}%"></div></div>
+    <p class="small">${lv}: <b>${done} / ${ts.length}</b> Lektionstests bestanden${b != null ? ` · Abschlusstest: bestes Ergebnis <b>${b} %</b> ${b >= GK_LV_PASS ? '🏅 bestanden' : ''}` : ''}</p>
+    <div class="opts">
+      <button class="opt" id="mix"><b>🎲 Gemischt üben – ${lv}</b><span>${S.len} Aufgaben aus allen ${lv}-Lektionen, Schwächen zuerst</span></button>
+      <button class="opt" id="lvt"><b>🏁 Abschlusstest ${lv}</b><span>Aufgaben aus jeder ${lv}-Lektion, Auswertung am Ende – bestanden ab ${GK_LV_PASS} %</span></button>
+    </div>
+    <h3>Lektionen ${lv}</h3>
+    <div class="opts">${ts.map((t, i) => `<button class="opt" data-k="${t.id}"><b>${i + 1}. ${esc(t.t)}${gkDone(t) ? ' ✅' : ''}</b><span>${esc(t.en || '')}</span><span class="small">${gkStatus(t)}</span></button>`).join('')}</div>
+    <div class="actions"><button class="btn" id="cards">📋 Regelkarten (Kurzüberblick)</button><button class="btn ghost" id="b">← Menü</button></div></section>`);
+  $$('#gkl .chip').forEach(c => c.onclick = () => gkMenu(c.dataset.l));
+  $$('.opt[data-k]').forEach(o => o.onclick = () => gkTopic(o.dataset.k));
+  $('#mix').onclick = () => gkMix(lv);
+  $('#lvt').onclick = () => gkLevelTest(lv);
+  $('#cards').onclick = gramCards;
+  $('#b').onclick = home;
+}
+function gkTopic(id) {
+  const t = gkById(id), ts = gkOfLv(t.lv), i = ts.indexOf(t), nx = ts[i + 1], n = gkItems(t).length;
+  gkSet(id, 'r');
+  const btns = `<button class="btn primary gkp">🎯 Üben (${n} Aufgaben)</button><button class="btn gkt">📝 Test (${Math.min(GK_TEST_N, n)} Aufgaben)</button>`;
+  view(`<section class="card gram"><p class="muted small">${t.lv} · Lektion ${i + 1} von ${ts.length} · ${gkStatus(t)}</p>${gkHead(t)}
+    <div class="actions">${btns}</div>${gkBody(t)}
+    <div class="actions">${btns}<span class="sp"></span>${nx ? '<button class="btn" id="nx">Nächste Lektion →</button>' : ''}<button class="btn ghost" id="b">← Übersicht ${t.lv}</button></div></section>`);
+  $$('.gkp').forEach(b => b.onclick = () => gkPractice(t));
+  $$('.gkt').forEach(b => b.onclick = () => gkTest(t));
+  if (nx) $('#nx').onclick = () => gkTopic(nx.id);
+  $('#b').onclick = () => gkMenu(t.lv);
+}
+function gkPractice(t) {
+  const f = () => run('🎯 ' + t.t, shuffle(gkItems(t)).map(gkQ), f, { onEnd: () => { gkSet(t.id, 'p', gkPct()); summary(); gkSummaryNav(t); } });
+  f();
+}
+const gkPct = () => { const d = SES.qs.filter(q => q.done).length; return d ? Math.round(SES.ok / d * 100) : 0; };
+function gkSummaryNav(t) {
+  const a = $('.card .actions'); if (!a) return;
+  a.insertAdjacentHTML('afterbegin', `<button class="btn primary" id="gtest">📝 Zum Test</button><button class="btn" id="glsn">📖 Lektion</button>`);
+  $('#gtest').onclick = () => gkTest(t); $('#glsn').onclick = () => gkTopic(t.id);
+}
+function gkMix(lv) {
+  const items = gkOfLv(lv).flatMap(gkItems);
+  const f = () => run('🎲 Grammatik ' + lv + ' gemischt', pickN(items, S.len, x => x.key).map(gkQ), f);
+  f();
+}
+function gkTest(t) {
+  run('📝 Test: ' + t.t, shuffle(gkItems(t)).slice(0, GK_TEST_N).map(gkQ), null, { test: true, onEnd: () => {
+    const pct = gkPct(); gkSet(t.id, 't', pct);
+    gkTestResult(`📝 Test: ${t.t}`, pct, GK_PASS, () => gkTest(t), () => gkTopic(t.id), t);
+  } });
+}
+function gkLevelTest(lv) {
+  const ts = gkOfLv(lv), per = Math.max(2, Math.ceil(24 / Math.max(1, ts.length)));
+  const qs = shuffle(ts.flatMap(t => shuffle(gkItems(t)).slice(0, per))).map(gkQ);
+  run('🏁 Abschlusstest ' + lv, qs, null, { test: true, onEnd: () => {
+    const pct = gkPct(), hist = store.get('gkLvTests', []);
+    const byT = {}; SES.qs.forEach(q => { if (!q.done) return; const id = q.gkItem.topic.id, o = byT[id] = byT[id] || { ok: 0, n: 0 }; o.n++; if (q.ok) o.ok++; });
+    hist.push({ lv, pct, date: Date.now() }); store.set('gkLvTests', hist.slice(-50));
+    gkTestResult(`🏁 Abschlusstest ${lv}`, pct, GK_LV_PASS, () => gkLevelTest(lv), () => gkMenu(lv), null, byT);
+  } });
+}
+function gkTestResult(title, pct, pass, again, back, topic, byT) {
+  const ok = pct >= pass, qs = SES.qs.filter(q => q.done);
+  const weak = byT ? Object.entries(byT).filter(([, o]) => o.ok < o.n).map(([id]) => gkById(id)) : [];
+  view(`<section class="card"><h2>${title}</h2>
+    <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '✅ Bestanden' : '❌ Noch nicht bestanden'}: ${SES.ok} / ${qs.length} (${pct} %) – nötig: ${pass} %</div>
+    ${weak.length ? `<p>Wiederhole diese Lektionen:</p><div class="chips">${weak.map(t => `<button class="chip gkw" data-k="${t.id}">${esc(t.t)}</button>`).join('')}</div>` : ''}
+    <h3>Auswertung</h3><ol class="rev gkres">${qs.map(q => `<li>${q.ok ? '✓' : '✗'} <b>${esc(q.full)}</b> ${spk(q.full)}${q.ok ? '' : `<div class="small">Deine Antwort: <span class="bad">${esc(q.given || '—')}</span></div>${q.gkItem.why ? `<div class="muted small">💡 ${esc(q.gkItem.why)}</div>` : ''}`}</li>`).join('')}</ol>
+    <div class="actions"><button class="btn primary" id="ag">Neuer Test</button>${topic ? '<button class="btn" id="pr">🎯 Üben</button>' : ''}<button class="btn" id="bk">${topic ? '📖 Lektion' : '← Übersicht'}</button><button class="btn ghost" id="ov">Alle Lektionen</button></div></section>`);
+  $('#ag').onclick = again; $('#bk').onclick = back;
+  if (topic) $('#pr').onclick = () => gkPractice(topic);
+  $('#ov').onclick = () => gkMenu(topic ? topic.lv : undefined);
+  $$('.gkw').forEach(c => c.onclick = () => gkTopic(c.dataset.k));
 }
 
 // ================= Sicherung (backup & restore) =================

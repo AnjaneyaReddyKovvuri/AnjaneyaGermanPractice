@@ -18,8 +18,13 @@ If no German voice is listed: Windows Settings → Time & Language → Language 
 
 **Daily use:** the 📅 *Heute* card on the home screen starts a daily plan (due reviews + new words + short grammar),
 with a daily goal and a streak. 📰 *Lesen*: graded texts A1–C2 – tap any word for its dictionary entry, then answer
-questions (`js/data_reading.js`). 📘 *Grammatik-Regeln*: 17 rule cards (`js/data_rules.js`); after an answer in a
-grammar drill, "📘 Regel" opens the matching card. 💾 *Sicherung*: download/share a backup file, restore by merging
+questions (`js/data_reading.js`). 📘 *Grammatik-Kurs A1–C2*: 73 lessons (`js/grammar/kurs_a1.js` … `kurs_c2.js`), each with
+📖 *Lernen* (explanation in simple German + English summary, tables, examples with audio), 🎯 *Üben* (~15 exercises
+with instant feedback and a "why": multiple choice, type the form, word order, rewrite the sentence, pick the correct
+sentence) and 📝 *Test* (10 exercises, results only at the end, pass ≥ 80 %). Per level: 🎲 mixed practice and a
+🏁 *Abschlusstest* (pass ≥ 70 % → 🏅). Wrong answers also go to *Fehler wiederholen*. The 17 short rule cards
+(`js/data_rules.js`) are still there under "📋 Regelkarten"; after an answer in a grammar drill, "📘 Regel" opens the
+matching card. Exercise line format: see the comment above `GK` in `js/app.js`. 💾 *Sicherung*: download/share a backup file, restore by merging
 (newer state per item wins) or replacing.
 
 **Check your level:** 🧭 *Einstufungstest* – adaptive placement test (blocks of 5 per level, ≥4/5 moves up) that

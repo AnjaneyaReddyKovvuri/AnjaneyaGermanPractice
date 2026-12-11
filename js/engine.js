@@ -38,6 +38,15 @@ for (const [lv, pos, txt] of SRC) {
   }
 }
 
+// Themen (js/vocab/themen.js): tag every word listed in a theme with it.themes = [key, …].
+const THEMES = (window.VOCAB_THEMES || []).map(t => ({ key: t.key, name: t.name }));
+{
+  const byWord = {};
+  for (const it of VOCAB) { const k = it.word.replace(/^sich /, '').toLowerCase(); (byWord[k] = byWord[k] || []).push(it); }
+  for (const t of (window.VOCAB_THEMES || [])) for (const w of lines(t.words))
+    for (const it of (byWord[w.replace(/^sich /, '').toLowerCase()] || [])) { it.themes = it.themes || []; if (!it.themes.includes(t.key)) it.themes.push(t.key); }
+}
+
 // ---------- Verbs / conjugation ----------
 const PERSONS = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
 const SPEAK_PRON = ['ich', 'du', 'er', 'wir', 'ihr', 'sie'];
@@ -99,7 +108,7 @@ const VERBS_AUTO = [];
   const SEP = ('auseinander überein entgegen gegenüber hinterher dahinter aufrecht zuwider zugute zurück zusammen voraus vorbei voran vorüber bevor herab heran herauf heraus herbei ' +
     'herein herüber herum herunter hervor hinab hinauf hinaus hinein hinüber hinunter hinzu empor einher anheim dahin vorweg weiter fest fort frei heim her hin los mit ' +
     'nach statt teil vor weg zu ab an auf aus bei ein dar dabei dazu dagegen davon daran kennen kaputt fern bekannt bereit fertig hoch nieder ' +
-    'offen preis stand schwer klar kurz wahr sicher still übrig gut lahm nahe weis kund wett wach bloß klein gegen zurecht zuvor entlang abhanden inne irre wieder durch um über unter wider hinter voll').split(' ')
+    'offen preis stand schwer klar kurz krank wahr sicher still übrig gut lahm nahe weis kund wett wach bloß klein gegen zurecht zuvor entlang abhanden inne irre wieder durch um über unter wider hinter voll').split(' ')
     .sort((a, b) => b.length - a.length);
   const INSEP = ['miss', 'emp', 'ent', 'zer', 'ver', 'be', 'ge', 'er'];
   // prefixes that can be either: default inseparable, unless listed as separable (and vice versa)
@@ -133,7 +142,7 @@ const VERBS_AUTO = [];
   const verbish = r => /(en|ern|eln|n)$/.test(r) && /[aeiouäöüy]/.test(r.replace(/e?n$/, ''));
   const known = new Set([...Object.keys(STRONG), ...VERBS.map(v => v.base),
     ...VOCAB.filter(x => x.pos === 'v').map(x => x.word.replace(/^sich /, '').split(' ')[0])]);
-  ['üben', 'tun', 'sein', 'haben', 'werden', 'probieren', 'stellen', 'legen', 'setzen', 'führen', 'zeichnen', 'streben', 'muten', 'teilen', 'bereiten'].forEach(x => known.add(x));
+  ['üben', 'tun', 'sein', 'haben', 'werden', 'probieren', 'stellen', 'legen', 'setzen', 'führen', 'zeichnen', 'streben', 'muten', 'teilen', 'bereiten', 'checken'].forEach(x => known.add(x));
   const okRest = r => r.length >= 3 && verbish(r) && (known.has(r) || (r.length >= 5 && onsetOk(r) && !/ieren$/.test(r)) ||
     INSEP.some(p => r.startsWith(p) && known.has(r.slice(p.length))));
   function insepSplit(w) {
@@ -429,6 +438,6 @@ function makeNumberTask(kind) {
   }
 }
 
-window.G = { LEVELS, POS_NAMES, ART, VOCAB, VERBS, VERBS_AUTO, ALLVERBS, PERSONS, TENSES, PREPS, REKTION, CONJ,
+window.G = { LEVELS, POS_NAMES, ART, VOCAB, THEMES, VERBS, VERBS_AUTO, ALLVERBS, PERSONS, TENSES, PREPS, REKTION, CONJ,
   conjugate, tensesFor, personLabel, speakForm, makeDecl, numWords, makeNumberTask, CASES, END };
 })();

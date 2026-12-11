@@ -47,7 +47,7 @@ to the Anthropic API only when you press "Feedback holen". The rest of the app s
 (ging → gehen, Umzüge → Umzug). Each entry shows meaning, example, synonyms, conjugation, verb + preposition,
 verb family, related idioms/word pairs, your progress, and a button to practise just that word.
 
-Wortschatz (learn mode: browse new words with meaning, example, audio and conjugation, no grading – then test them; MC, gaps, articles, plurals, writing, dictation, flashcards) · Hörtraining (dictation, listening
+Wortschatz (learn mode: browse new words with meaning, example, audio and conjugation, no grading – then test them; MC, gaps, articles, plurals, writing, dictation, flashcards; optional **Thema** filter – 15 themes such as Haushalt, Kochen, Gesundheit, Reisen, Einkaufen, Arbeit from `js/vocab/themen.js`, words of all levels; theme-based words in `js/vocab/thema_*.js`) · Hörtraining (dictation, listening
 comprehension, gap dictation, numbers/prices/times/dates/phone numbers, listening texts, shadowing) ·
 Konjugation (13 tenses/moods incl. Konjunktiv I/II and passive, typed and by ear) · Adjektivendungen ·
 Präpositionen & Kasus · Verben mit Präpositionen · Konjunktionen & Satzbau · Schreiben · Fehler wiederholen

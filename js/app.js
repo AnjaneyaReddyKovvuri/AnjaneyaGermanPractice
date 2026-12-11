@@ -531,15 +531,21 @@ function vqFor(it, types) {
 }
 function vocabRound(pos, mode, favOnly) {
   const f = () => {
-    const pool = favOnly ? favItems() : G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos));
+    const pool = favOnly ? favItems() : vocabPool(pos);
     run(favOnly ? '⭐ Merkliste' : 'Wortschatz', pickN(pool, S.len).map(it => vqFor(it, VMODES[mode])), f);
   };
   f();
 }
+// Thema filter (G.THEMES): with a theme chosen, words of all levels in that theme are used.
+let vTheme = store.get('vTheme', '');
+if (vTheme && !G.THEMES.some(t => t.key === vTheme)) vTheme = '';
+const vocabPool = pos => G.VOCAB.filter(x => (vTheme ? (x.themes || []).includes(vTheme) : inLv(x)) && (pos === 'all' || x.pos === pos));
 function vocabMenu(pos = 'all') {
   const posBtns = `<div class="chips" id="pos">${[['all', 'Alle'], ['n', 'Nomen'], ['v', 'Verben'], ['adj', 'Adjektive'], ['adv', 'Adverbien']].map(([k, l]) => `<button class="chip ${k === pos ? 'on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>`;
-  const lp = () => G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos));
-  menu('📚 Wortschatz', 'Wähle Wortart, dann <b>Lernen</b> (Wörter ansehen und anhören, ohne Bewertung) oder <b>Testen</b>.', [
+  const thCount = k => G.VOCAB.filter(x => (x.themes || []).includes(k) && (pos === 'all' || x.pos === pos)).length;
+  const thBtns = `<div class="sub">Thema</div><div class="chips small" id="theme"><button class="chip ${vTheme ? '' : 'on'}" data-t="">Alle Themen (deine Niveaus)</button>${G.THEMES.map(t => `<button class="chip ${t.key === vTheme ? 'on' : ''}" data-t="${t.key}">${esc(t.name)} · ${thCount(t.key)}</button>`).join('')}</div>`;
+  const lp = () => vocabPool(pos);
+  menu('📚 Wortschatz', 'Wähle Wortart und Thema, dann <b>Lernen</b> (Wörter ansehen und anhören, ohne Bewertung) oder <b>Testen</b>.' + (vTheme ? ' Mit einem Thema werden die Wörter aller Niveaus geübt.' : ''), [
     { h: '📖 Lernen' },
     { t: '🆕 Neue Wörter lernen', d: `Wörter, die du noch nicht gesehen hast – mit Bedeutung, Beispiel, Audio${learnNewCount(lp()) ? ` · noch ${learnNewCount(lp())}` : ''}`, f: () => learnSession('Neue Wörter', () => learnPick(lp(), 'new')) },
     { t: '🔴 Schwierige Wörter ansehen', d: 'Wörter, die du oft falsch hattest – noch einmal in Ruhe lernen', f: () => learnSession('Schwierige Wörter', () => learnPick(lp(), 'hard')) },
@@ -550,11 +556,12 @@ function vocabMenu(pos = 'all') {
     { t: '✍️ Schreiben', d: 'Wörter, Plural, Lücken, Übersetzung, Satzbau', f: () => vocabRound(pos, 'write') },
     { t: '🎧 Nur Hören', d: 'Hörverstehen, Lückendiktat, Diktat', f: () => vocabRound(pos, 'listen') },
     { t: '🃏 Karteikarten', d: 'Klassisch umdrehen & selbst bewerten', f: () => flashcards(pos) },
-  ], posBtns);
+  ], posBtns + thBtns);
   $$('#pos .chip').forEach(b => b.onclick = () => vocabMenu(b.dataset.p));
+  $$('#theme .chip').forEach(b => b.onclick = () => { vTheme = b.dataset.t; store.set('vTheme', vTheme); vocabMenu(pos); });
 }
 function flashcards(pos, favOnly) {
-  const items = favOnly ? shuffle(favItems()) : pickN(G.VOCAB.filter(x => inLv(x) && (pos === 'all' || x.pos === pos)), S.len);
+  const items = favOnly ? shuffle(favItems()) : pickN(vocabPool(pos), S.len);
   let i = 0, ok = 0;
   const show = () => {
     if (i >= items.length) { view(`<section class="card"><h2>Fertig! ${ok} / ${items.length} gewusst</h2><div class="actions"><button class="btn primary" id="a">Neue Runde</button><button class="btn ghost" id="h">Menü</button></div></section>`); $('#a').onclick = () => flashcards(pos, favOnly); $('#h').onclick = home; return; }

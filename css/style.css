@@ -229,3 +229,9 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .gken { background: var(--hi); border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; }
 .gkres li { margin: 6px 0; }
 .gkres .bad { color: #c0392b; font-weight: 600; }
+/* Silbenbögen: an arc under every syllable (settings → Silbenbögen) */
+.sylw { white-space: nowrap; }
+.syl { display: inline-block; position: relative; padding: 0 1px 0.32em; margin: 0 1px; }
+.syl::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: 0; height: 0.3em; border: 2px solid var(--accent);
+  border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.syl.s1::after { border-color: var(--bad); }

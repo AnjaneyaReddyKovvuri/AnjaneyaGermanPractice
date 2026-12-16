@@ -48,6 +48,11 @@ The key is stored only in this browser (`gt_ai_key`, never in backup files); tex
 to the Anthropic API only when you press "Feedback holen". The rest of the app stays fully offline.
 
 ## Modules
+**Silbenbögen** (settings → *Silbenbögen*, on by default): vocabulary words in learn cards, flashcards and the dictionary
+get an arc under each syllable (Kühl‿schrank, Fens‿ter). Rule-based in `js/syllables.js`: compounds are split using the
+app's own vocabulary as a lexicon, prefixes (ver-, er-, ab-, unter- …) are recognised, and inside a word only the last
+consonant moves to the next syllable (school "Sprechsilben"). Rare loanwords may be split slightly differently.
+
 **Wörterbuch** (dictionary): search box on the home screen – German or English, umlauts optional, inflected forms
 (ging → gehen, Umzüge → Umzug). Each entry shows meaning, example, synonyms, conjugation, verb + preposition,
 verb family, related idioms/word pairs, your progress, and a button to practise just that word.

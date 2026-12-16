@@ -12,8 +12,10 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('dt_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('dt_' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
 };
-const S = Object.assign({ levels: ['B1', 'B2'], rate: 0.95, voice: '', vary: false, autoplay: true, len: 15, audioFirst: true, theme: 'auto' }, store.get('settings', {}));
+const S = Object.assign({ levels: ['B1', 'B2'], rate: 0.95, voice: '', vary: false, autoplay: true, len: 15, audioFirst: true, theme: 'auto', syl: true }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
+// German word as HTML, with syllable arcs (Silbenbögen) when enabled in the settings.
+const sylT = t => S.syl && window.SYL ? window.SYL.html(t) : esc(t);
 const P = store.get('progress', {});
 const H = store.get('hist', {});
 const inLv = x => S.levels.includes(x.level);
@@ -202,6 +204,7 @@ function home() {
       <label class="ck"><input type="checkbox" id="vary" ${S.vary ? 'checked' : ''}> Stimmen abwechseln (trainiert das Hören verschiedener Sprecher)</label>
       <label class="ck"><input type="checkbox" id="autoplay" ${S.autoplay ? 'checked' : ''}> Audio automatisch abspielen</label>
       <label class="ck"><input type="checkbox" id="audioFirst" ${S.audioFirst ? 'checked' : ''}> Hören zuerst: deutschen Text verdecken, bis du klickst</label>
+      <label class="ck"><input type="checkbox" id="syl" ${S.syl ? 'checked' : ''}> Silbenbögen: Silben der Vokabeln mit Bögen markieren (${sylT('Kühlschrank')})</label>
       <label>Aufgaben pro Runde <select id="len">${[10, 15, 20, 30, 50].map(n => `<option ${n === S.len ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
     <p class="muted small" id="voiceTip"></p>
@@ -226,7 +229,7 @@ function home() {
   $('#voiceSel').onchange = e => { S.voice = e.target.value; saveS(); A.say('Hallo! So klingt diese Stimme.'); };
   $('#rate').oninput = e => { S.rate = +e.target.value; $('#rateV').textContent = S.rate.toFixed(2) + '×'; saveS(); };
   $('#testV').onclick = () => A.say('Guten Tag! Heute üben wir Deutsch. Hören ist der Schlüssel zum Verstehen.');
-  ['vary', 'autoplay', 'audioFirst'].forEach(k => $('#' + k).onchange = e => { S[k] = e.target.checked; saveS(); });
+  ['vary', 'autoplay', 'audioFirst', 'syl'].forEach(k => $('#' + k).onchange = e => { S[k] = e.target.checked; saveS(); });
   $('#len').onchange = e => { S.len = +e.target.value; saveS(); };
 }
 function fillVoices(sel) {
@@ -569,7 +572,7 @@ function flashcards(pos, favOnly) {
     if (i >= items.length) { view(`<section class="card"><h2>Fertig! ${ok} / ${items.length} gewusst</h2><div class="actions"><button class="btn primary" id="a">Neue Runde</button><button class="btn ghost" id="h">Menü</button></div></section>`); $('#a').onclick = () => flashcards(pos, favOnly); $('#h').onclick = home; return; }
     const it = items[i];
     view(`<section class="card quiz"><div class="qtop"><span>Karteikarten</span><span>${i + 1} / ${items.length}</span></div>
-      <div class="flash" id="fc"><div class="big">${star(it.id)} ${esc(it.de)}</div><div class="sub">${POSLBL[it.pos]} · ${it.level}</div><div class="muted">Klicken zum Umdrehen</div></div>
+      <div class="flash" id="fc"><div class="big">${star(it.id)} ${sylT(it.de)}</div><div class="sub">${POSLBL[it.pos]} · ${it.level}</div><div class="muted">Klicken zum Umdrehen</div></div>
       <div id="back"></div></section>`);
     A.say(it.de);
     $('#fc').onclick = e => {
@@ -608,9 +611,9 @@ function verbOfItem(it) {
 }
 function learnCardHtml(it) {
   const v = verbOfItem(it), f = t => esc(G.conjugate(v, t).forms[2]);
-  return `<div class="lcard"><div class="lword">${star(it.id)} <b>${esc(it.de)}</b> ${spk(it.de)}</div>
+  return `<div class="lcard"><div class="lword">${star(it.id)} <b>${sylT(it.de)}</b> ${spk(it.de)}</div>
     <div class="den">${esc(it.en)}</div><div class="muted small">${POSLBL[it.pos]} · ${it.topic ? esc(window.IT.TOPICS[it.topic]) : it.level}</div>
-    ${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>${genderTip(it)}` : ''}
+    ${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + sylT(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>${genderTip(it)}` : ''}
     ${exBlock(it)}${synHtml(it)}
     ${v ? `<h4>🔁 Konjugation</h4><div class="small">er ${f('praes')} · er ${f('praet')} · er ${f('perf')}</div><button class="btn small dconj" data-inf="${esc(v.inf)}">📋 Alle Zeitformen</button><div class="dtab"></div>` : ''}</div>`;
 }
@@ -1680,10 +1683,10 @@ function dictEntryHtml(e, via) {
   let h = via ? `<div class="muted small">🔁 ${esc(via)}</div>` : '';
   if (e.t === 'w') {
     const it = e.it;
-    h += `<div class="winfo">${star(it.id)} <b class="dw">${esc(it.de)}</b> ${spk(it.de)} <span class="lvbadge">${esc(e.level)}</span> <span class="lvbadge">${POSLBL[it.pos]}</span> ${st(it.id)}</div>
-      <div class="den">${esc(it.en)}</div>${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>${genderTip(it)}` : ''}
+    h += `<div class="winfo">${star(it.id)} <b class="dw">${sylT(it.de)}</b> ${spk(it.de)} <span class="lvbadge">${esc(e.level)}</span> <span class="lvbadge">${POSLBL[it.pos]}</span> ${st(it.id)}</div>
+      <div class="den">${esc(it.en)}</div>${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + sylT(it.plural) : '— (kein Plural)'}</b> ${it.plural ? spk('die ' + it.plural) : ''}</div>${genderTip(it)}` : ''}
       ${exBlock(it)}${synHtml(it)}`;
-  } else if (e.t === 'verb') h += `<div class="winfo"><b class="dw">${esc(e.v.inf)}</b> ${spk(e.v.inf)} <span class="lvbadge">${e.level}</span> <span class="lvbadge">Verb</span></div><div class="den">${esc(e.en)}</div>${synHtml({ word: e.v.inf, pos: 'v', en: e.en })}`;
+  } else if (e.t === 'verb') h += `<div class="winfo"><b class="dw">${sylT(e.v.inf)}</b> ${spk(e.v.inf)} <span class="lvbadge">${e.level}</span> <span class="lvbadge">Verb</span></div><div class="den">${esc(e.en)}</div>${synHtml({ word: e.v.inf, pos: 'v', en: e.en })}`;
   else if (e.t === 'fam') h += famVerbHtml(e.fam) + `<p class="small"><a href="#" class="famlink" data-root="${esc(e.fam.root)}">🌳 Ganze Familie „${esc(e.fam.root)}“</a></p>`;
   else if (e.t === 'idiom') h += idInfo(e.d);
   else if (e.t === 'pair') h += pairInfo(e.p);

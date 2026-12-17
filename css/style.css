@@ -253,3 +253,8 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .vlw { overflow-x: auto; } .vl th { text-align: left; padding: 8px 6px; border-bottom: 2px solid var(--line); font-size: 14px; } .vl td { min-width: 110px; }
 .vlk { color: var(--accent); text-decoration: none; } .vlk:hover { text-decoration: underline; }
 .vcb { display: block; border: 0; background: none; padding: 0; text-align: left; color: var(--muted); cursor: pointer; font-size: 12.5px; } .vcb:hover { color: var(--accent); }
+
+/* Home groups, irregular verbs, live calls */
+.gh { margin: 18px 0 8px; font-size: 18px; scroll-margin-top: 60px; }
+.irr3 { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .irr3 span { background: var(--hi); border-radius: 10px; padding: 8px 14px; font-size: 20px; font-weight: 700; } .irr3 small { font-weight: 400; }
+.vex { margin-top: 3px; } #lin { flex: 1; min-width: 160px; }

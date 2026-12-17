@@ -131,7 +131,7 @@ let addVerbs;
     geraten verschwinden schwinden altern verrotten verdampfen verdunsten auftauen schrumpfen ansteigen entfallen entgleiten unterlaufen
     versiegen verebben verrohen versanden verpuffen verkümmern verwahrlosen veralten verjähren erstarren erschlaffen erlahmen abebben abflauen absacken
     aufblühen anschwellen ausufern kollabieren eskalieren abdriften versumpfen aufkeimen abstumpfen umschwenken straucheln flüchten abblitzen einkehren
-    bummeln tingeln ermatten dahinsiechen dahinschwinden anheimfallen entrinnen gerinnen einhergehen abschweifen erblassen durchsickern abklingen ausarten verstauben`);
+    bummeln tingeln ermatten dahinsiechen dahinschwinden anheimfallen entrinnen gerinnen einhergehen abschweifen erblassen durchsickern abklingen ausarten verstauben abbiegen`);
   const SEIN_ONLY = words('stoßen pendeln reifen'); // sein, but not for anstoßen, einpendeln …
   const HABEN = words('antreten befolgen verfolgen abtreten');
   const INTRANS = words(`arbeiten warten schlafen lachen weinen leben wohnen helfen danken gehören gefallen gratulieren antworten zweifeln verzichten teilnehmen zuhören
@@ -186,8 +186,9 @@ let addVerbs;
     if (c.insep) return 'haben';
     return c.aux || 'haben';
   }
-  // verbs that only occur in the verb + preposition list
-  const MORE = [['gereichen', 'to redound to, to bring (honour)'], ['fußen', 'to be based on'], ['trachten', 'to strive, to seek']].map(([word, en]) => ({ pos: 'v', word, en, level: 'C2' }));
+  // verbs that only occur in the verb + preposition list or in the trainer for irregular verbs
+  const MORE = [['gereichen', 'to redound to, to bring (honour)'], ['fußen', 'to be based on'], ['trachten', 'to strive, to seek']].map(([word, en]) => ({ pos: 'v', word, en, level: 'C2' }))
+    .concat(lines(window.IRR_RAW || '').filter(l => l[0] !== '#').map(l => l.split('|')).map(([word, level, en]) => ({ pos: 'v', word, en, level })));
   addVerbs = (list, out) => { for (const it of list) {
     if (it.pos !== 'v') continue;
     let w = it.word.trim(), refl = false;
@@ -220,7 +221,8 @@ let addVerbs;
     if (!v.prat) delete v.prat;
     out.forEach(o => o.push(v));
   } };
-  addVerbs(VOCAB.concat(MORE), [VERBS_AUTO]);
+  addVerbs(VOCAB, [VERBS_AUTO]);
+  addVerbs(MORE.filter(x => !have.has('sich ' + x.word)), [VERBS_AUTO]);
 })();
 const ALLVERBS = VERBS.concat(VERBS_AUTO);
 // verbs of the job sectors (loaded after this file) get tables too; they have no CEFR level, B2 fits best

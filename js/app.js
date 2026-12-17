@@ -153,44 +153,63 @@ document.addEventListener('mousedown', e => {
   inp.value = inp.value.slice(0, s) + k.dataset.c + inp.value.slice(inp.selectionEnd ?? s); inp.focus(); inp.selectionStart = inp.selectionEnd = s + 1;
 });
 
-const MODULES = [
-  { id: 'dict', icon: '📖', t: 'Wörterbuch', d: 'Nachschlagen statt üben: Bedeutung, Beispiele, Synonyme, Konjugation' },
-  { id: 'place', icon: '🧭', t: 'Einstufungstest', d: 'Welches Niveau habe ich? Adaptiver Test, ca. 10–30 Fragen' },
-  { id: 'exam', icon: '📝', t: 'Prüfungssimulation', d: 'Modelltest A1–C2: Lesen, Hören, Grammatik, Wortschatz – mit Zeitlimit' },
-  { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
-  { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
-  { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
-  { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
-  { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
-  { id: 'pairs', icon: '♊', t: 'Wortpaare', d: 'nach und nach, Schritt für Schritt, Tür an Tür, klipp und klar … feste Zwillingsformeln' },
-  { id: 'read', icon: '📰', t: 'Lesen', d: 'Texte A1–C2: Wort antippen → Bedeutung, dann Verständnisfragen' },
-  { id: 'ant', icon: '↔️', t: 'Gegensätze', d: 'groß ↔ klein, kaufen ↔ verkaufen, Anfang ↔ Ende, immer ↔ nie – Gegenteile A1–C2' },
-  { id: 'int', icon: '💥', t: 'Verstärker', d: 'völlig erledigt, total begeistert, traumhaft schön, todmüde – welcher Verstärker passt wozu' },
-  { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
-  { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
-  { id: 'tel', icon: '📞', t: 'Telefonate', d: 'Telefongespräche hören, Text läuft mit – plus Namen, Nummern und Termine verstehen' },
-  { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
-  { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
-  { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akkusativ, Dativ, Wechsel, Genitiv – und nach Bedeutung: Zeit, Ort, Grund, Zweck …' },
-  { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
-  { id: 'nvv', icon: '🤝', t: 'Nomen-Verb-Verbindungen', d: 'eine Entscheidung treffen, in Frage kommen, zur Verfügung stehen …' },
-  { id: 'rede', icon: '💬', t: 'Redemittel', d: 'Fertige Sätze: Meinung, Bitten, Telefon, E-Mail, Beschwerde, Präsentation' },
-  { id: 'verw', icon: '🪤', t: 'Verwechslungswörter & falsche Freunde', d: 'kennen / wissen, als / wenn – und „bekommen“ ist nicht „become“' },
-  { id: 'part', icon: '🌶️', t: 'Modalpartikeln', d: 'doch, mal, ja, denn, halt, wohl … – damit Deutsch natürlich klingt' },
-  { id: 'wb', icon: '🧱', t: 'Wortbildung', d: 'frei → Freiheit, essen → essbar, lange Wörter zerlegen' },
-  { id: 'aus', icon: '👄', t: 'Aussprache', d: 'Miete / Mitte, schon / schön: Laute hören, Wortakzent, nachsprechen' },
-  { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
-  { id: 'gram', icon: '📘', t: 'Grammatik-Kurs A1–C2', d: 'Lektionen mit Erklärung, Übungen und Tests – plus Abschlusstest pro Niveau' },
-  { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
-  { id: 'ai', icon: '🤖', t: 'KI-Tutor', d: 'Frei schreiben oder sprechen → Korrektur mit Erklärung (Internet + eigener API-Schlüssel)' },
-  { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
-  { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
-  { id: 'table', icon: '📋', t: 'Verben: Liste & Tabellen', d: 'Alle Verben mit Präteritum, Perfekt und Englisch, nach Kategorie filtern – plus Konjugationstabellen' },
-  { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an A1, A2, B1 … C2?' },
-  { id: 'backup', icon: '💾', t: 'Sicherung', d: 'Fortschritt sichern und auf ein anderes Gerät übertragen' },
+// Home screen: modules by group
+const MODULE_GROUPS = [
+  { name: '📚 Wörter', items: [
+    { id: 'vocab', icon: '📚', t: 'Wortschatz', d: 'Nomen, Verben, Adjektive, Adverbien – gemischte Übungen' },
+    { id: 'fav', icon: '⭐', t: 'Merkliste', d: 'Deine markierten Wörter gezielt üben' },
+    { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
+    { id: 'syn', icon: '🔁', t: 'Synonyme', d: 'Gleiche Bedeutung, andere Wörter – formell, umgangssprachlich, feine Unterschiede' },
+    { id: 'ant', icon: '↔️', t: 'Gegensätze', d: 'groß ↔ klein, kaufen ↔ verkaufen, Anfang ↔ Ende, immer ↔ nie – Gegenteile A1–C2' },
+    { id: 'pairs', icon: '♊', t: 'Wortpaare', d: 'nach und nach, Schritt für Schritt, Tür an Tür, klipp und klar … feste Zwillingsformeln' },
+    { id: 'int', icon: '💥', t: 'Verstärker', d: 'völlig erledigt, total begeistert, traumhaft schön, todmüde – welcher Verstärker passt wozu' },
+    { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
+    { id: 'verw', icon: '🪤', t: 'Verwechslungswörter & falsche Freunde', d: 'kennen / wissen, als / wenn – und „bekommen“ ist nicht „become“' },
+    { id: 'wb', icon: '🧱', t: 'Wortbildung', d: 'frei → Freiheit, essen → essbar, lange Wörter zerlegen' },
+    { id: 'it', icon: '💼', t: 'Beruf & Branchen', d: 'IT, Gesundheit, Finanzen, Recht, Handel, Technik, Gastro, Logistik, Bau … – Fachwörter, Dialoge, sprechen' },
+  ] },
+  { name: '🏃 Verben', items: [
+    { id: 'table', icon: '📋', t: 'Verben: Liste & Tabellen', d: 'Alle Verben mit Präteritum, Perfekt und Englisch, nach Kategorie filtern – plus Konjugationstabellen' },
+    { id: 'irr', icon: '💪', t: 'Unregelmäßige Verben', d: 'singen – sang – gesungen: jeden Tag ein paar, nach Klang sortiert' },
+    { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
+    { id: 'fam', icon: '🌳', t: 'Verbfamilien', d: 'stellen → bestellen, verstellen, vorstellen … alle Präfixverben mit Bedeutungen' },
+    { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
+    { id: 'nvv', icon: '🤝', t: 'Nomen-Verb-Verbindungen', d: 'eine Entscheidung treffen, in Frage kommen, zur Verfügung stehen …' },
+  ] },
+  { name: '🧩 Grammatik', items: [
+    { id: 'gram', icon: '📘', t: 'Grammatik-Kurs A1–C2', d: 'Lektionen mit Erklärung, Übungen und Tests – plus Abschlusstest pro Niveau' },
+    { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
+    { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akkusativ, Dativ, Wechsel, Genitiv – und nach Bedeutung: Zeit, Ort, Grund, Zweck …' },
+    { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
+    { id: 'part', icon: '🌶️', t: 'Modalpartikeln', d: 'doch, mal, ja, denn, halt, wohl … – damit Deutsch natürlich klingt' },
+  ] },
+  { name: '🎧 Hören & Sprechen', items: [
+    { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
+    { id: 'tel', icon: '📞', t: 'Telefonate', d: 'Telefongespräche hören, Text läuft mit – oder selbst anrufen: die andere Seite reagiert' },
+    { id: 'aus', icon: '👄', t: 'Aussprache', d: 'Miete / Mitte, schon / schön: Laute hören, Wortakzent, nachsprechen' },
+    { id: 'rede', icon: '💬', t: 'Redemittel', d: 'Fertige Sätze: Meinung, Bitten, Telefon, E-Mail, Beschwerde, Präsentation' },
+  ] },
+  { name: '✍️ Lesen & Schreiben', items: [
+    { id: 'read', icon: '📰', t: 'Lesen', d: 'Texte A1–C2: Wort antippen → Bedeutung, dann Verständnisfragen' },
+    { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
+    { id: 'ai', icon: '🤖', t: 'KI-Tutor', d: 'Frei schreiben oder sprechen → Korrektur mit Erklärung (Internet + eigener API-Schlüssel)' },
+  ] },
+  { name: '📈 Wiederholen & Fortschritt', items: [
+    { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
+    { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an A1, A2, B1 … C2?' },
+    { id: 'place', icon: '🧭', t: 'Einstufungstest', d: 'Welches Niveau habe ich? Adaptiver Test, ca. 10–30 Fragen' },
+    { id: 'exam', icon: '📝', t: 'Prüfungssimulation', d: 'Modelltest A1–C2: Lesen, Hören, Grammatik, Wortschatz – mit Zeitlimit' },
+    { id: 'dict', icon: '📖', t: 'Wörterbuch', d: 'Nachschlagen statt üben: Bedeutung, Beispiele, Synonyme, Konjugation' },
+    { id: 'backup', icon: '💾', t: 'Sicherung', d: 'Fortschritt sichern und auf ein anderes Gerät übertragen' },
+  ] },
 ];
+const MODULES = MODULE_GROUPS.flatMap(g => g.items);
+const tileHtml = m => `<button class="tile" data-m="${m.id}"><span class="ic">${m.icon}</span><b>${m.t}</b><span>${m.d}</span></button>`;
+// the four modules opened most often (once at least three different ones were used)
+const topModules = () => { const u = store.get('use', {}), l = MODULES.filter(m => u[m.id]).sort((a, b) => u[b.id] - u[a.id]); return l.length < 3 ? [] : l.slice(0, 4); };
 
 function home() {
+  const top = topModules();
   setTimeout(() => { const b = document.getElementById('installBtn'); if (b) b.onclick = async () => { const e = window.__installEvt; window.__installEvt = null; e.prompt(); await e.userChoice; home(); }; }, 0);
   view(`
   <section class="card dsearch"><input id="homeQ" placeholder="📖 Wörterbuch – Wort nachschlagen (deutsch oder englisch) …" autocomplete="off" spellcheck="false"></section>
@@ -201,7 +220,9 @@ function home() {
     <p class="muted small">Mehrere Stufen kombinierbar – alle Übungen und der Tagesplan nutzen diese Niveaus.</p>
   </section>
   ${window.__installEvt ? `<section class="card"><button class="btn primary" id="installBtn">📲 Als App installieren</button> <span class="muted small">Eigenes Symbol auf dem Startbildschirm, funktioniert auch offline.</span></section>` : ''}
-  <section class="grid">${MODULES.map(m => `<button class="tile" data-m="${m.id}"><span class="ic">${m.icon}</span><b>${m.t}</b><span>${m.d}</span></button>`).join('')}</section>
+  <nav class="chips small" id="jump">${MODULE_GROUPS.map((g, i) => `<button class="chip" data-g="${i}">${g.name}</button>`).join('')}</nav>
+  ${top.length ? `<h2 class="gh">⚡ Oft benutzt</h2><section class="grid">${top.map(tileHtml).join('')}</section>` : ''}
+  ${MODULE_GROUPS.map((g, i) => `<h2 class="gh" id="mg${i}">${g.name}</h2><section class="grid">${g.items.map(tileHtml).join('')}</section>`).join('')}
   <section class="card">
     <h2>🔊 Audio & Einstellungen</h2>
     <div class="set">
@@ -225,7 +246,8 @@ function home() {
     if (!S.levels.length) S.levels = [l];
     S.levels.sort(); saveS(); home();
   });
-  $$('.tile').forEach(t => t.onclick = () => go(t.dataset.m));
+  $$('.tile').forEach(t => t.onclick = () => { const u = store.get('use', {}), m = t.dataset.m; u[m] = (u[m] || 0) + 1; store.set('use', u); go(m); });
+  $$('#jump .chip').forEach(b => b.onclick = () => $('#mg' + b.dataset.g).scrollIntoView({ behavior: 'smooth' }));
   $('#daily').onclick = dailyStart;
   $('#repl').onclick = e => { e.preventDefault(); reportsView(); };
   $('#ail').onclick = e => { e.preventDefault(); aiSettings(); };
@@ -233,7 +255,7 @@ function home() {
   $('#npd').onchange = e => { S.newPerDay = +e.target.value; saveS(); home(); };
   if ($('#bkl')) $('#bkl').onclick = e => { e.preventDefault(); backupView(); };
   $('#homeQ').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) dictView(e.target.value); };
-  const ft = $('.tile[data-m="fav"] b'); if (ft) ft.textContent = `Merkliste (${FAV.size})`;
+  $$('.tile[data-m="fav"] b').forEach(ft => ft.textContent = `Merkliste (${FAV.size})`);
   fillVoices($('#voiceSel'));
   $('#voiceSel').onchange = e => { S.voice = e.target.value; saveS(); A.say('Hallo! So klingt diese Stimme.'); };
   $('#rate').oninput = e => { S.rate = +e.target.value; $('#rateV').textContent = S.rate.toFixed(2) + '×'; saveS(); };
@@ -256,7 +278,7 @@ function fillVoices(sel) {
 function go(m) {
   if (CO[m]) return coMenu(m);
   ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
-     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbList, stats: stats })[m]();
+     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbList, irr: irrMenu, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
   view(`<section class="card"><h2>${title}</h2><p class="muted">${intro} <span class="lvbadge">${S.levels.join(' + ')}</span></p>${extraHtml}
@@ -1813,6 +1835,104 @@ document.addEventListener('click', e => {
   const note = prompt('Was ist falsch? (z.B. „Partizip heißt …“)', ''); if (note === null) return;
   addReport({ where: 'Verbtabelle', key: v.id, task: v.inf, text: `${G.conjugate(v, 'praes').forms[2]} · ${G.conjugate(v, 'praet').forms[2]} · ${G.conjugate(v, 'perf').forms[2]}`, note });
 });
+// ================= Unregelmäßige Verben: trainer by sound pattern (data in js/verbs_irregular.js) =================
+let _irr = null;
+const IRR_NEW = 6; // new verbs per day
+function IRR() {
+  if (_irr) return _irr;
+  const groups = [], items = []; let g = null;
+  const plain = s => s.replace(/[[\]]/g, '');
+  for (const l of window.IRR_RAW.split('\n').map(x => x.trim()).filter(Boolean)) {
+    const f = l.replace(/^#\s*/, '').split('|');
+    if (l[0] === '#') { g = { key: f[0].trim(), name: f[1], tip: f[2], items: [] }; groups.push(g); continue; }
+    const [w, level, en, pr, pe, peEn, own] = f, v = G.ALLVERBS.find(x => x.inf === w) || G.ALLVERBS.find(x => x.inf === 'sich ' + w); if (!v) continue;
+    const o = own && own.split(','); // forms that differ from the verb table: er-form, Präteritum, Partizip, Hilfsverb
+    const praet = o ? o[1] : G.conjugate(v, 'praet').forms[2].replace(/ sich\b/, '');
+    const x = { id: 'iv:' + w, w, de: v.inf, en, level, g, v, er: o ? o[0] : G.conjugate(v, 'praes').forms[2], praet, part: o ? o[2] : v.part, pr, pe, peEn, exPlain: plain(pe), prPlain: plain(pr) };
+    x.aux = o ? o[3] : v.aux; x.perf = (x.aux === 'sein' ? 'ist ' : 'hat ') + (v.refl ? 'sich ' : '') + x.part; x.chant = `${x.w}, ${x.praet}, ${x.part}`;
+    g.items.push(x); items.push(x);
+  }
+  _irr = { groups, items };
+  return _irr;
+}
+const irrRow = x => `<tr><td><b>${esc(x.de)}</b> ${spk(x.chant)}<div class="muted small">er/sie ${esc(x.er)}</div></td><td>${esc(x.praet)}</td><td>${esc(x.perf).replace(esc(x.part), `<b>${esc(x.part)}</b>`)}</td><td>${esc(x.en)}</td><td>${irrState(x)}</td></tr>`;
+const irrState = x => { const p = P[x.id]; return !p ? (LEARNED.has(x.id) ? '🔵' : '⚪') : p.b >= 3 ? '🟢' : p.b ? '🟡' : '🔴'; };
+const irrCard = x => `<div class="lcard"><div class="lword"><b>${esc(x.de)}</b> ${spk(x.w)}</div><div class="den">${esc(x.en)} <span class="lvbadge">${x.level}</span></div>
+  <div class="irr3"><span>${esc(x.w)}</span><span>${esc(x.praet)}</span><span><small>${x.aux === 'sein' ? 'ist' : 'hat'}</small> ${esc(x.part)}</span></div>
+  <p>${hl(x.pr)} ${spk(x.prPlain)}</p><p>${hl(x.pe)} ${spk(x.exPlain)}<br><span class="en">${esc(x.peEn)}</span></p>
+  <p class="note small"><b>${esc(x.g.name)}</b> – ${esc(x.g.tip)}<br>Auch so: ${x.g.items.filter(y => y !== x).slice(0, 5).map(y => esc(y.chant.replace(/, /g, ' – '))).join(' · ') || '–'}</p></div>`;
+const hl = s => esc(s).replace(/\[([^\]]+)\]/g, '<b>$1</b>');
+// plausible wrong forms: other vowels in the same place, and the regular form
+function irrWrong(x, which) {
+  const sep = x.v.prefix, base = x.v.base;
+  if (which === 'praet') {
+    const form = x.praet.split(' ')[0], tail = x.praet.slice(form.length); let i = 0; while (i < form.length && form[i] === base[i] && !/[aeiouäöü]/.test(form[i])) i++;
+    const vow = form.slice(i).match(/ie|ei|au|[aeiouäöü]/i), at = vow ? i + vow.index : 0, len = vow ? vow[0].length : 0;
+    const alts = ['a', 'o', 'u', 'ie', 'i'].filter(a => a !== (vow ? vow[0] : '')).map(a => form.slice(0, at) + a + form.slice(at + len) + tail);
+    return [base.replace(/e?n$/, '') + 'te' + tail, ...shuffle(alts)];
+  }
+  const p = x.part, cut = sep && p.startsWith(sep) ? sep.length : 0, head = p.slice(0, cut), core = p.slice(cut), ge = core.startsWith('ge') && !base.startsWith('ge') ? 'ge' : '';
+  const body = core.slice(ge.length), m = body.replace(/^(be|ver|ent|emp|er|zer|unter)(?=.*[aeiouäöü].*[aeiouäöü])/, s => ' '.repeat(s.length)).match(/ie|ei|au|[aeiouäöü]/), at = m ? m.index : 0, len = m ? m[0].length : 0;
+  const alts = ['a', 'o', 'u', 'ie', 'i', 'e'].filter(a => a !== (m ? m[0] : '')).map(a => head + ge + body.slice(0, at) + a + body.slice(at + len));
+  return [head + ge + base.replace(/e?n$/, '') + 't', ...shuffle(alts)];
+}
+const IRR_BOTH_AUX = /^(fahren|fliegen|ziehen|umziehen|treten|stoßen|reißen|brechen|verderben|hängen|fließen|schmelzen|weichen|biegen|abbiegen|reiten|springen|treiben|schwimmen|laufen|liegen|sitzen|stehen|erschrecken|unterhalten)$/;
+function irrQ(x, kind) {
+  const b = P[x.id] ? P[x.id].b : 0;
+  kind = kind || rnd(b === 0 ? ['mcP', 'mcF', 'hear'] : b < 3 ? ['gapP', 'gapF', 'mcF', 'aux'] : ['forms', 'forms', 'gapF', 'gapP']);
+  if (kind === 'aux' && IRR_BOTH_AUX.test(x.w)) kind = 'gapF';
+  const base = { key: x.id, level: x.level, sum: `<b>${esc(x.w)}</b> – ${esc(x.praet)} – ${esc(x.perf)}`, sumSay: x.chant, sayAfter: x.chant,
+    reveal: `<div class="winfo"><div class="irr3"><span>${esc(x.w)}</span><span>${esc(x.praet)}</span><span><small>${x.aux === 'sein' ? 'ist' : 'hat'}</small> ${esc(x.part)}</span></div><p>${hl(x.pr)}</p><p>${hl(x.pe)} <span class="en">${esc(x.peEn)}</span></p><p class="muted small">${esc(x.g.name)} – ${esc(x.g.tip)}</p></div>` };
+  const big = (t, sub) => `<div class="big">${esc(t)}</div><div class="sub">${esc(sub)}</div>`;
+  const gap = s => `<div class="sent">${esc(s).replace(/\[[^\]]+\]/, '<span class="gap">_____</span>')}</div><div class="sub">${esc(x.w)} – ${esc(x.en)}</div>`;
+  const word = s => s.match(/\[([^\]]+)\]/)[1];
+  if (kind === 'mcP') return Object.assign(base, { kind: 'mc', head: 'Präteritum: Welche Form stimmt?', prompt: big(x.w, x.en) + '<div class="tags"><span class="tag">er/sie …</span></div>', answer: x.praet, options: distinct(x.praet, irrWrong(x, 'praet')) });
+  if (kind === 'mcF') return Object.assign(base, { kind: 'mc', head: 'Perfekt: Welches Partizip stimmt?', prompt: big(x.w, x.en) + `<div class="tags"><span class="tag">er/sie ${x.aux === 'sein' ? 'ist' : 'hat'} …</span></div>`, answer: x.part, options: distinct(x.part, irrWrong(x, 'part')) });
+  if (kind === 'hear') return Object.assign(base, { kind: 'mc', head: '🎧 Von welchem Verb kommt diese Form?', play: x.prPlain, prompt: `<div class="sent"><span class="hid">${esc(x.prPlain)}</span></div>`, answer: x.w, options: distinct(x.w, shuffle(x.g.items.length > 4 ? x.g.items : IRR().items).filter(y => y !== x && !y.w.endsWith(x.w) && !x.w.endsWith(y.w)).map(y => y.w)) });
+  if (kind === 'aux') return Object.assign(base, { kind: 'mc', head: 'Perfekt mit „haben“ oder „sein“?', prompt: big(`er/sie … ${x.part}`, `${x.w} – ${x.en}`), answer: x.aux === 'sein' ? 'ist' : 'hat', options: ['hat', 'ist'] });
+  if (kind === 'gapP') return Object.assign(base, { kind: 'type', head: 'Setze das Verb ins Präteritum', prompt: gap(x.pr), accept: [word(x.pr)], ph: 'Präteritum …' });
+  if (kind === 'gapF') return Object.assign(base, { kind: 'type', head: 'Setze das Partizip ein', prompt: gap(x.pe) + `<div class="en">${esc(x.peEn)}</div>`, accept: [word(x.pe)], ph: 'Partizip II …' });
+  const clean = s => norm(s).split(' ').filter(y => y && !/^(hat|ist|sich|er|sie|es|und)$/.test(y)).join(' '), want = clean(x.praet + ' ' + x.part);
+  return Object.assign(base, { kind: 'type', head: 'Schreib Präteritum und Partizip', prompt: big(`${x.w} – … – …`, x.en), accept: [`${x.praet} – ${x.part}`], ph: 'z. B. sang gesungen', checkFn: s => clean(s.replace(/[–—,;/-]/g, ' ')) === want });
+}
+const irrDue = () => IRR().items.filter(x => P[x.id] ? P[x.id].d <= Date.now() : LEARNED.has(x.id));
+const irrToday = () => { const d = store.get('irrDay', {}); return d.d === todayKey() ? d.ids : []; };
+function irrNext() { // next new verbs: finish one pattern before the next, easier levels first
+  const left = Math.max(0, IRR_NEW - irrToday().length), top = S.levels[S.levels.length - 1];
+  const fresh = IRR().items.filter(x => !P[x.id] && !LEARNED.has(x.id)), fit = fresh.filter(x => x.level <= top), pool = fit.length ? fit : fresh, out = [];
+  for (const l of G.LEVELS) for (const g of IRR().groups) for (const x of g.items) if (x.level === l && pool.includes(x) && out.length < left) out.push(x);
+  return out;
+}
+function irrStart() {
+  const fresh = irrNext(), quiz = items => { const f = () => run('Unregelmäßige Verben', shuffle(items).slice(0, 30).map(x => irrQ(x)), irrStart); f(); };
+  if (fresh.length) {
+    learnSession('Unregelmäßige Verben', () => fresh, { card: irrCard, say: x => [x.chant, x.prPlain, x.exPlain], test: items => {
+      store.set('irrDay', { d: todayKey(), ids: [...new Set(irrToday().concat(items.map(x => x.id)))] }); quiz([...new Set(items.concat(irrDue()))]); } });
+  } else if (irrDue().length) quiz(irrDue());
+  else { irrMenu(); toast('✅ Für heute fertig! Morgen kommen neue Verben. Du kannst jederzeit ein Muster frei üben.'); }
+}
+function irrMenu() {
+  const I = IRR(), sure = I.items.filter(x => P[x.id] && P[x.id].b >= 3).length, due = irrDue().length, fresh = irrNext().length;
+  const free = (title, items, kind) => () => { const f = () => run(title, pickN(items, S.len).map(x => irrQ(x, kind)), f); f(); };
+  menu('💪 Unregelmäßige Verben', `Die ${I.items.length} wichtigsten unregelmäßigen Verben in ${I.groups.length} Gruppen mit gleichem Klang – laut mitsprechen hilft! Was falsch war, kommt sofort wieder, was sitzt, immer seltener.`, [
+    { t: '▶ Heute üben', d: `${fresh} neue Verben · ${due} zum Wiederholen`, f: irrStart },
+    { t: '✍️ Alle drei Formen schreiben', d: 'singen → sang, gesungen', f: free('Alle drei Formen', I.items, 'forms') },
+    { t: '🎯 Sätze ergänzen', d: 'Präteritum und Perfekt im Satz', f: () => { const f = () => run('Sätze ergänzen', pickN(I.items, S.len).map(x => irrQ(x, rnd(['gapP', 'gapF']))), f); f(); } },
+    { t: '🤔 haben oder sein?', d: 'er ist gelaufen, er hat geschlafen', f: free('haben oder sein?', I.items.filter(x => !IRR_BOTH_AUX.test(x.w)), 'aux') },
+    { h: '🎵 Gruppen mit gleichem Klang' },
+    ...I.groups.map(g => ({ t: esc(g.name), d: `${g.items.slice(0, 2).map(x => esc(x.chant.replace(/, /g, ' – '))).join(' · ')} <br>${g.items.filter(x => P[x.id] && P[x.id].b >= 3).length} / ${g.items.length} sicher`, f: () => irrGroup(g) })),
+  ], `<div class="goalbar"><div style="width:${sure / I.items.length * 100}%"></div></div><p class="small">🟢 ${sure} / ${I.items.length} Verben sitzen</p>`);
+}
+function irrGroup(g) {
+  view(`<section class="card"><h2>🎵 ${esc(g.name)}</h2><p class="muted">${esc(g.tip)}</p>
+    <div class="actions"><button class="btn primary" id="il">📖 Lernen</button><button class="btn" id="iq">🎯 Üben</button><button class="btn" id="ia">🔊 Alle anhören und mitsprechen</button><button class="btn ghost" id="b">← Zurück</button></div>
+    <div class="vlw"><table class="wl vl"><thead><tr><th>Infinitiv</th><th>Präteritum</th><th>Perfekt</th><th>English</th><th></th></tr></thead><tbody>${g.items.map(irrRow).join('')}</tbody></table></div>
+    <p class="muted small">⚪ neu · 🔵 angesehen · 🔴 schwierig · 🟡 in Arbeit · 🟢 sicher</p></section>`);
+  const quiz = () => run(g.name, shuffle(g.items).map(x => irrQ(x)), quiz);
+  $('#il').onclick = () => learnSession(g.name, () => g.items, { card: irrCard, say: x => [x.chant, x.prPlain, x.exPlain], test: quiz });
+  $('#iq').onclick = quiz; $('#ia').onclick = () => A.queue(g.items.map(x => x.chant), { gap: 1500 }); $('#b').onclick = irrMenu;
+}
+
 // All verbs in one list: infinitive, Präteritum, Perfekt, English; filter by category, type and level
 let _vl = null;
 function VLIST() {
@@ -1829,13 +1949,20 @@ function VLIST() {
     return { v, inf: v.inf, er: pr[2], praet: pt[2], pl: pt[5], perf: G.conjugate(v, 'perf').forms[2], part: v.part, en: v.en, level: v.level, cats: [...(of[bare] || [])],
       t: { reg: weak, irr: !weak, sep: !!v.prefix, refl: v.refl, sein: v.aux === 'sein', modal } };
   });
-  const voc = {}; G.VOCAB.forEach(x => { if (x.pos === 'v') voc[x.word] = x; });
+  const voc = {}, ex = {}, put = (w, de, en) => { if (de && !ex[w]) ex[w] = { de, en }; };
+  G.VOCAB.forEach(x => { if (x.pos === 'v') { voc[x.word] = x; put(x.word, x.exPlain, x.exEn); } });
+  window.VERB_EX_RAW.split('\n').filter(Boolean).forEach(l => put(...l.split('|')));
+  IRR().items.forEach(x => { put(x.de, x.exPlain, x.peEn); });
+  window.IT.vocab.forEach(x => { if (x.pos === 'v') put(x.word, x.exPlain, x.exEn); });
+  G.VOCAB.forEach(x => { if (x.pos === 'v') put(x.word.replace(/ (an|auf|aus|für|mit|nach|über|um|von|vor|zu|als|in|gegen|bei|unter)$/, ''), x.exPlain, x.exEn); });
   window.VERB_PHRASES_RAW.split('\n').map(x => x.trim()).filter(Boolean).forEach(l => { const [inf, praet, pl, perf, cat] = l.split('|'), x = voc[inf]; if (x) rows.push({ inf, praet, pl, perf, en: x.en, level: x.level, cats: [cat], t: { phr: true, refl: /^sich /.test(inf), sein: /^ist /.test(perf) } }); });
+  rows.forEach(x => x.ex = ex[x.inf]);
   rows.forEach(x => x.key = norm([x.inf, x.praet, x.pl, x.perf, x.er || '', x.en].join(' ')));
   const sk = x => x.inf.replace(/^sich (nicht )?/, ''); rows.sort((a, b) => sk(a).localeCompare(sk(b), 'de') || a.inf.length - b.inf.length);
   _vl = { cats, rows };
   return _vl;
 }
+const exOf = inf => { const x = VLIST().rows.find(y => y.inf === inf); return x && x.ex ? `<p>${esc(x.ex.de)} ${spk(x.ex.de)} <span class="en">${esc(x.ex.en)}</span></p>` : ''; };
 const VTYPES = [['', 'Alle Arten'], ['reg', 'regelmäßig (machte, gemacht)'], ['irr', 'unregelmäßig (ging, gegangen)'], ['sep', 'trennbar (rief an)'], ['refl', 'reflexiv (sich …)'], ['sein', 'Perfekt mit „sein“'], ['modal', 'Modalverben'], ['phr', 'mehrere Wörter / mit Präposition']];
 const VF = { cat: '', type: '', lv: '', q: '' }; // filters stay while the app is open
 const verbTabs = on => `<div class="chips"><button class="chip ${on === 'l' ? 'on' : ''}" id="vtL">📃 Alle Verben (Liste)</button><button class="chip ${on === 't' ? 'on' : ''}" id="vtT">📋 Konjugationstabellen</button></div>`;
@@ -1850,27 +1977,35 @@ function verbList() {
       <select id="vy" aria-label="Art">${VTYPES.map(([v, t]) => o(v, t, VF.type)).join('')}</select>
       <select id="vv" aria-label="Niveau">${o('', 'Alle Niveaus', VF.lv)}${o('mine', `Meine Niveaus (${S.levels.join('+')})`, VF.lv)}${G.LEVELS.map(l => o(l, l, VF.lv)).join('')}</select></div>
     <div class="set"><b id="vn"></b><button class="btn" id="vp">✍️ Diese Verben üben</button><button class="btn ghost" id="vr">Filter zurücksetzen</button>
-      <label class="ck" style="width:auto"><input type="checkbox" id="vh"> Formen verdecken (zum Abfragen, Klick = zeigen)</label></div>
-    <div class="vlw"><table class="wl vl"><thead><tr><th>Infinitiv</th><th>Präteritum</th><th>Perfekt</th><th>English</th><th>Kategorie</th></tr></thead><tbody id="vb"></tbody></table></div></section>`);
+      <label class="ck" style="width:auto"><input type="checkbox" id="vh"> Formen verdecken (zum Abfragen, Klick = zeigen)</label>
+      <label class="ck" style="width:auto"><input type="checkbox" id="ve" ${store.get('vlEx', true) ? 'checked' : ''}> Beispielsätze</label></div>
+    <div class="vlw"><table class="wl vl"><thead><tr><th>Infinitiv</th><th>Präteritum</th><th>Perfekt</th><th>English & Beispiel</th><th>Kategorie</th></tr></thead><tbody id="vb"></tbody></table></div><button class="btn" id="vmore" hidden></button></section>`);
   bindVerbTabs();
   const name = {}; L.cats.forEach(c => name[c.k] = c.n);
-  let rows = [];
+  let rows = [], shown = 0;
   const draw = () => {
     const q = norm(VF.q);
     rows = L.rows.filter(x => (!VF.cat || x.cats.includes(VF.cat)) && (!VF.type || x.t[VF.type]) && (!VF.lv || (VF.lv === 'mine' ? inLv(x) : x.level === VF.lv)) && (!q || x.key.includes(q)));
     $('#vn').textContent = rows.length + (rows.length === 1 ? ' Verb' : ' Verben'); $('#vp').disabled = !rows.some(x => x.v);
-    const cl = $('#vh').checked ? ' hid' : '';
-    $('#vb').innerHTML = rows.map(x => `<tr><td>${x.v ? `<a href="#" class="vlk" data-v="${esc(x.inf)}"><b>${esc(x.inf)}</b></a>` : `<b>${esc(x.inf)}</b>`} ${spk([x.inf, x.praet, x.perf].join(', ').replace(/…/g, ''))} <span class="lvbadge">${x.level}</span>${x.er ? `<div class="muted small">er/sie ${esc(x.er)}</div>` : ''}</td>
-      <td><span class="vf${cl}">${esc(x.praet)}</span><div class="muted small"><span class="vf${cl}">sie ${esc(x.pl)}</span></div></td><td><span class="vf${cl}">${x.part ? esc(x.perf).replace(esc(x.part), `<b>${esc(x.part)}</b>`) : esc(x.perf)}</span></td>
-      <td>${esc(x.en)}</td><td class="small muted">${x.cats.map(c => `<button class="vcb" data-c="${c}">${name[c]}</button>`).join('')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Keine Verben gefunden – ändere die Filter.</td></tr>';
+    $('#vb').innerHTML = ''; shown = 0; more();
   };
+  // 2300 rows at once are slow: add them in steps while scrolling
+  const more = () => {
+    const cl = $('#vh').checked ? ' hid' : '', sx = $('#ve').checked, part = rows.slice(shown, shown + 120);
+    $('#vb').insertAdjacentHTML('beforeend', part.map(x => `<tr><td>${x.v ? `<a href="#" class="vlk" data-v="${esc(x.inf)}"><b>${esc(x.inf)}</b></a>` : `<b>${esc(x.inf)}</b>`} ${spk([x.inf, x.praet, x.perf].join(', ').replace(/…/g, ''))} <span class="lvbadge">${x.level}</span>${x.er ? `<div class="muted small">er/sie ${esc(x.er)}</div>` : ''}</td>
+      <td><span class="vf${cl}">${esc(x.praet)}</span><div class="muted small"><span class="vf${cl}">sie ${esc(x.pl)}</span></div></td><td><span class="vf${cl}">${x.part ? esc(x.perf).replace(esc(x.part), `<b>${esc(x.part)}</b>`) : esc(x.perf)}</span></td>
+      <td>${esc(x.en)}${sx && x.ex ? `<div class="small vex">${esc(x.ex.de)} ${spk(x.ex.de)}<div class="muted">${esc(x.ex.en)}</div></div>` : ''}</td><td class="small muted">${x.cats.map(c => `<button class="vcb" data-c="${c}">${name[c]}</button>`).join('')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Keine Verben gefunden – ändere die Filter.</td></tr>');
+    shown += part.length; $('#vmore').hidden = shown >= rows.length; $('#vmore').textContent = `Weitere Verben anzeigen (${rows.length - shown})`;
+  };
+  $('#vmore').onclick = () => more();
+  if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (!$('#vmore')) io.disconnect(); else if (es.some(e => e.isIntersecting) && !$('#vmore').hidden) more(); }, { rootMargin: '1500px' }); io.observe($('#vmore')); }
   $('#vb').onclick = e => {
     const a = e.target.closest('.vlk'), c = e.target.closest('.vcb');
     if (a) { e.preventDefault(); verbTables(a.dataset.v); } else if (c) { VF.cat = $('#vc').value = c.dataset.c; draw(); }
   };
   let tm = 0; $('#vq').oninput = e => { VF.q = e.target.value; clearTimeout(tm); tm = setTimeout(() => { if ($('#vb')) draw(); }, 150); };
   [['#vc', 'cat'], ['#vy', 'type'], ['#vv', 'lv']].forEach(([s, k]) => $(s).onchange = e => { VF[k] = e.target.value; draw(); });
-  $('#vh').onchange = draw;
+  $('#vh').onchange = draw; $('#ve').onchange = e => { store.set('vlEx', e.target.checked); draw(); };
   $('#vr').onclick = () => { Object.assign(VF, { cat: '', type: '', lv: '', q: '' }); verbList(); };
   $('#vp').onclick = () => { const vs = rows.filter(x => x.v).map(x => x.v), f = () => run('Präteritum & Perfekt', pickN(vs, S.len).map(v => conjQ(v, rnd(['praet', 'perf']), 'type')), f); f(); };
   draw();
@@ -1884,7 +2019,7 @@ function verbTables(open) {
   const showV = inf => {
     inf = inf.trim();
     const v = G.ALLVERBS.find(x => x.inf === inf) || G.ALLVERBS.find(x => x.inf.replace(/^sich /, '') === inf.replace(/^sich /, '')); if (!v) { if (inf) toast('Verb nicht gefunden.'); return; }
-    $('#vt').innerHTML = `<h3>${esc(v.inf)} – ${esc(v.en)} <span class="lvbadge">${v.level}</span></h3><p class="muted">Präteritum: ${esc(G.conjugate(v, 'praet').forms[2])} · Partizip II: ${esc(v.part)} · Hilfsverb: ${v.aux}</p>
+    $('#vt').innerHTML = `<h3>${esc(v.inf)} – ${esc(v.en)} <span class="lvbadge">${v.level}</span></h3><p class="muted">Präteritum: ${esc(G.conjugate(v, 'praet').forms[2])} · Partizip II: ${esc(v.part)} · Hilfsverb: ${v.aux}</p>${exOf(v.inf)}
       <div class="tables">${G.tensesFor(v).map(t => tenseTable(v, t)).join('')}</div>${autoNote(v)}`;
     A.say(v.inf); $('#vt').scrollIntoView({ behavior: 'smooth' });
   };
@@ -2521,7 +2656,7 @@ function TEL() {
     const f = l.replace(/^[#?!]\s*/, '').split('|').map(x => x.trim());
     if (l[0] === '#') {
       const sp = f.slice(4, 6).map(x => ({ n: x.replace(/:[mw]$/, ''), g: x.slice(-1) }));
-      d = { id: 'tel:' + f[0], title: f[0], level: f[1], cat: f[2], sit: f[3], sp, speakers: sp.map(x => x.n), lines: [], qs: [], notes: [] }; calls.push(d);
+      d = { id: 'tel:' + f[0], title: f[0], level: f[1], cat: f[2], sit: f[3], nat: f[6] === 'N', sp, speakers: sp.map(x => x.n), lines: [], qs: [], notes: [] }; calls.push(d);
     } else if (l[0] === '?') d.qs.push(f);
     else if (l[0] === '!') d.notes.push({ label: f[0], ok: f[1].split('/').map(x => x.trim()) });
     else {
@@ -2538,7 +2673,7 @@ function TEL() {
 }
 const TS = Object.assign({ text: 'de', rate: 1, rep: 1, pause: 400, line: 'off', next: false, lv: 'mine', cat: 'all' }, store.get('telSet', {}));
 const telSave = () => store.set('telSet', TS);
-const telPool = () => TEL().calls.filter(d => (TS.lv === 'mine' ? inLv(d) : TS.lv === 'all' || d.level === TS.lv) && (TS.cat === 'all' || d.cat === TS.cat));
+const telPool = () => TEL().calls.filter(d => (TS.lv === 'mine' ? inLv(d) : TS.lv === 'all' || d.level === TS.lv) && (TS.cat === 'all' || (TS.cat === 'nat' ? d.nat : d.cat === TS.cat)));
 // one voice per speaker, matching m/w as far as the installed voices allow
 const V_M = /conrad|killian|florian|stefan|jonas|bernd|christoph|kasper|klaus|ralf|markus|male(?!.*fe)/i, V_W = /katja|amala|seraphina|hedda|elke|gisela|klarissa|louisa|maja|tanja|anna|petra|vicki|marlene|google|female/i;
 function telVoices(d) {
@@ -2705,17 +2840,98 @@ function telDrillQ(kind) {
   const ans = fmt(t0, h, m);
   return mk(say, { kind: 'mc', head: '📅 Welcher Termin ist es?', answer: ans, options: distinct(ans, [fmt(shift(rnd([-7, 7, 10])), h, m), fmt(t0, m === 30 ? h + 1 : h, m === 30 ? 30 : m === 15 ? 45 : m === 45 ? 15 : 30), fmt(t0, h - 1, m), fmt(shift(1), h, m)]) });
 }
+// ---------- Live-Anrufe: the learner answers, the other side reacts (data in js/telefon/live.js) ----------
+let _live = null;
+function LIVE() {
+  if (_live) return _live;
+  _live = []; let c = null, u = null;
+  for (const l of window.LIVE_RAW.split('\n').map(x => x.trim()).filter(Boolean)) {
+    const f = l.replace(/^([#+=-]\s*|[AU]\|)/, '').split('|').map(x => x.trim());
+    if (l[0] === '#') { c = { id: 'lv:' + f[0], title: f[0], level: f[1], sit: f[2], sp: [{ n: f[3].replace(/:[mw]$/, ''), g: f[3].slice(-1) }], role: f[4], steps: [], label: {} }; _live.push(c); }
+    else if (l[0] === '=') c.label[f[0]] = c.steps.length;
+    else if (l[0] === 'A') c.steps.push({ t: 'A', de: f[0], en: f[1] });
+    else if (l[0] === 'U') c.steps.push(u = { t: 'U', task: f[0], ex: f[1], opts: [], miss: null });
+    else if (l[0] === '+') u.opts.push({ any: f[0] === '*', alts: f[0].split('/').map(a => a.split('&').map(x => x.trim())), de: f[1], en: f[2], go: f[3] });
+    else if (l[0] === '-') u.miss = { de: f[0], en: f[1] };
+  }
+  return _live;
+}
+// short keywords must be whole words, longer ones may be part of a word (Zahnschmerzen), numbers count as words or digits
+function liveMatch(text, opt) {
+  if (opt.any) return norm(text).length > 0;
+  const toks = telNum(text.replace(/[.,:;!?]/g, ' ')).filter(Boolean), t = ` ${toks.join(' ')} `, digits = t.replace(/(\d) (?=\d)/g, '$1');
+  const has = k => { const n = telNum(k).join(' ').trim(), d = n.replace(/ /g, ''); return /^\d+$/.test(d) ? t.includes(` ${d} `) || (d.length > 2 && digits.includes(d)) : n.length < 4 ? t.includes(` ${n} `) : t.includes(n); };
+  return opt.alts.some(a => a.every(has));
+}
+const LIVE_REPEAT = /^(wie|was) bitte|wiederholen|langsamer|nicht verstanden|noch ?mal,? bitte/i;
+function liveCall(c) {
+  const sp = telVoices(c)[0], who = c.sp[0].n, log = [];
+  view(`<section class="card" id="live"><h2>📲 ${esc(c.title)} <span class="lvbadge">${c.level}</span></h2><p>${esc(c.sit)}</p><p class="note"><b>Dein Ziel:</b> ${esc(c.role)}</p>
+    <div class="set small"><label>Text <select id="lTxt">${[['de', 'Deutsch mitlesen'], ['deen', 'Deutsch + Englisch'], ['hide', 'verdeckt (nur hören)']].map(([k, t]) => `<option value="${k}" ${(TS.live || 'de') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <div class="dlg tel t-${TS.live || 'de'}" id="dlg"></div><div id="turn"><button class="btn primary" id="lgo">📞 Gespräch starten</button></div>
+    <div class="actions"><button class="btn ghost" id="b">← Alle Telefonate</button></div></section>`);
+  const root = $('#live'); let i = 0, miss = 0, helped = false, last = null, tok = 0;
+  $('#b').onclick = () => { tok++; A.stop(); telMenu(); };
+  $('#lTxt').onchange = e => { TS.live = e.target.value; telSave(); $('#dlg').className = 'dlg tel t-' + TS.live; };
+  const add = (me, de, en) => { $('#dlg').insertAdjacentHTML('beforeend', `<div class="dl s${me ? 1 : 0} ${me ? 'me' : ''}"><span class="who">${me ? 'Du' : esc(who)}</span><span><span class="${me ? '' : 'tde'}">${esc(de)}</span>${me ? '' : ' ' + spk(de)}${en ? `<span class="en ten">${esc(en)}</span>` : ''}</span></div>`); $('#dlg').lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  const speak = (m, then, rate) => { // the call goes on even if the browser never reports the end of the sentence
+    const my = ++tok; let done = false; last = m;
+    const next = () => { if (done || my !== tok || !root.isConnected) return; done = true; clearTimeout(tm); then(); }, tm = setTimeout(next, 4000 + m.de.length * 160);
+    if ('speechSynthesis' in window) A.say(m.de, { sp, rate, onend: () => setTimeout(next, 200) });
+  };
+  const say = (m, then) => { add(false, m.de, m.en); $('#turn').innerHTML = `<p class="muted">🔊 ${esc(who)} spricht …</p>`; speak(m, then); };
+  const step = () => {
+    if (!root.isConnected) return;
+    const s = c.steps[i]; if (!s) return finish();
+    if (s.t === 'A') return say(s, () => { i++; step(); });
+    miss = 0; helped = false; ask(s);
+  };
+  const react = (s, o, text, ok) => { log.push({ s, text, ok }); say(o, () => { i = o.go === 'end' ? c.steps.length : o.go ? c.label[o.go] : i + 1; step(); }); };
+  const ask = s => {
+    $('#turn').innerHTML = `<div class="card inner"><p><b>Du bist dran:</b> ${esc(s.task)}</p>
+      <div class="playrow"><button class="btn mic" id="lmic">🎤 Sprechen</button><input id="lin" placeholder="… oder tippen" autocomplete="off"><button class="btn primary" id="lsend">Senden</button></div>
+      <div class="playrow"><button class="btn small" id="lrep">🔁 Wie bitte?</button><button class="btn small" id="lslow">🐢 Langsamer</button><button class="btn small" id="ltip">💡 Beispielantwort</button><button class="btn small ghost" id="lskip">Überspringen</button></div><div id="lex" class="muted"></div></div>`;
+    const tip = () => { helped = true; $('#lex').innerHTML = `Zum Beispiel: <b>${esc(s.ex)}</b> ${spk(s.ex)}`; };
+    const send = text => {
+      text = text.trim(); if (!text) return;
+      if (LIVE_REPEAT.test(text) && last) { add(true, text); return speak(last, () => {}, 0.8); }
+      add(true, text); const o = s.opts.find(x => liveMatch(text, x));
+      if (o) return react(s, o, text, !miss && !helped);
+      miss++; const m = s.miss || { de: 'Entschuldigung, das habe ich nicht verstanden.', en: "Sorry, I didn't understand that." };
+      say(m, () => { ask(s); if (miss > 1) $('#ltip').click(); });
+    };
+    $('#lsend').onclick = () => send($('#lin').value); $('#lin').onkeydown = e => { if (e.key === 'Enter') send(e.target.value); };
+    $('#lmic').onclick = () => recognize($('#lmic'), t => { if ($('#lin')) $('#lin').value = t; }, t => { if (t && $('#lin')) send(t); });
+    $('#lrep').onclick = () => last && speak(last, () => {}); $('#lslow').onclick = () => last && speak(last, () => {}, 0.7);
+    $('#ltip').onclick = tip;
+    $('#lskip').onclick = () => { add(true, s.ex); react(s, s.opts.find(x => liveMatch(s.ex, x)), s.ex, false); };
+    $('#lin').focus({ preventScroll: true });
+  };
+  const finish = () => {
+    const ok = log.filter(x => x.ok).length, good = ok >= log.length * 0.7; record(c.id, good);
+    $('#turn').innerHTML = `<div class="verdict ${good ? 'good' : 'bad'}">📴 Aufgelegt. ${ok} von ${log.length} Antworten wurden sofort verstanden.</div>
+      <h3>Deine Antworten</h3><table class="wl">${log.map(x => `<tr><td>${x.ok ? '✅' : '🔶'}</td><td>${esc(x.text)}<div class="muted small">Beispiel: ${esc(x.s.ex)} ${spk(x.s.ex)}</div></td></tr>`).join('')}</table>
+      <p class="muted small">Die App prüft nur, ob die wichtigen Wörter vorkommen – nicht die Grammatik. Vergleiche deine Sätze mit den Beispielen.</p>
+      <div class="actions"><button class="btn primary" id="lag">🔁 Noch einmal anrufen</button></div>`;
+    $('#lag').onclick = () => liveCall(c);
+  };
+  $('#lgo').onclick = () => { $('#turn').innerHTML = '<p class="muted">📞 Es klingelt …</p>'; liveRing(() => { if (root.isConnected) step(); }); };
+}
+function liveRing(then) { const l = TS.line; TS.line = 'leicht'; telFx.ring(then); TS.line = l; }
+
 function telMenu() {
   const T1 = TEL(), pool = telPool(), cats = [...new Set(T1.calls.map(d => d.cat))];
   const lines = () => telPool().flatMap(d => d.lines), lvOk = x => TS.lv === 'mine' ? inLv(x) : TS.lv === 'all' || x.level === TS.lv;
   const R = (title, get, q) => () => { const f = () => { const p = get(); if (!p.length) return toast('Keine Telefonate – wähle ein anderes Niveau.'); run(title, pickN(p, S.len, x => x.id || `tl:${x.d.title}:${x.i}`).map(q), f); }; f(); };
   const D = (title, kinds) => () => { const f = () => run(title, Array.from({ length: S.len }, () => telDrillQ(rnd(kinds))), f); f(); };
   const chips = `<div class="chips small" id="tLv">${[['mine', 'Meine Niveaus'], ['all', 'Alle'], ...G.LEVELS.filter(l => T1.calls.some(d => d.level === l)).map(l => [l, l])].map(([v, t]) => `<button class="chip ${TS.lv === v ? 'on' : ''}" data-l="${v}">${t}</button>`).join('')}</div>
-    <div class="chips small" id="tCat">${['all', ...cats].map(c => `<button class="chip ${TS.cat === c ? 'on' : ''}" data-c="${esc(c)}">${c === 'all' ? 'Alle Themen' : esc(c)}</button>`).join('')}</div>`;
+    <div class="chips small" id="tCat">${['all', 'nat', ...cats].map(c => `<button class="chip ${TS.cat === c ? 'on' : ''}" data-c="${esc(c)}">${c === 'all' ? 'Alle Themen' : c === 'nat' ? '🗣️ Natürlich gesprochen (äh, Moment …)' : esc(c)}</button>`).join('')}</div>`;
   menu('📞 Telefonate verstehen', `Am Telefon fehlen Mimik und Gestik – deshalb hilft nur viel hören. ${T1.calls.length} Gespräche mit Text zum Mitlesen: Arzt, Amt, Vermieter, Hotline, Arbeit, Mailbox … <span class="muted small">Auswahl: ${pool.length}</span>`, [
+    { h: '📲 Live-Anrufe – du sprichst, die andere Seite reagiert' },
+    ...LIVE().filter(lvOk).map(c => ({ t: `${esc(c.title)} <span class="lvbadge">${c.level}</span>${telDone(c)}`, d: esc(c.sit), f: () => liveCall(c) })),
     { h: '📞 Gespräche mit Text' },
     { t: '📻 Dauerhören', d: 'Alle ausgewählten Gespräche nacheinander, Text läuft mit', f: () => { const l = shuffle(telPool()); l.length ? telCall(l[0], l) : toast('Keine Telefonate – wähle ein anderes Niveau.'); } },
-    ...pool.map(d => ({ t: `${esc(d.title)} <span class="lvbadge">${d.level}</span>${telDone(d)}`, d: esc(d.cat), f: () => telCall(d) })),
+    ...pool.map(d => ({ t: `${esc(d.title)} <span class="lvbadge">${d.level}</span>${telDone(d)}`, d: (d.nat ? '🗣️ natürlich gesprochen · ' : '') + esc(d.cat), f: () => telCall(d) })),
     { h: '🎯 Gezielt üben' },
     { t: '🕳️ Wichtige Wörter heraushören', d: 'Satz aus einem Telefonat, das Schlüsselwort fehlt', f: R('Wichtige Wörter', () => lines().filter(l => l.keys.length), telGapQ) },
     { t: '💬 Welche Antwort passt?', d: 'Einen Satz hören und richtig reagieren', f: R('Welche Antwort passt?', () => lines().filter(telReplyOk), telReplyQ) },
@@ -2767,6 +2983,7 @@ function qBuilders() {
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   PRAEP().items.forEach(p => byKey[p.id] = () => praepQ(p, 'mixed'));
   TEL().calls.forEach(d => d.lines.forEach(l => byKey[`tl:${d.title}:${l.i}`] = () => l.keys.length ? telGapQ(l) : telDictQ(l)));
+  IRR().items.forEach(x => byKey[x.id] = () => irrQ(x));
   TEL().phrases.forEach(p => byKey[p.id] = () => telPhraseQ(p));
   CO_KEYS.forEach(k => coll(k).items.forEach(p => byKey[p.id] = () => coQ(k, p, 'mixed')));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
@@ -3066,7 +3283,7 @@ function backupView() {
 
 // ================= Tagesplan =================
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|co:|tl:|tp:|r:|c:|k:)/;
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|co:|tl:|tp:|iv:|r:|c:|k:)/;
 function streakDays() {
   let n = 0; const d = new Date();
   if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow
@@ -3579,6 +3796,7 @@ function coverageRows() {
     ...['n', 'v', 'adj', 'adv'].map(pos => ({ id: 'w:' + pos, label: { n: 'Nomen', v: 'Verben', adj: 'Adjektive', adv: 'Adverbien' }[pos], vocab: pos,
       items: G.VOCAB.filter(x => x.pos === pos), seen: vs, known: vk })),
     { id: 'conj', label: 'Konjugation', hint: 'sicher = mind. 3 Zeitformen sicher', items: G.VERBS, seen: v => verbKeys(v).length > 0, known: v => verbKeys(v).filter(isKnown).length >= 3, go: 'conj' },
+    { id: 'irr', label: 'Unregelmäßige Verben', items: IRR().items, seen: vs, known: vk, go: 'irr' },
     { id: 'prep', label: 'Präpositionen', items: G.PREPS.concat(PRAEP().items), seen: vs, known: vk, go: 'prep' },
     { id: 'rek', label: 'Verben + Präp.', items: G.REKTION, seen: vs, known: vk, go: 'rek' },
     { id: 'cj', label: 'Konjunktionen', items: G.CONJ, seen: vs, known: vk, go: 'cj' },

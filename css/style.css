@@ -261,3 +261,14 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .gh { margin: 18px 0 8px; font-size: 18px; scroll-margin-top: 60px; }
 .irr3 { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; } .irr3 span { background: var(--hi); border-radius: 10px; padding: 8px 14px; font-size: 20px; font-weight: 700; } .irr3 small { font-weight: 400; }
 .vex { margin-top: 3px; } #lin { flex: 1; min-width: 160px; }
+
+/* phone: lost words (Funkloch), background events, mailbox recording */
+.tw.lost, .lost { filter: blur(4px); }
+.amb { margin: 4px 0 4px 18px; padding: 4px 10px; border-left: 3px dashed var(--line); color: var(--muted); }
+#mbStage { align-items: center; }
+#mbStage .rec { font-weight: 600; color: #d33; }
+#mbText, #osT, #otT { width: 100%; box-sizing: border-box; }
+/* own text: words you don't know yet */
+.rw.ot-new { background: rgba(59, 130, 246, .2); border-bottom: 2px solid #3b82f6; }
+.rw.ot-weak { background: rgba(245, 158, 11, .22); }
+.rw.ot-nf { text-decoration: underline dotted; }

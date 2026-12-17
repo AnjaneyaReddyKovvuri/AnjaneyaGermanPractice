@@ -236,11 +236,13 @@ const MODULE_GROUPS = [
   ] },
   { name: '✍️ Lesen & Schreiben', items: [
     { id: 'read', icon: '📰', t: 'Lesen', d: 'Texte A1–C2: Wort antippen → Bedeutung, dann Verständnisfragen' },
+    { id: 'text', icon: '📋', t: 'Eigener Text → Lernwörter', d: 'E-Mail, Brief oder Artikel einfügen: unbekannte Wörter finden und gleich lernen' },
     { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
     { id: 'ai', icon: '🤖', t: 'KI-Tutor', d: 'Frei schreiben oder sprechen → Korrektur mit Erklärung (Internet + eigener API-Schlüssel)' },
   ] },
   { name: '📈 Wiederholen & Fortschritt', items: [
     { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
+    { id: 'own', icon: '✏️', t: 'Eigene Sätze', d: 'Mit deinen schwierigsten Wörtern selbst Sätze schreiben oder sprechen' },
     { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an A1, A2, B1 … C2?' },
     { id: 'place', icon: '🧭', t: 'Einstufungstest', d: 'Welches Niveau habe ich? Adaptiver Test, ca. 10–30 Fragen' },
     { id: 'exam', icon: '📝', t: 'Prüfungssimulation', d: 'Modelltest A1–C2: Lesen, Hören, Grammatik, Wortschatz – mit Zeitlimit' },
@@ -328,7 +330,7 @@ function go(m) {
 function openModule(m) {
   if (CO[m]) return coMenu(m);
   ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
-     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbList, irr: irrMenu, stats: stats })[m]();
+     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbList, irr: irrMenu, own: ownMenu, text: ownTextView, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
   view(`<section class="card"><h2>${title}</h2><p class="muted">${intro} <span class="lvbadge">${S.levels.join(' + ')}</span></p>${extraHtml}
@@ -344,6 +346,8 @@ function run(title, qs, again, opts = {}) {
   SES = Object.assign({ title, qs, i: 0, ok: 0, wrong: [], again }, opts);
   showQ();
 }
+// q.rate: own speed (fast phone drills), q.fx: background noise while it plays
+function playQ(q, rate) { if (q.fx) q.fx(); A.say(q.play, { vi: q.playVoice, rate: rate || q.rate }); }
 function showQ() {
   const q = SES.qs[SES.i]; q.done = false;
   const hasPlay = !!q.play;
@@ -359,9 +363,9 @@ function showQ() {
     <p class="keys muted small">Tasten: Enter = prüfen/weiter · 1–4 = Antwort wählen · Alt+R = wiederholen · Alt+S = langsam</p>
   </section>`);
   if (hasPlay) {
-    $('#rep').onclick = () => A.say(q.play, { vi: q.playVoice });
-    $('#slow').onclick = () => A.say(q.play, { rate: 0.7, vi: q.playVoice });
-    if (S.autoplay || q.playOnly) A.say(q.play, { vi: q.playVoice });
+    $('#rep').onclick = () => playQ(q);
+    $('#slow').onclick = () => playQ(q, 0.7);
+    if (S.autoplay || q.playOnly) playQ(q);
   }
   const ans = $('#ans');
   if (q.kind === 'mc') {
@@ -484,8 +488,8 @@ function summary() {
 document.addEventListener('keydown', e => {
   if (!SES || !$('.quiz') || $('.ovl')) return;
   const q = SES.qs[SES.i];
-  if (e.altKey && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); if (q.play) A.say(q.play, { vi: q.playVoice }); return; }
-  if (e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (q.play) A.say(q.play, { rate: 0.7, vi: q.playVoice }); return; }
+  if (e.altKey && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); if (q.play) playQ(q); return; }
+  if (e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (q.play) playQ(q, 0.7); return; }
   const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !document.activeElement.disabled;
   if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return; // native click handles it
   if (e.key === 'Enter' && !e.shiftKey) {
@@ -1687,7 +1691,9 @@ let _dict = null;
 const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', ant: 'Gegensatz', praep: 'Präposition', co: 'Ausdruck', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
 // fold umlauts both ways so "ubung", "uebung" and "übung" all match
 const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
-const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
+const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt hatte hattest hatten hattet ist bin bist sind seid war warst waren wart sei seist seien wird werde wirst werden werdet wurde wurdest wurden wurdet würde würdest würden würdet wäre wärst wären hätte hättest hätten worden sein'.split(' '));
+// a token of a conjugated form that belongs to this verb: no pronoun, no helping verb – except for haben, sein, werden themselves
+const ownTok = (v, tok) => tok !== v.prefix && (!SKIP_TOK.has(tok.toLowerCase()) || (/^(haben|sein|werden)$/.test(v.inf) && !/^(ich|du|er|sie|es|wir|ihr|man|sich|mich|dich|mir|dir|uns|euch)$/i.test(tok)));
 function DICT() {
   if (_dict) return _dict;
   const E = [], forms = {};
@@ -1707,8 +1713,8 @@ function DICT() {
     same.forEach(x => x.verb = v); e.verb = v; verbByKey[synKey(v.inf)] = verbByKey[synKey(v.inf)] || v;
     for (const t of Object.keys(G.TENSES)) G.conjugate(v, t).forms.forEach(f => {
       if (!f) return;
-      f.split(' ').forEach(tok => { if (!SKIP_TOK.has(tok) && tok !== v.prefix) addForm(tok, e, G.TENSES[t]); });
-      if (v.prefix && (t === 'praes' || t === 'praet')) addForm(f.split(' ').filter(tok => !SKIP_TOK.has(tok)).join(' '), e, G.TENSES[t]); // "wies nach"
+      f.split(' ').forEach(tok => { if (ownTok(v, tok)) addForm(tok, e, G.TENSES[t]); });
+      if (v.prefix && (t === 'praes' || t === 'praet')) addForm(f.split(' ').filter(tok => !SKIP_TOK.has(tok.toLowerCase())).join(' '), e, G.TENSES[t]); // "wies nach"
     });
     addForm(v.part, e, 'Partizip II');
   }
@@ -2721,7 +2727,7 @@ function TEL() {
   _tel = { calls, phrases };
   return _tel;
 }
-const TS = Object.assign({ text: 'de', rate: 1, rep: 1, pause: 400, line: 'off', next: false, lv: 'mine', cat: 'all' }, store.get('telSet', {}));
+const TS = Object.assign({ text: 'de', rate: 1, rep: 1, pause: 400, line: 'off', env: 'none', drop: 0, real: false, next: false, lv: 'mine', cat: 'all' }, store.get('telSet', {}));
 const telSave = () => store.set('telSet', TS);
 const telPool = () => TEL().calls.filter(d => (TS.lv === 'mine' ? inLv(d) : TS.lv === 'all' || d.level === TS.lv) && (TS.cat === 'all' || (TS.cat === 'nat' ? d.nat : d.cat === TS.cat)));
 // one voice per speaker, matching m/w as far as the installed voices allow
@@ -2736,21 +2742,81 @@ function telVoices(d) {
   });
 }
 // phone line: ringing tone and background noise (the voice itself can't be filtered in the browser)
+// Background of a call: each place has its own noise, random sounds and things people say nearby (ann)
+const ENVS = {
+  buero: { t: '🏢 Büro', start(f) {
+      f.babble(0.008);
+      f.every(1200, 4500, () => { const n = 2 + Math.floor(Math.random() * 6); for (let k = 0; k < n; k++) f.burst(0.03, 'highpass', 2500, 0.06, k * (0.08 + Math.random() * 0.1)); }); // keyboard
+      f.every(18000, 40000, () => [0, 0.45, 1.8, 2.25].forEach(t => { f.tone(1000, 0.35, 0.012, 'sine', t); f.tone(1250, 0.35, 0.01, 'sine', t); })); // phone on another desk
+    },
+    ann: [['Kommst du gleich mit in die Kantine?', 'Are you coming to the canteen in a minute?'], ['Hat jemand den Schlüssel für den Besprechungsraum gesehen?', 'Has anyone seen the key for the meeting room?'], ['Der Drucker ist schon wieder kaputt!', 'The printer is broken again!']] },
+  bahnhof: { t: '🚉 Bahnhof', start(f) {
+      f.chain(f.noise(), 'lowpass', 150, 0.7, 0.08); f.babble(0.014);
+      f.every(25000, 50000, () => f.swell(6, 'lowpass', 300, 0.09)); // a train comes in
+    },
+    gong: true,
+    ann: [['Achtung an Gleis drei: Der ICE nach Hamburg hat heute etwa zehn Minuten Verspätung.', 'Attention at platform 3: the ICE to Hamburg is about ten minutes late today.'], ['Bitte Vorsicht an Gleis fünf, ein Zug fährt durch.', 'Caution at platform 5, a train is passing through.'], ['Der Regionalexpress nach Köln fährt heute ausnahmsweise von Gleis sieben.', 'Today the regional express to Cologne leaves from platform 7.']] },
+  strasse: { t: '🚗 Straße', start(f) {
+      const g = f.chain(f.noise(), 'lowpass', 500, 0.7, 0.035), l = f.ctx.createOscillator(), lg = f.ctx.createGain(); l.frequency.value = 0.12; lg.gain.value = 0.02; l.connect(lg).connect(g.gain); l.start(); f.nodes.push(l);
+      f.every(4000, 10000, () => f.swell(2.5 + Math.random() * 2, 'bandpass', 500 + Math.random() * 400, 0.06)); // car passing
+      f.every(20000, 45000, () => { f.tone(415, 0.4, 0.02, 'square'); f.tone(466, 0.4, 0.02, 'square'); }); // horn
+    },
+    ann: [['Nächste Haltestelle: Rathaus.', 'Next stop: town hall.'], ['Hey, pass doch auf!', 'Hey, watch out!'], ['Entschuldigung, wissen Sie, wo hier die Post ist?', 'Excuse me, do you know where the post office is?']] },
+  cafe: { t: '☕ Café', start(f) {
+      f.babble(0.02);
+      f.every(2000, 6000, () => f.tone(2500 + Math.random() * 1500, 0.15, 0.02)); // cups
+      f.every(25000, 45000, () => f.swell(3, 'highpass', 3000, 0.025)); // coffee machine
+    },
+    ann: [['Einmal Cappuccino und ein Croissant!', 'One cappuccino and a croissant!'], ['Wer bekommt den Latte macchiato?', 'Who gets the latte macchiato?'], ['Möchten Sie noch etwas trinken?', 'Would you like anything else to drink?']] },
+};
+const ENV_OPTS = [['none', 'ruhig'], ...Object.entries(ENVS).map(([k, v]) => [k, v.t]), ['zufall', '🎲 zufällig']];
+// Phone sounds with Web Audio, no sound files: ring tone, line noise, background, dropouts
 const telFx = {
-  ctx: null, src: null,
+  ctx: null, nodes: [], timers: [], envNow: null,
   open() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this.ctx = this.ctx || new C(); if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
   ring(then) {
     const c = TS.line === 'off' ? null : this.open(); if (!c) return then();
     const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 425; g.gain.value = 0.08; o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.9); setTimeout(then, 1300);
   },
-  start() {
-    this.stop(); const c = TS.line === 'off' ? null : this.open(); if (!c) return;
-    const b = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.6; g.gain.value = TS.line === 'stark' ? 0.06 : 0.018;
-    s.connect(f).connect(g).connect(c.destination); s.start(); this.src = s;
+  noise(sec = 3) { const c = this.ctx, b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; s.loop = true; return s; },
+  // source → filter → volume → speaker; everything started here ends with stop()
+  chain(src, type, freq, q, vol, at = 0, dur = 0) {
+    const c = this.ctx, fl = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + at;
+    fl.type = type; fl.frequency.value = freq; fl.Q.value = q; g.gain.value = vol;
+    src.connect(fl).connect(g).connect(c.destination); src.start(t); if (dur) src.stop(t + dur + 0.05); this.nodes.push(src); return g;
   },
-  stop() { if (this.src) { try { this.src.stop(); } catch (e) { /* already stopped */ } this.src = null; } }
+  burst(dur, type, freq, vol, at = 0) { const g = this.chain(this.noise(0.5), type, freq, 1, vol, at, dur), t = this.ctx.currentTime + at; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); },
+  tone(freq, dur, vol, type = 'sine', at = 0) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05); this.nodes.push(o);
+  },
+  swell(dur, type, freq, vol) { const g = this.chain(this.noise(), type, freq, 0.8, 0.0001, 0, dur), t = this.ctx.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur / 2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); },
+  babble(vol) { // murmur of voices: noise in the speech band, loudness wobbling like syllables
+    for (let k = 0; k < 4; k++) { const g = this.chain(this.noise(), 'bandpass', 300 + k * 260, 2.5, vol), l = this.ctx.createOscillator(), lg = this.ctx.createGain(); l.frequency.value = 2 + Math.random() * 4; lg.gain.value = vol; l.connect(lg).connect(g.gain); l.start(); this.nodes.push(l); }
+  },
+  gong() { if (this.open()) [[659, 0], [523, 0.45], [392, 0.9]].forEach(([f, t]) => this.tone(f, 1.6, 0.05, 'sine', t)); },
+  beep() { if (this.open()) this.tone(1000, 0.5, 0.12); },
+  every(min, max, f) { const next = () => this.timers.push(setTimeout(() => { f(); next(); }, min + Math.random() * (max - min))); next(); },
+  env() { return TS.env === 'zufall' ? (this.envNow = this.envNow || rnd(Object.keys(ENVS))) : ENVS[TS.env] ? TS.env : null; },
+  start(o = {}) { // line noise and background as set for calls; o.env and o.line override that
+    this.stop(); const line = o.line || TS.line, env = o.env || this.env();
+    if (line === 'off' && !env) return; const c = this.open(); if (!c) return;
+    if (line !== 'off') this.chain(this.noise(), 'bandpass', 1400, 0.6, line === 'stark' ? 0.06 : 0.018);
+    if (env) ENVS[env].start(this);
+  },
+  crackle(ms) { // dropout: the voice is gone, only crackling
+    if (!this.open()) return;
+    for (let t = 0; t < ms / 1000; t += 0.04 + Math.random() * 0.08) this.burst(0.03 + Math.random() * 0.05, 'bandpass', 1500 + Math.random() * 2000, 0.08 + Math.random() * 0.1, t);
+  },
+  stop() { this.nodes.forEach(n => { try { n.stop(); } catch (e) { /* already stopped */ } }); this.nodes = []; this.timers.forEach(clearTimeout); this.timers = []; }
 };
+// Funkloch: one or two words in the middle of a sentence get lost
+function telDropSplit(text) {
+  const w = text.split(' '); if (w.length < 6) return null;
+  const k = 2 + Math.floor(Math.random() * (w.length - 4)), n = Math.min(1 + Math.floor(Math.random() * 2), w.length - k - 1);
+  return [w.slice(0, k).join(' '), w.slice(k, k + n).join(' '), w.slice(k + n).join(' ')];
+}
 // words with their position in the sentence, so the spoken word can be marked
 function telWords(l) {
   return l.text.replace(/\S+/g, (w, at) => { const k = l.keys.some(x => at < x.b && at + w.length > x.a); return `\u0001${k ? 'k' : ''}\u0002${at}\u0002${w}\u0003`; })
@@ -2767,9 +2833,11 @@ function telCall(d, list = null) { // list: continuous listening, plays one call
       <label>Tempo ${sel('tRate', TS.rate, [[0.6, 'sehr langsam'], [0.75, 'langsam'], [0.9, 'etwas langsamer'], [1, 'normal'], [1.15, 'schnell']])}</label>
       <label>Jeden Satz ${sel('tRep', TS.rep, [[1, '1×'], [2, '2×'], [3, '3×']])}</label>
       <label>Pause ${sel('tPau', TS.pause, [[400, 'kurz'], [2000, '2 Sek.'], [4000, '4 Sek. (nachsprechen)']])}</label>
-      <label>Leitung ${sel('tLin', TS.line, [['off', 'klar'], ['leicht', 'leichtes Rauschen'], ['stark', 'starkes Rauschen']])}</label></div></div>
+      <label>Leitung ${sel('tLin', TS.line, [['off', 'klar'], ['leicht', 'leichtes Rauschen'], ['stark', 'starkes Rauschen']])}</label>
+      <label>Umgebung ${sel('tEnv', TS.env, ENV_OPTS)}</label><label>Funklöcher ${sel('tDrop', TS.drop, [[0, 'nein'], [1, 'manchmal']])}</label>
+      <button class="btn small" id="treal" title="schnell, Text erst beim Sprechen, Hintergrundlärm, Funklöcher">🌪️ Echte Bedingungen</button></div></div>
     <div class="dlg tel t-${TS.text}" id="dlg">${d.lines.map(l => `<div class="dl s${l.vi}" data-i="${l.i}"><span class="who">${esc(l.who)}</span><span><span class="tde">${telWords(l)}</span><span class="en ten">${esc(l.en)}</span></span></div>`).join('')}</div>
-    <p class="muted small">Auf einen Satz klicken = ab hier abspielen. Tasten: Leertaste = Start/Pause · ← → = Satz zurück/vor · R = Satz wiederholen. Das gesprochene Wort wird markiert, wenn die Stimme das unterstützt (Edge, Windows-Stimmen).</p>
+    <p class="muted small">Auf einen Satz klicken = ab hier abspielen. Tasten: Leertaste = Start/Pause · ← → = Satz zurück/vor · R = Satz wiederholen. Das gesprochene Wort wird markiert, wenn die Stimme das unterstützt (Edge, Windows-Stimmen). Funkloch: verschwommene Wörter waren nicht zu hören – 🔁 wiederholt den Satz klar.</p>
     ${d.notes.length ? `<h3>📝 Notizzettel</h3><p class="muted small">Schreib beim Hören mit – wie bei einem echten Anruf.</p><div class="tnotes">${d.notes.map((n, k) => `<label>${esc(n.label)}<input class="tn" data-k="${k}" autocomplete="off" spellcheck="false"><span class="tnr small"></span></label>`).join('')}</div><button class="btn" id="tchk">Notizen prüfen</button>` : ''}
     <h3>❓ Fragen</h3>${qs.map((q, k) => `<div class="tq" data-k="${k}"><p><b>${k + 1}. ${esc(q.q)}</b></p><div class="mc">${q.opts.map(o => `<button class="mco">${esc(o)}</button>`).join('')}</div></div>`).join('')}<div id="tres"></div>
     <h3>🎯 Weiter üben</h3><div class="actions"><button class="btn" id="tgap">🕳️ Lückendiktat</button><button class="btn" id="tdic">✍️ Satz-Diktat</button>${d.sp.map((s, k) => /^(Mailbox|Ansage)$/.test(s.n) || d.lines.every(l => l.vi !== k) ? '' : `<button class="btn rp" data-s="${esc(s.n)}">🎭 Ich bin ${esc(s.n)}</button>`).join('')}</div>
@@ -2781,18 +2849,40 @@ function telCall(d, list = null) { // list: continuous listening, plays one call
   const mark = () => $$('#dlg .dl').forEach((x, k) => { x.classList.toggle('now', k === i); if (k === i) x.classList.add('seen'); });
   const halt = () => { tok++; clearTimeout(tm); on = false; A.stop(); if (root.isConnected) { unmark(); label(); } };
   const finish = () => { halt(); i = 0; rep = 0; $$('#dlg .dl').forEach(x => x.classList.remove('now')); label(); if (list) { record(null, true); if (list[pos + 1]) telCall(list[pos + 1], list); else toast('📻 Alle Gespräche gehört!'); } };
+  const heard = new Set(); // lines heard once: a repeat is always clear
+  telFx.envNow = null;
+  // between two lines something may happen nearby: an announcement, a colleague, a waiter …
+  const amb = (my, r, after) => {
+    const e = telFx.env(); if (!e || Math.random() > 0.15) return after();
+    const [de, en] = rnd(ENVS[e].ann), u = cur = A.utter(de, 'de', 1.05, A.voices.length ? rnd(A.voices) : null, 0.9); u.volume = 0.35;
+    r.insertAdjacentHTML('afterend', `<div class="amb small">📢 <i>${esc(de)}</i><span class="en ten">${esc(en)}</span></div>`);
+    u.onend = u.onerror = () => { if (my === tok && u === cur && root.isConnected) tm = setTimeout(after, 300); };
+    if (ENVS[e].gong) { telFx.gong(); tm = setTimeout(() => { if (my === tok) speechSynthesis.speak(u); }, 2200); } else speechSynthesis.speak(u);
+  };
   const speak = my => {
     if (my !== tok || !root.isConnected) return;
-    const l = d.lines[i], ws = $$('.tw', row(i)), v = vs[l.vi], u = cur = A.utter(l.text, 'de', TS.rate, v.voice, v.pitch); // keep a reference: Chrome drops onend otherwise
-    mark(); if (on) row(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    u.onboundary = e => { if (my !== tok || (e.name && e.name !== 'word')) return; unmark(); const w = ws.filter(x => +x.dataset.a <= e.charIndex).pop(); if (w) w.classList.add('on'); };
-    u.onend = u.onerror = e => {
-      if (my !== tok || !root.isConnected || u !== cur) return; unmark();
-      if (e && e.type === 'error') { halt(); if (e.error === 'not-allowed') toast('Klicke auf ▶, um den Ton zu starten.'); return; }
-      if (++rep < TS.rep) tm = setTimeout(() => speak(my), 500);
-      else { rep = 0; tm = setTimeout(() => { if (my !== tok) return; if (++i >= d.lines.length) finish(); else speak(my); }, TS.pause); }
+    const l = d.lines[i], r = row(i), ws = $$('.tw', r), v = vs[l.vi];
+    const cut = TS.drop && !heard.has(i) ? (Math.random() < 0.3 ? telDropSplit(l.text) : null) : null; heard.add(i);
+    if (!cut) $$('.tw.lost', r).forEach(x => x.classList.remove('lost'));
+    mark(); if (on) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const seg = (text, off, after) => {
+      const u = cur = A.utter(text, 'de', TS.rate, v.voice, v.pitch); // keep a reference: Chrome drops onend otherwise
+      u.onboundary = e => { if (my !== tok || (e.name && e.name !== 'word')) return; unmark(); const w = ws.filter(x => +x.dataset.a <= e.charIndex + off).pop(); if (w) w.classList.add('on'); };
+      u.onend = u.onerror = e => {
+        if (my !== tok || !root.isConnected || u !== cur) return; unmark();
+        if (e && e.type === 'error') { halt(); if (e.error === 'not-allowed') toast('Klicke auf ▶, um den Ton zu starten.'); return; }
+        after();
+      };
+      speechSynthesis.speak(u);
     };
-    speechSynthesis.speak(u);
+    const done = () => {
+      if (++rep < TS.rep) tm = setTimeout(() => speak(my), 500);
+      else { rep = 0; tm = setTimeout(() => { if (my !== tok) return; if (i + 1 >= d.lines.length) finish(); else amb(my, r, () => { if (my === tok) { i++; speak(my); } }); }, TS.pause); }
+    };
+    if (!cut) return seg(l.text, 0, done);
+    const at1 = cut[0].length + 1, at2 = at1 + cut[1].length + 1, ms = 350 + cut[1].split(' ').length * 320;
+    ws.forEach(x => { const a = +x.dataset.a; if (a >= at1 && a < at2) x.classList.add('lost'); });
+    seg(cut[0], 0, () => { telFx.crackle(ms); tm = setTimeout(() => { if (my === tok) seg(cut[2], at2, done); }, ms); });
   };
   const play = (from = i, ring = false) => {
     if (!('speechSynthesis' in window)) return toast('Dein Browser unterstützt keine Sprachausgabe.');
@@ -2809,6 +2899,9 @@ function telCall(d, list = null) { // list: continuous listening, plays one call
   $('#tTxt').onchange = e => { TS.text = e.target.value; telSave(); $('#dlg').className = 'dlg tel t-' + TS.text; };
   [['#tRate', 'rate'], ['#tRep', 'rep'], ['#tPau', 'pause']].forEach(([s, k]) => $(s).onchange = e => { TS[k] = +e.target.value; telSave(); if (k === 'rate') restart(); });
   $('#tLin').onchange = e => { TS.line = e.target.value; telSave(); if (on) telFx.start(); };
+  $('#tEnv').onchange = e => { TS.env = e.target.value; telFx.envNow = null; telSave(); if (on) telFx.start(); };
+  $('#tDrop').onchange = e => { TS.drop = +e.target.value; telSave(); };
+  $('#treal').onclick = () => { halt(); Object.assign(TS, { rate: 1.15, rep: 1, pause: 400, text: 'live', line: 'leicht', env: 'zufall', drop: 1 }); telSave(); telCall(d, list); toast('🌪️ Schnell, mit Geräuschen im Hintergrund und Funklöchern. Der Text erscheint erst beim Sprechen.'); };
   telStopKey = e => {
     if (!root.isConnected || $('.ovl') || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     const b = { ' ': '#tpl', ArrowLeft: '#tprev', ArrowRight: '#tnext', r: '#trep', R: '#trep' }[e.key]; if (b) { e.preventDefault(); $(b).click(); } };
@@ -2833,7 +2926,7 @@ document.addEventListener('keydown', e => { if (telStopKey && $('#tel')) telStop
 // "elf Uhr" = "11 Uhr" = "11:00 Uhr": compare notes by digits and letters only, number words become digits
 let _numMap = null;
 function telNum(s) {
-  if (!_numMap) { _numMap = {}; for (let n = 0; n < 1000; n++) _numMap[norm(G.numWords(n))] = String(n); for (let n = 1; n < 32; n++) _numMap[norm(G.ordinal(n))] = String(n); }
+  if (!_numMap) { _numMap = {}; for (let n = 0; n < 1000; n++) _numMap[norm(G.numWords(n))] = String(n); for (let n = 1; n < 32; n++) _numMap[norm(G.ordinal(n))] = String(n); _numMap.zwo = '2'; }
   return norm(String(s).replace(/[:/]/g, ' ')).split(' ').map(w => _numMap[w] || w);
 }
 const telClean = s => telNum(s.replace(/[€%°]/g, ' ')).filter(w => !/^(uhr|euro|am|um|der|die|das|den|circa|ca|prozent|grad)$/.test(w)).join('').replace(/[^a-z0-9]/g, '').replace(/^0+(?=.)/, '');
@@ -2860,10 +2953,18 @@ const SPELL = { A: 'Anton', B: 'Berta', C: 'Cäsar', D: 'Dora', E: 'Emil', F: 'F
 const T_NAMES = 'Krüger Schäfer Vogt Weiß Jäger Köhler Hübner Bergmann Lindner Schreiber Peters Yildiz Kowalski Zimmermann Böhm Franke Haas Dietz Pfeiffer Brandt Meyer Maier Seidel Thiel Quandt Nguyen Wagner Fischer Bauer Roth Graf Kaiser Lehmann Möller Busch Engel Horn Ziegler Arnold Winkler Tkachenko Moreau Petrović Jovanović'.split(' ').filter(n => /^[A-Za-zäöüß]+$/.test(n));
 const T_STREETS = ['Schillerstraße', 'Bahnhofstraße', 'Gartenweg', 'Lindenallee', 'Kirchgasse', 'Am Stadtpark', 'Berliner Straße', 'Mozartstraße', 'Hafenstraße', 'Waldweg'];
 const T_MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], T_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-const T_KINDS = ['name', 'phone', 'termin', 'adresse', 'kunde', 'preis'];
+const T_KINDS = ['name', 'phone', 'termin', 'adresse', 'kunde', 'preis', 'iban', 'email', 'datum', 'uhr', 'plz', 'dreher', 'stadt', 'korr'];
+// Buchstabiertafel DIN 5009 (2022): cities instead of first names
+const SPELL_DIN = { A: 'Aachen', Ä: 'Umlaut Aachen', B: 'Berlin', C: 'Chemnitz', D: 'Düsseldorf', E: 'Essen', F: 'Frankfurt', G: 'Goslar', H: 'Hamburg', I: 'Ingelheim', J: 'Jena', K: 'Köln', L: 'Leipzig', M: 'München', N: 'Nürnberg', O: 'Offenbach', Ö: 'Umlaut Offenbach', P: 'Potsdam', Q: 'Quickborn', R: 'Rostock', S: 'Salzwedel', T: 'Tübingen', U: 'Unna', Ü: 'Umlaut Unna', V: 'Völklingen', W: 'Wuppertal', X: 'Xanten', Y: 'Ypsilon', Z: 'Zwickau' };
+const T_MAIL = { first: 'anna jonas lena paul maria tim sara david julia felix nina lukas'.split(' '), last: 'schmidt wagner becker hoffmann koch richter klein wolf neumann schwarz braun hartmann lange krause'.split(' '),
+  dom: [['gmx.de', 'G M X Punkt D E'], ['web.de', 'web Punkt D E'], ['t-online.de', 'T Bindestrich online Punkt D E'], ['gmail.com', 'G Mail Punkt com'], ['posteo.de', 'posteo Punkt D E'], ['firma-berg.de', 'Firma Bindestrich Berg Punkt D E']] };
 function telDrillQ(kind) {
   const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), W = G.numWords, digits = s => telNum(s).join('').replace(/\D/g, '');
-  const mk = (say, o) => Object.assign({ kind: 'type', key: null, play: say, playOnly: true, reveal: `<div class="ex">${esc(say)} ${spk(say)}</div>`, sum: esc(say), sumSay: say, prompt: '' }, o);
+  // "echte Bedingungen": fast, with a different background for every task
+  const real = TS.real ? { rate: 1.18, fx: () => telFx.start({ env: rnd(Object.keys(ENVS)), line: 'leicht' }) } : {};
+  const mk = (say, o) => Object.assign({ kind: 'type', key: null, play: say, playOnly: true, reveal: `<div class="ex">${esc(say)} ${spk(say)}</div>`, sum: esc(say), sumSay: say, prompt: '' }, real, o);
+  const dig = s => [...s].map(c => c === '2' && Math.random() < 0.5 ? 'zwo' : c).join(' '); // on the phone 2 is often "zwo"
+  const W12 = x => W((x + 11) % 12 + 1);
   const num = (say, ans, head, ph) => mk(say, { head, accept: [ans], ph, checkFn: v => digits(v) === ans.replace(/\D/g, '') });
   if (kind === 'name') {
     const n = rnd(T_NAMES), L = [...n.replace('ß', '§').toUpperCase()].map(c => c === '§' ? 'ß' : c), long = Math.random() < 0.6;
@@ -2871,9 +2972,61 @@ function telDrillQ(kind) {
     return mk(`${rnd(['Mein Name ist', 'Auf den Namen', 'Hier spricht'])} ${n}. ${rnd(['Ich buchstabiere', 'Das schreibt man'])}: ${sp}.`, { head: '🔤 Schreib den Namen', accept: [n], ph: 'Name …' });
   }
   if (kind === 'phone') {
-    const pre = rnd(['0151', '0160', '0171', '0176', '030', '040', '089', '0221']), pairs = Array.from({ length: 3 }, () => ri(21, 99)), dig = s => [...s].join(' ');
+    const pre = rnd(['0151', '0160', '0171', '0176', '030', '040', '089', '0221']), pairs = Array.from({ length: 3 }, () => ri(21, 99));
     const asPairs = Math.random() < 0.5; // "zweiundzwanzig, achtundvierzig" or digit by digit
     return num(`${rnd(['Meine Nummer ist die', 'Sie erreichen mich unter der', 'Rufen Sie mich zurück unter'])} ${dig(pre)}, ${pairs.map(p => asPairs ? W(p) : dig(String(p))).join(', ')}.`, pre + ' ' + pairs.join(' '), '☎️ Schreib die Telefonnummer', 'Nummer in Ziffern …');
+  }
+  if (kind === 'stadt') {
+    const n = rnd(T_NAMES), L = [...n.replace('ß', '§').toUpperCase()].map(c => c === '§' ? 'ß' : c);
+    return mk(`${rnd(['Mein Name ist', 'Auf den Namen'])} ${n}. Ich buchstabiere: ${L.map(c => c === 'ß' ? 'Eszett' : `${c} wie ${SPELL_DIN[c]}`).join(', ')}.`, { head: '🏙️ Schreib den Namen (Buchstabiertafel mit Städten)', accept: [n], ph: 'Name …' });
+  }
+  if (kind === 'iban') {
+    const ds = String(ri(10, 99)) + Array.from({ length: 18 }, () => ri(0, 9)).join(''), groups = ds.slice(2).match(/.{1,4}/g), ans = ('DE' + ds).match(/.{1,4}/g).join(' ');
+    return mk(`${rnd(['Meine IBAN lautet', 'Überweisen Sie das bitte auf die IBAN', 'Die Bankverbindung ist'])}: D E ${dig(ds.slice(0, 2))}, ${groups.map(dig).join(', ')}.`,
+      { head: '🏦 Schreib die IBAN', accept: [ans], ph: 'DE.. .... ....', checkFn: v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^DE/, '') === ds });
+  }
+  if (kind === 'email') {
+    const f = rnd(T_MAIL.first), l = rnd(T_MAIL.last), [dom, domSay] = rnd(T_MAIL.dom), sep = rnd(['.', '-', '_', '']), nr = Math.random() < 0.3 ? ri(1, 99) : 0;
+    const parts = rnd([[f, sep, l], [f[0], sep, l], [l, sep, f]]), addr = parts.join('') + (nr || '') + '@' + dom;
+    const cap = w => w.length === 1 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1), sepSay = { '.': 'Punkt', '-': 'Bindestrich', '_': 'Unterstrich', '': '' };
+    const said = [cap(parts[0]), sepSay[sep], cap(parts[2]), nr ? W(nr) : ''].filter(Boolean).join(' ');
+    const spell = Math.random() < 0.5 ? ` – ${cap(l)} schreibt man ${[...l.toUpperCase()].join(' ')}` : '';
+    return mk(`${rnd(['Meine E-Mail-Adresse ist', 'Schicken Sie es bitte an', 'Schreiben Sie mir an'])} ${said}${spell}, ät ${domSay}. Alles klein geschrieben.`,
+      { head: '📧 Schreib die E-Mail-Adresse', accept: [addr], ph: 'name@…', checkFn: v => v.toLowerCase().replace(/\s+/g, '') === addr });
+  }
+  if (kind === 'datum') {
+    const y = ri(1950, 2008), mo = ri(1, 12), dd = ri(1, 28), am = Math.random() < 0.5, o = n => am ? G.ordinal(n) : G.ordinal(n).replace(/n$/, '');
+    const yw = y < 2000 ? W(Math.floor(y / 100)) + 'hundert' + (y % 100 ? W(y % 100) : '') : W(y), ans = `${String(dd).padStart(2, '0')}.${String(mo).padStart(2, '0')}.${y}`;
+    const say = `${am ? rnd(['Ich bin geboren am', 'Mein Sohn ist geboren am']) : rnd(['Mein Geburtsdatum ist der', 'Das Geburtsdatum ist der'])} ${o(dd)} ${Math.random() < 0.5 ? T_MONTHS[mo - 1] : o(mo)} ${yw}.`;
+    return mk(say, { head: '🎂 Schreib das Datum', accept: [ans], ph: 'TT.MM.JJJJ', checkFn: v => {
+      let x = v.toLowerCase(); T_MONTHS.forEach((m, k) => { x = x.replace(m.toLowerCase(), ' ' + (k + 1) + ' '); });
+      const n = (x.match(/\d+/g) || []).map(Number); return n.length === 3 && n[0] === dd && n[1] === mo && n[2] === y; } });
+  }
+  if (kind === 'uhr') {
+    const h = ri(7, 19), m = rnd([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]), exact = Math.random() < 0.4;
+    const time = exact ? `${h === 1 ? 'ein' : W(h)} Uhr${m ? ' ' + W(m) : ''}` : m === 0 ? `${W12(h)} Uhr` : m === 15 ? `Viertel nach ${W12(h)}` : m === 30 ? `halb ${W12(h + 1)}` : m === 45 ? `Viertel vor ${W12(h + 1)}`
+      : m < 25 ? `${W(m)} nach ${W12(h)}` : m === 25 ? `fünf vor halb ${W12(h + 1)}` : m === 35 ? `fünf nach halb ${W12(h + 1)}` : `${W(60 - m)} vor ${W12(h + 1)}`;
+    const ans = `${h}:${String(m).padStart(2, '0')}`;
+    return mk(`${rnd(['Wir treffen uns um', 'Kommen Sie bitte um', 'Der Termin ist um', 'Der Zug fährt um'])} ${time}.`, { head: '🕒 Schreib die Uhrzeit', accept: [ans], ph: 'z. B. 9:30',
+      checkFn: v => { const n = (v.match(/\d+/g) || []).map(Number), hh = n[0], mm = n[1] || 0; return n.length >= 1 && mm === m && (exact ? hh === h : hh % 12 === h % 12); } });
+  }
+  if (kind === 'plz') {
+    const z = String(ri(10000, 99999)), city = rnd(['Köln', 'Hamburg', 'Leipzig', 'Mainz', 'Bremen', 'Dresden', 'Kassel', 'Freiburg']);
+    const said = z[2] !== '0' && Math.random() < 0.4 ? `${W(+z.slice(0, 2))}, ${W(+z.slice(2))}` : dig(z);
+    return num(`${rnd(['Die Postleitzahl ist', 'Das ist in', 'Schicken Sie es bitte nach'])} ${said} ${city}.`, z, '📮 Schreib die Postleitzahl', 'fünf Ziffern …');
+  }
+  if (kind === 'dreher') { // 48 or 84? In German the ones come first
+    let a, b; do { a = ri(2, 9); b = ri(1, 9); } while (a === b);
+    const n = a * 10 + b, ctx = rnd(['Das ist Zimmer', 'Bitte lesen Sie Seite', 'Ich wohne in Nummer', 'Der Bus Linie', 'Das kostet']);
+    return mk(`${ctx} ${W(n)}${ctx === 'Das kostet' ? ' Euro' : ''}.`, { kind: 'mc', head: '🔁 Welche Zahl hörst du?', answer: String(n), options: distinct(String(n), [String(b * 10 + a), String(n < 90 ? n + 10 : n - 10), String(a * 10 + (b % 9) + 1), String(b * 10 + (a % 9) + 1)]) });
+  }
+  if (kind === 'korr') { // the caller corrects himself – only the second number counts
+    const fix = rnd(['äh, nein, Entschuldigung', 'Moment, nein', 'ach Quatsch, nein', 'Verzeihung, ich korrigiere'] ), t = rnd(['haus', 'preis', 'zimmer', 'tag']);
+    if (t === 'tag') { const ds = shuffle(T_DAYS.slice(1, 6)), a = ds[0], b = ds[1];
+      return mk(`Der Techniker kommt am ${a} – ${fix} – am ${b}, so gegen ${W(ri(8, 16))} Uhr.`, { kind: 'mc', head: '✏️ An welchem Tag kommt der Techniker?', answer: b, options: distinct(b, ds.slice(0, 1).concat(ds.slice(2))) }); }
+    let x = ri(12, 98), y; do { y = ri(12, 98); } while (y === x || y === x % 10 * 10 + Math.floor(x / 10));
+    const [say, head] = t === 'haus' ? [`Die Hausnummer ist ${W(x)} – ${fix} – ${W(y)}.`, '✏️ Schreib die richtige Hausnummer'] : t === 'preis' ? [`Das macht dann ${W(x)} Euro – ${fix} – ${W(y)} Euro.`, '✏️ Wie viel Euro sind es wirklich?'] : [`Gehen Sie bitte in Zimmer ${W(x)}, ${fix}, in Zimmer ${W(y)}.`, '✏️ In welches Zimmer?'];
+    return num(say, String(y), head, 'Zahl …');
   }
   if (kind === 'kunde') { const a = Array.from({ length: 6 }, () => ri(0, 9)); return num(`${rnd(['Meine Kundennummer lautet', 'Die Rechnungsnummer ist die', 'Ihre Vorgangsnummer ist die'])} ${a.slice(0, 3).join(' ')}, ${a.slice(3).join(' ')}.`, a.slice(0, 3).join('') + ' ' + a.slice(3).join(''), '🔢 Schreib die Nummer', 'Ziffern …'); }
   if (kind === 'adresse') { const n = ri(21, 198); return num(`${rnd(['Ich wohne in der Straße', 'Die Adresse ist', 'Liefern Sie bitte an die Adresse'])} ${rnd(T_STREETS)} ${W(n)}, im ${rnd(['ersten', 'zweiten', 'dritten', 'vierten'])} Stock.`, String(n), '🏠 Schreib die Hausnummer', 'Hausnummer …'); }
@@ -2890,6 +3043,115 @@ function telDrillQ(kind) {
     .replace('verschieben, und zwar auf am', 'verschieben. Neuer Termin ist am').replace(/^(Ich kann|Ihr Termin|Wir müssen)(.*)\?$/, '$1$2.');
   const ans = fmt(t0, h, m);
   return mk(say, { kind: 'mc', head: '📅 Welcher Termin ist es?', answer: ans, options: distinct(ans, [fmt(shift(rnd([-7, 7, 10])), h, m), fmt(t0, m === 30 ? h + 1 : h, m === 30 ? 30 : m === 15 ? 45 : m === 45 ? 15 : 30), fmt(t0, h - 1, m), fmt(shift(1), h, m)]) });
+}
+// ---------- Auf die Mailbox sprechen (data in js/telefon/mailbox.js) ----------
+let _mb = null;
+function MAILBOX() {
+  if (_mb) return _mb;
+  _mb = []; let t = null;
+  for (const l of (window.MAILBOX_RAW || '').split('\n').map(x => x.trim()).filter(Boolean)) {
+    const f = l.slice(1).split(/\s\|\s/).map(x => x.trim());
+    if (l[0] === '#') _mb.push(t = { id: 'mb:' + f[0], title: f[0], level: f[1], who: f[2].replace(/:[mw]$/, ''), g: f[2].slice(-1), task: f[3], en: f[4], need: f[5] || '', ann: null, checks: [], model: '' });
+    else if (l[0] === 'A') t.ann = { de: f[0], en: f[1] };
+    else if (l[0] === '?') t.checks.push({ label: f[0], rx: mbRx(f[1]), tip: f[2] });
+    else if (l[0] === '!') t.model = l.slice(1).trim();
+  }
+  return _mb;
+}
+// lower case, no punctuation; umlauts stay (unlike norm), ß = ss
+const mbNorm = s => String(s).toLowerCase().replace(/ß/g, 'ss').replace(/[.,!;:„“”"'’–—]/g, ' ').replace(/\s+/g, ' ').trim();
+const mbRx = x => new RegExp(x.toLowerCase().replace(/ß/g, 'ss')); // patterns: only the case and ß, the rest is regex
+// a phone number: digits in a row (spoken or written) that start with 0, or at least 9 of them
+function mbHasPhone(text) {
+  let run = '';
+  for (const w of telNum(text).concat('')) { if (/^\d+$/.test(w)) run += w; else { if ((run[0] === '0' && run.length >= 6) || run.length >= 9) return true; run = ''; } }
+  return false;
+}
+function mbChecks(t) {
+  const N = t.need, rx = mbRx;
+  return [
+    { label: 'Begrüßung', rx: rx('guten (tag|morgen|abend)|hallo|^hi\\b|grüß gott|moin|servus'), tip: '„Guten Tag, …“ – bei Freunden „Hallo …“' },
+    { label: 'Dein Name', rx: rx('hier (ist|spricht)|mein name ist|ich bin \\w|ich heiße|^\\w+ hier\\b'), tip: '„Hier spricht Alex Berger.“ – immer gleich am Anfang' },
+    ...t.checks,
+    ...(N.includes('N') ? [{ label: 'Deine Telefonnummer', fn: mbHasPhone, tip: 'Sag die Nummer langsam, in kleinen Gruppen: „null eins sieben sechs – dreiundvierzig – fünfundachtzig …“' }] : []),
+    ...(N.includes('R') ? [{ label: 'Bitte um Rückruf', rx: rx('zurückruf|rückruf|zurück ?rufen|melden sie sich|meld(e)? dich|ruf mich|rufen sie mich|erreichen sie mich|erreichst du mich|erreichbar|ruf (doch )?(kurz )?zurück'), tip: '„Bitte rufen Sie mich zurück.“' }] : []),
+    { label: 'Verabschiedung', rx: rx('wiederhören|tschüss|tschüs|grüße|danke|bis (bald|dann|später|morgen|gleich)|schönen tag|ciao'), tip: '„Vielen Dank und auf Wiederhören.“' },
+  ];
+}
+function mbResult(t, text) {
+  const n = mbNorm(text);
+  return mbChecks(t).map(c => ({ c, ok: c.fn ? c.fn(text) : c.rx.test(n) }));
+}
+function mailboxView(t) {
+  const checks = mbChecks(t), sp = telVoices({ sp: [{ n: t.who, g: t.g }] })[0];
+  view(`<section class="card" id="mb" data-page="mailbox"><h2>📼 ${esc(t.title)} <span class="lvbadge">${t.level}</span></h2>
+    <p><b>Deine Aufgabe:</b> ${esc(t.task)}</p><p class="muted small">${esc(t.en)}</p>
+    <p class="note small">Du bist <b>Alex Berger</b> – oder sag deinen eigenen Namen. Deine Nummer: <b>0176 43 85 22 19</b>. Du rufst an bei: <b>${esc(t.who)}</b>.</p>
+    <details class="small"><summary>Was gehört in die Nachricht? (${checks.length} Punkte)</summary><ul>${checks.map(c => `<li>${esc(c.label)}</li>`).join('')}</ul></details>
+    <div id="mbStage" class="playrow"><button class="btn primary" id="mbCall">📞 Anrufen</button><span class="muted small">Du hörst die Ansage, dann den Piepton – dann hast du eine Minute.</span></div>
+    <div class="dlg tel" id="mbAnn" hidden><div class="dl s0"><span class="who">${esc(t.who)}</span><span><span class="tde">${esc(t.ann.de)}</span> ${spk(t.ann.de)}<span class="en">${esc(t.ann.en)}</span></span></div></div>
+    <h3>✍️ Deine Nachricht</h3><p class="muted small">Was du sprichst, erscheint hier (Chrome/Edge mit Mikrofon). Du kannst die Nachricht auch einfach schreiben.</p>
+    <textarea id="mbText" rows="5" placeholder="Guten Tag, hier spricht …"></textarea>${umlautBar}
+    <div class="actions"><button class="btn primary" id="mbChk">✅ Nachricht prüfen</button><button class="btn" id="mbMod">💡 Musternachricht</button></div>
+    <div id="mbRes"></div><div id="mbModel"></div>
+    <div class="actions"><button class="btn ghost" id="b">← Alle Telefonate</button></div></section>`);
+  const root = $('#mb'), rec = { on: false, sr: null, mr: null, st: null, chunks: [], base: '', iv: 0 };
+  const stage = h => { $('#mbStage').innerHTML = h; };
+  const stop = () => {
+    if (!rec.on) return; rec.on = false; clearInterval(rec.iv);
+    try { rec.sr && rec.sr.stop(); } catch (e) { /* already stopped */ }
+    try { rec.mr && rec.mr.state !== 'inactive' && rec.mr.stop(); } catch (e) { /* already stopped */ }
+    if (rec.st) rec.st.getTracks().forEach(x => x.stop());
+    if (!root.isConnected) return;
+    stage(`<span>📴 Aufgelegt.</span><button class="btn" id="mbCall">📞 Noch einmal anrufen</button><span id="mbAudio"></span>`); $('#mbCall').onclick = call;
+    setTimeout(() => { if (root.isConnected && $('#mbText').value.trim()) check(); }, 700);
+  };
+  const recordMsg = () => {
+    if (!root.isConnected) return;
+    rec.on = true; rec.base = $('#mbText').value = ''; rec.chunks = []; const t0 = Date.now();
+    stage(`<span class="rec">🔴 Aufnahme <span id="mbTime">0:00</span> / 1:00</span><button class="btn primary" id="mbStop">⏹ Fertig – auflegen</button>`);
+    $('#mbStop').onclick = stop;
+    rec.iv = setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000); if (!root.isConnected || sec >= 60) return stop(); $('#mbTime').textContent = `0:${String(sec).padStart(2, '0')}`; }, 500);
+    if (SR) { // Chrome ends recognition after a pause: start again and keep what was said
+      const r = rec.sr = new SR(); r.lang = 'de-DE'; r.continuous = true; r.interimResults = true;
+      r.onresult = e => { if (root.isConnected) $('#mbText').value = (rec.base + ' ' + Array.from(e.results).map(x => x[0].transcript).join(' ')).trim(); };
+      r.onend = () => { if (rec.on && root.isConnected) { rec.base = $('#mbText').value; try { r.start(); } catch (e) { /* already running */ } } };
+      r.onerror = e => { if (e.error === 'not-allowed') { toast('Kein Zugriff auf das Mikrofon – schreib die Nachricht unten.' + (location.protocol === 'file:' ? ' (Tipp: über http://localhost:8000 öffnen)' : '')); stop(); } };
+      try { r.start(); } catch (e) { /* not available */ }
+    } else toast('Spracherkennung gibt es nur in Chrome/Edge – schreib die Nachricht unten.');
+    if (navigator.mediaDevices && window.MediaRecorder) navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { // your own voice to listen to afterwards
+      if (!rec.on) { st.getTracks().forEach(x => x.stop()); return; }
+      rec.st = st; const m = rec.mr = new MediaRecorder(st);
+      m.ondataavailable = e => rec.chunks.push(e.data);
+      m.onstop = () => { const a = $('#mbAudio'); if (a && rec.chunks.length) a.innerHTML = `<audio controls src="${URL.createObjectURL(new Blob(rec.chunks, { type: m.mimeType }))}"></audio>`; };
+      m.start();
+    }).catch(() => { /* no recording, the transcript is enough */ });
+  };
+  const call = () => {
+    stage('<span class="muted">📞 Es klingelt …</span>'); $('#mbAnn').hidden = true;
+    liveRing(() => {
+      if (!root.isConnected) return;
+      stage(`<span class="muted">🔊 Ansage …</span><button class="btn small" id="mbSkip">⏭ Weiter zum Piepton</button>`);
+      let done = false; const beep = () => { if (done || !root.isConnected) return; done = true; A.stop(); $('#mbAnn').hidden = false; telFx.beep(); setTimeout(recordMsg, 700); };
+      $('#mbSkip').onclick = beep; setTimeout(beep, 5000 + t.ann.de.length * 90);
+      if ('speechSynthesis' in window) A.say(t.ann.de, { sp, onend: () => setTimeout(beep, 300) }); else beep();
+    });
+  };
+  const check = () => {
+    const text = $('#mbText').value.trim(); if (!text) return toast('Sprich oder schreib zuerst eine Nachricht.');
+    const res = mbResult(t, text), ok = res.filter(x => x.ok).length, words = text.split(/\s+/).length, all = ok === res.length;
+    record(t.id, all);
+    $('#mbRes').innerHTML = `<div class="verdict ${all ? 'good' : 'bad'}">${all ? '✓ Alles drin – eine klare Nachricht!' : `${ok} von ${res.length} Punkten`}</div>
+      <table class="wl">${res.map(x => `<tr><td>${x.ok ? '✅' : '❌'}</td><td><b>${esc(x.c.label)}</b>${x.ok ? '' : `<div class="muted small">${esc(x.c.tip)}</div>`}</td></tr>`).join('')}</table>
+      ${words < 15 ? '<p class="note small">Deine Nachricht ist sehr kurz. Eine gute Nachricht hat 4–6 Sätze: wer, warum, was du möchtest, wie man dich erreicht.</p>' : ''}
+      <p class="muted small">Die App sucht nur nach den wichtigen Punkten, nicht nach Grammatikfehlern.${aiKey() ? '' : ' Für eine Korrektur der Sätze: 🤖 KI-Tutor einrichten.'}</p>
+      ${aiKey() ? '<button class="btn" id="mbAi">🤖 Sätze korrigieren lassen</button><div id="mbAiRes"></div>' : ''}`;
+    if ($('#mbAi')) $('#mbAi').onclick = () => aiRun($('#mbAiRes'), { text, level: t.level, spoken: !!rec.sr, task: 'Nachricht auf einer Mailbox: ' + t.task, pts: res.map(x => x.c.label) }, { t: 'Mailbox: ' + t.title });
+  };
+  $('#mbCall').onclick = call; $('#mbChk').onclick = check;
+  $('#mbMod').onclick = () => { $('#mbModel').innerHTML = `<h3>💡 So könnte die Nachricht klingen</h3><div class="ex">${esc(t.model)} ${spk(t.model)}</div>`; };
+  $('#b').onclick = telMenu;
+  root.addEventListener('restored', () => { /* coming back: nothing is recording any more */ });
 }
 // ---------- Live-Anrufe: the learner answers, the other side reacts (data in js/telefon/live.js) ----------
 let _live = null;
@@ -2918,19 +3180,29 @@ const LIVE_REPEAT = /^(wie|was) bitte|wiederholen|langsamer|nicht verstanden|noc
 function liveCall(c) {
   const sp = telVoices(c)[0], who = c.sp[0].n, log = [];
   view(`<section class="card" id="live"><h2>📲 ${esc(c.title)} <span class="lvbadge">${c.level}</span></h2><p>${esc(c.sit)}</p><p class="note"><b>Dein Ziel:</b> ${esc(c.role)}</p>
-    <div class="set small"><label>Text <select id="lTxt">${[['de', 'Deutsch mitlesen'], ['deen', 'Deutsch + Englisch'], ['hide', 'verdeckt (nur hören)']].map(([k, t]) => `<option value="${k}" ${(TS.live || 'de') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <div class="set small"><label>Text <select id="lTxt">${[['de', 'Deutsch mitlesen'], ['deen', 'Deutsch + Englisch'], ['hide', 'verdeckt (nur hören)']].map(([k, t]) => `<option value="${k}" ${(TS.live || 'de') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Umgebung <select id="lEnv">${ENV_OPTS.map(([k, t]) => `<option value="${k}" ${TS.env === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Funklöcher <select id="lDrop">${[[0, 'nein'], [1, 'manchmal']].map(([k, t]) => `<option value="${k}" ${+TS.drop === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
     <div class="dlg tel t-${TS.live || 'de'}" id="dlg"></div><div id="turn"><button class="btn primary" id="lgo">📞 Gespräch starten</button></div>
     <div class="actions"><button class="btn ghost" id="b">← Alle Telefonate</button></div></section>`);
   const root = $('#live'); let i = 0, miss = 0, helped = false, last = null, tok = 0;
   $('#b').onclick = () => { tok++; A.stop(); telMenu(); };
   $('#lTxt').onchange = e => { TS.live = e.target.value; telSave(); $('#dlg').className = 'dlg tel t-' + TS.live; };
-  const add = (me, de, en) => { $('#dlg').insertAdjacentHTML('beforeend', `<div class="dl s${me ? 1 : 0} ${me ? 'me' : ''}"><span class="who">${me ? 'Du' : esc(who)}</span><span><span class="${me ? '' : 'tde'}">${esc(de)}</span>${me ? '' : ' ' + spk(de)}${en ? `<span class="en ten">${esc(en)}</span>` : ''}</span></div>`); $('#dlg').lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-  const speak = (m, then, rate) => { // the call goes on even if the browser never reports the end of the sentence
+  $('#lEnv').onchange = e => { TS.env = e.target.value; telFx.envNow = null; telSave(); if (telFx.nodes.length) telFx.start(); };
+  $('#lDrop').onchange = e => { TS.drop = +e.target.value; telSave(); };
+  telFx.envNow = null;
+  const add = (me, de, en, cut) => { $('#dlg').insertAdjacentHTML('beforeend', `<div class="dl s${me ? 1 : 0} ${me ? 'me' : ''}"><span class="who">${me ? 'Du' : esc(who)}</span><span><span class="${me ? '' : 'tde'}">${cut ? `${esc(cut[0])} <span class="lost">${esc(cut[1])}</span> ${esc(cut[2])}` : esc(de)}</span>${me ? '' : ' ' + spk(de)}${en ? `<span class="en ten">${esc(en)}</span>` : ''}</span></div>`); $('#dlg').lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  const speak = (m, then, rate, cut) => { // the call goes on even if the browser never reports the end of the sentence
     const my = ++tok; let done = false; last = m;
-    const next = () => { if (done || my !== tok || !root.isConnected) return; done = true; clearTimeout(tm); then(); }, tm = setTimeout(next, 4000 + m.de.length * 160);
-    if ('speechSynthesis' in window) A.say(m.de, { sp, rate, onend: () => setTimeout(next, 200) });
+    const next = () => { if (done || my !== tok || !root.isConnected) return; done = true; clearTimeout(tm); then(); }, tm = setTimeout(next, 4000 + m.de.length * 160 + (cut ? 2000 : 0));
+    if (!('speechSynthesis' in window)) return;
+    if (!telFx.nodes.length) telFx.start();
+    if (!cut) return A.say(m.de, { sp, rate, onend: () => setTimeout(next, 200) });
+    const ms = 350 + cut[1].split(' ').length * 320; // Funkloch: part of the sentence is lost
+    A.say(cut[0], { sp, rate, onend: () => { if (my !== tok) return; telFx.crackle(ms); setTimeout(() => { if (my === tok) A.say(cut[2], { sp, rate, onend: () => setTimeout(next, 200) }); }, ms); } });
   };
-  const say = (m, then) => { add(false, m.de, m.en); $('#turn').innerHTML = `<p class="muted">🔊 ${esc(who)} spricht …</p>`; speak(m, then); };
+  const again = rate => { $$('#dlg .lost').forEach(x => x.classList.remove('lost')); speak(last, () => {}, rate); }; // "Wie bitte?" – now clearly
+  const say = (m, then) => { const cut = TS.drop && Math.random() < 0.3 ? telDropSplit(m.de) : null; add(false, m.de, m.en, cut); $('#turn').innerHTML = `<p class="muted">🔊 ${esc(who)} spricht …</p>`; speak(m, then, undefined, cut); };
   const step = () => {
     if (!root.isConnected) return;
     const s = c.steps[i]; if (!s) return finish();
@@ -2945,7 +3217,7 @@ function liveCall(c) {
     const tip = () => { helped = true; $('#lex').innerHTML = `Zum Beispiel: <b>${esc(s.ex)}</b> ${spk(s.ex)}`; };
     const send = text => {
       text = text.trim(); if (!text) return;
-      if (LIVE_REPEAT.test(text) && last) { add(true, text); return speak(last, () => {}, 0.8); }
+      if (LIVE_REPEAT.test(text) && last) { add(true, text); return again(0.8); }
       add(true, text); const o = s.opts.find(x => liveMatch(text, x));
       if (o) return react(s, o, text, !miss && !helped);
       miss++; const m = s.miss || { de: 'Entschuldigung, das habe ich nicht verstanden.', en: "Sorry, I didn't understand that." };
@@ -2953,13 +3225,13 @@ function liveCall(c) {
     };
     $('#lsend').onclick = () => send($('#lin').value); $('#lin').onkeydown = e => { if (e.key === 'Enter') send(e.target.value); };
     $('#lmic').onclick = () => recognize($('#lmic'), t => { if ($('#lin')) $('#lin').value = t; }, t => { if (t && $('#lin')) send(t); });
-    $('#lrep').onclick = () => last && speak(last, () => {}); $('#lslow').onclick = () => last && speak(last, () => {}, 0.7);
+    $('#lrep').onclick = () => last && again(); $('#lslow').onclick = () => last && again(0.7);
     $('#ltip').onclick = tip;
     $('#lskip').onclick = () => { add(true, s.ex); react(s, s.opts.find(x => liveMatch(s.ex, x)), s.ex, false); };
     $('#lin').focus({ preventScroll: true });
   };
   const finish = () => {
-    const ok = log.filter(x => x.ok).length, good = ok >= log.length * 0.7; record(c.id, good);
+    telFx.stop(); const ok = log.filter(x => x.ok).length, good = ok >= log.length * 0.7; record(c.id, good);
     $('#turn').innerHTML = `<div class="verdict ${good ? 'good' : 'bad'}">📴 Aufgelegt. ${ok} von ${log.length} Antworten wurden sofort verstanden.</div>
       <h3>Deine Antworten</h3><table class="wl">${log.map(x => `<tr><td>${x.ok ? '✅' : '🔶'}</td><td>${esc(x.text)}<div class="muted small">Beispiel: ${esc(x.s.ex)} ${spk(x.s.ex)}</div></td></tr>`).join('')}</table>
       <p class="muted small">Die App prüft nur, ob die wichtigen Wörter vorkommen – nicht die Grammatik. Vergleiche deine Sätze mit den Beispielen.</p>
@@ -2976,10 +3248,13 @@ function telMenu() {
   const R = (title, get, q) => () => { const f = () => { const p = get(); if (!p.length) return toast('Keine Telefonate – wähle ein anderes Niveau.'); run(title, pickN(p, S.len, x => x.id || `tl:${x.d.title}:${x.i}`).map(q), f); }; f(); };
   const D = (title, kinds) => () => { const f = () => run(title, Array.from({ length: S.len }, () => telDrillQ(rnd(kinds))), f); f(); };
   const chips = `<div class="chips small" id="tLv">${[['mine', 'Meine Niveaus'], ['all', 'Alle'], ...G.LEVELS.filter(l => T1.calls.some(d => d.level === l)).map(l => [l, l])].map(([v, t]) => `<button class="chip ${TS.lv === v ? 'on' : ''}" data-l="${v}">${t}</button>`).join('')}</div>
-    <div class="chips small" id="tCat">${['all', 'nat', ...cats].map(c => `<button class="chip ${TS.cat === c ? 'on' : ''}" data-c="${esc(c)}">${c === 'all' ? 'Alle Themen' : c === 'nat' ? '🗣️ Natürlich gesprochen (äh, Moment …)' : esc(c)}</button>`).join('')}</div>`;
+    <div class="chips small" id="tCat">${['all', 'nat', ...cats].map(c => `<button class="chip ${TS.cat === c ? 'on' : ''}" data-c="${esc(c)}">${c === 'all' ? 'Alle Themen' : c === 'nat' ? '🗣️ Natürlich gesprochen (äh, Moment …)' : esc(c)}</button>`).join('')}</div>
+    <div class="chips small"><button class="chip ${TS.real ? 'on' : ''}" id="tReal" title="Schnelltraining schnell gesprochen, mit Geräuschen im Hintergrund">🌪️ Schnelltraining unter echten Bedingungen: ${TS.real ? 'an' : 'aus'}</button></div>`;
   menu('📞 Telefonate verstehen', `Am Telefon fehlen Mimik und Gestik – deshalb hilft nur viel hören. ${T1.calls.length} Gespräche mit Text zum Mitlesen: Arzt, Amt, Vermieter, Hotline, Arbeit, Mailbox … <span class="muted small">Auswahl: ${pool.length}</span>`, [
     { h: '📲 Live-Anrufe – du sprichst, die andere Seite reagiert' },
     ...LIVE().filter(lvOk).map(c => ({ t: `${esc(c.title)} <span class="lvbadge">${c.level}</span>${telDone(c)}`, d: esc(c.sit), f: () => liveCall(c) })),
+    { h: '📼 Auf die Mailbox sprechen – nach dem Piepton' },
+    ...MAILBOX().filter(lvOk).map(t => ({ t: `${esc(t.title)} <span class="lvbadge">${t.level}</span>${telDone(t)}`, d: esc(t.task), f: () => mailboxView(t) })),
     { h: '📞 Gespräche mit Text' },
     { t: '📻 Dauerhören', d: 'Alle ausgewählten Gespräche nacheinander, Text läuft mit', f: () => { const l = shuffle(telPool()); l.length ? telCall(l[0], l) : toast('Keine Telefonate – wähle ein anderes Niveau.'); } },
     ...pool.map(d => ({ t: `${esc(d.title)} <span class="lvbadge">${d.level}</span>${telDone(d)}`, d: (d.nat ? '🗣️ natürlich gesprochen · ' : '') + esc(d.cat), f: () => telCall(d) })),
@@ -2988,21 +3263,29 @@ function telMenu() {
     { t: '💬 Welche Antwort passt?', d: 'Einen Satz hören und richtig reagieren', f: R('Welche Antwort passt?', () => lines().filter(telReplyOk), telReplyQ) },
     { t: '☎️ Typische Telefon-Sätze', d: '„Bleiben Sie bitte in der Leitung“ – hören und verstehen', f: R('Typische Telefon-Sätze', () => T1.phrases.filter(lvOk), telPhraseQ) },
     { t: '📖 Telefon-Sätze: Liste', d: 'Alle typischen Sätze lesen und anhören, mit Buchstabiertafel', f: telPhraseList },
-    { h: '♾️ Schnelltraining – immer neue Aufgaben' },
-    { t: '🎲 Alles gemischt', d: 'Namen, Nummern, Termine, Adressen, Beträge', f: D('Telefon-Schnelltraining', T_KINDS) },
+    { h: '♾️ Schnelltraining – immer neue Aufgaben' + (TS.real ? ' · 🌪️ echte Bedingungen' : '') },
+    { t: '🎲 Alles gemischt', d: 'Namen, Nummern, Termine, IBAN, E-Mail, Datum, Uhrzeit …', f: D('Telefon-Schnelltraining', T_KINDS) },
     { t: '🔤 Namen buchstabieren', d: '„K wie Kaufmann, R wie Richard …“', f: D('Namen', ['name']) },
     { t: '☎️ Telefonnummern', d: 'Einzeln oder in Paaren („achtundvierzig“ = 48)', f: D('Telefonnummern', ['phone']) },
     { t: '📅 Termine', d: 'Wochentag, Datum und Uhrzeit – „halb zehn“ oder 9:30', f: D('Termine', ['termin']) },
-    { t: '🔢 Kundennummern, Adressen, Beträge', d: 'Was man am Telefon mitschreiben muss', f: D('Nummern & Beträge', ['kunde', 'adresse', 'preis']) },
+    { t: '🔢 Kundennummern, Adressen, Beträge', d: 'Was man am Telefon mitschreiben muss, auch Postleitzahlen', f: D('Nummern & Beträge', ['kunde', 'adresse', 'preis', 'plz']) },
+    { t: '🏦 IBAN', d: 'Die Bankverbindung in Vierergruppen – „zwo“ statt „zwei“', f: D('IBAN', ['iban']) },
+    { t: '📧 E-Mail-Adressen', d: '„Punkt“, „Bindestrich“, „ät“ – und Namen, die buchstabiert werden', f: D('E-Mail-Adressen', ['email']) },
+    { t: '🎂 Geburtsdatum & Uhrzeit', d: '„am dritten Fünften“, „fünf nach halb vier“', f: D('Datum & Uhrzeit', ['datum', 'uhr']) },
+    { t: '🔁 Zahlendreher: 48 oder 84?', d: 'Im Deutschen kommt die Einerstelle zuerst', f: D('Zahlendreher', ['dreher']) },
+    { t: '🏙️ Buchstabieren mit Städten', d: 'Neue Buchstabiertafel: „K wie Köln, R wie Rostock …“', f: D('Buchstabieren mit Städten', ['stadt']) },
+    { t: '✏️ „Nein, Moment …“ – Selbstkorrekturen', d: 'Der Anrufer verbessert sich – nur die zweite Angabe zählt', f: D('Selbstkorrekturen', ['korr']) },
   ], chips);
   $$('#tLv .chip').forEach(b => b.onclick = () => { TS.lv = b.dataset.l; telSave(); telMenu(); });
   $$('#tCat .chip').forEach(b => b.onclick = () => { TS.cat = b.dataset.c; telSave(); telMenu(); });
+  $('#tReal').onclick = () => { TS.real = !TS.real; telSave(); telMenu(); };
 }
 function telPhraseList() {
   const ps = TEL().phrases;
   view(`<section class="card"><h2>📖 Typische Sätze am Telefon</h2>${[...new Set(ps.map(p => p.g))].map(g => `<h3>${esc(g)}</h3><table class="wl">${ps.filter(p => p.g === g).map(p => `<tr><td><b>${esc(p.de)}</b> ${spk(p.de)}</td><td>${esc(p.en)}</td></tr>`).join('')}</table>`).join('')}
     <h3>🔤 Buchstabiertafel</h3><p class="small">${Object.entries(SPELL).map(([c, w]) => `<b>${c}</b> wie ${w}`).join(' · ')} · <b>ß</b> = Eszett</p>
-    <p class="muted small">Das ist die bekannte Tafel, die am Telefon fast alle benutzen. Seit 2022 gibt es in der Norm DIN 5009 auch eine Tafel mit Städtenamen (A wie Aachen, B wie Berlin …).</p>
+    <p class="muted small">Das ist die bekannte Tafel, die am Telefon fast alle benutzen. Seit 2022 gibt es in der Norm DIN 5009 auch eine Tafel mit Städtenamen:</p>
+    <p class="small">${Object.entries(SPELL_DIN).map(([c, w]) => `<b>${c}</b> wie ${w}`).join(' · ')} · <b>ß</b> = Eszett</p>
     <button class="btn" id="b">← Zurück</button></section>`);
   $('#b').onclick = telMenu;
 }
@@ -3381,14 +3664,182 @@ function dailyStart() {
   run('📅 Tagesplan', qs, dailyStart);
 }
 
+// ================= Eigene Sätze: use your difficult words yourself =================
+const OWN = () => store.get('ownSent', []);
+function weakItems() {
+  const byId = new Map(ALLV().map(x => [x.id, x]));
+  return Object.entries(P).filter(([k, p]) => byId.has(k) && p.w > 0).sort((a, b) => (a[1].b - b[1].b) || ((b[1].w - b[1].c) - (a[1].w - a[1].c))).map(([k]) => byId.get(k));
+}
+// every form of a word the app knows: plural, cases, conjugated forms
+function ownForms(it) {
+  const main = synKey(it.word).split(' ').sort((a, b) => b.length - a.length)[0], base = dfold(main), out = new Set([base]);
+  if (it.pos === 'n') { [it.plural, it.plural && it.plural + 'n', main + 's', main + 'es', main + 'n', main + 'en', main + 'r'].forEach(x => x && out.add(dfold(x))); } // der Bekannte → die Bekannten, ein Bekannter
+  const stem2 = /[^aeiou](el|er)$/.test(base) ? base.slice(0, -2) + base.slice(-1) : base; // heikel → heikle, teuer → teure
+  const v = verbOfItem(it);
+  if (v) { for (const t of Object.keys(G.TENSES)) G.conjugate(v, t).forms.forEach(f => f && f.split(' ').forEach(tok => { if (ownTok(v, tok)) out.add(dfold(tok)); })); out.add(dfold(v.part)); }
+  return { base, stem2, out, pos: it.pos };
+}
+// the token of the sentence that is a form of the word, or null
+function ownFind(sent, it) {
+  const { base, stem2, out, pos } = ownForms(it);
+  return sent.split(/[^A-Za-zÀ-ÖØ-öø-ÿ-]+/).filter(Boolean).find(w => {
+    const k = dfold(w);
+    return out.has(k) || ((pos === 'adj' || pos === 'adv') && (k.startsWith(base) || k.startsWith(stem2)) && k.length - base.length <= 4)
+      || (pos === 'n' && base.length >= 4 && k.length > base.length && (k.endsWith(base) || k.endsWith(dfold(it.plural || '-')) || (k.startsWith(base) && k.length - base.length <= 3))); // Arzttermin, Verfechterin
+  }) || null;
+}
+function ownMenu() {
+  const weak = weakItems(), fav = favItems(), n = OWN().length;
+  menu('✏️ Eigene Sätze', 'Ein Wort sitzt erst richtig, wenn du es selbst benutzt. Schreib oder sprich zu jedem Wort einen eigenen Satz – am besten über dich: deine Arbeit, deine Familie, deinen Alltag.', [
+    { t: '🔴 Meine schwierigsten Wörter', d: weak.length ? `${weak.length} Wörter, die du schon einmal falsch hattest – die schwierigsten zuerst` : 'Noch keine Fehler gespeichert – übe zuerst ein paar Runden Wortschatz', f: () => weak.length ? ownSession(weak.slice(0, 5), 'Schwierige Wörter') : toast('Noch keine Fehler gespeichert – übe zuerst ein paar Runden Wortschatz.') },
+    { t: '⭐ Wörter der Merkliste', d: fav.length ? `${fav.length} Wörter, fünf davon` : 'Deine Merkliste ist noch leer', f: () => fav.length ? ownSession(shuffle(fav).slice(0, 5), 'Merkliste') : toast('Deine Merkliste ist noch leer.') },
+    { t: '🎲 Wörter meines Niveaus', d: 'Fünf zufällige Wörter', f: () => ownSession(shuffle(G.VOCAB.filter(inLv)).slice(0, 5), 'Wörter ' + S.levels.join(' + ')) },
+    { t: `📜 Meine Sätze (${n})`, d: 'Alles, was du geschrieben hast – anhören und daraus Lücken üben', f: ownList },
+  ]);
+}
+function ownSession(items, title) {
+  let i = 0; const got = [];
+  const show = () => {
+    const it = items[i], v = verbOfItem(it), f = t => esc(G.conjugate(v, t).forms[2]), w = it.de.replace(/^(der|die|das) /, '');
+    view(`<section class="card" data-page="own-sent"><div class="qtop"><span>✏️ ${esc(title)}</span><span>${i + 1} / ${items.length}</span></div>
+      <div class="lcard"><div class="lword">${star(it.id)} <b>${sylT(it.de)}</b> ${spk(it.de)}</div><div class="den">${esc(it.en)}</div>
+        ${it.pos === 'n' ? `<div class="small">Plural: <b>${it.plural ? 'die ' + esc(it.plural) : '— (kein Plural)'}</b></div>` : ''}${v ? `<div class="small">er ${f('praes')} · er ${f('praet')} · er ${f('perf')}</div>` : ''}</div>
+      <p>Schreib einen eigenen Satz mit <b>${esc(w)}</b>.</p>
+      <textarea id="osT" rows="3" placeholder="Mein Satz …"></textarea>${umlautBar}
+      <div class="actions"><button class="btn mic" id="osMic">🎤 Sprechen</button><button class="btn primary" id="osChk">Prüfen</button><button class="btn ghost" id="osSkip">Überspringen</button></div>
+      <div id="osRes"></div></section>`);
+    const next = () => { i++; i < items.length ? show() : done(); };
+    $('#osSkip').onclick = next;
+    $('#osMic').onclick = () => { const before = $('#osT').value.trim(); recognize($('#osMic'), t => { $('#osT').value = (before ? before + ' ' : '') + t; }); };
+    let saved = false;
+    $('#osChk').onclick = () => {
+      const s = $('#osT').value.trim(); if (!s) return toast('Schreib zuerst einen Satz.');
+      const tok = ownFind(s, it), n = s.split(/\s+/).length, tips = [];
+      if (!tok) tips.push(`Ich finde <b>${esc(w)}</b> nicht in deinem Satz – auch keine andere Form davon.`);
+      if (n < 4) tips.push('Der Satz ist sehr kurz – schreib mindestens vier, fünf Wörter.');
+      if (it.pos === 'n' && tok && /^[a-zäöü]/.test(tok)) tips.push(`Nomen schreibt man groß: <b>${esc(tok[0].toUpperCase() + tok.slice(1))}</b>.`);
+      if (!/^[A-ZÄÖÜ0-9„"]/.test(s)) tips.push('Ein Satz beginnt mit einem Großbuchstaben.');
+      if (!/[.!?]["“”]?$/.test(s)) tips.push('Am Ende fehlt ein Punkt, Frage- oder Ausrufezeichen.');
+      const ok = !!tok && n >= 4;
+      if (ok && !saved) { saved = true; record(it.id, true); got.push({ it, s }); const L = OWN(); L.unshift({ id: it.id, de: it.de, en: it.en, w: tok, s, t: Date.now() }); store.set('ownSent', L.slice(0, 500)); }
+      $('#osRes').innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '✓ Gut – du hast das Wort benutzt!' : '✗ Noch nicht ganz'}</div>${tips.length ? `<ul class="small">${tips.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+        <p class="muted small">Die App prüft, ob du das Wort benutzt – nicht die ganze Grammatik.${aiKey() ? '' : ' Für eine Korrektur: 🤖 KI-Tutor einrichten.'}</p>
+        <div class="small">Zum Vergleich ein Satz aus der App:</div>${exBlock(it)}
+        ${aiKey() ? '<button class="btn" id="osAi">🤖 Satz korrigieren lassen</button><div id="osAiRes"></div>' : ''}
+        <div class="actions">${ok ? '' : '<button class="btn" id="osAgain">✍️ Verbessern</button>'}<button class="btn primary" id="osNext">${i + 1 < items.length ? 'Nächstes Wort →' : 'Fertig ✓'}</button></div>`;
+      if ($('#osAi')) $('#osAi').onclick = () => aiRun($('#osAiRes'), { text: s, level: it.level || 'B1', task: `Ein eigener Satz mit dem Wort „${it.de}“ (${it.en})` }, { t: 'Eigener Satz: ' + it.de });
+      if ($('#osAgain')) $('#osAgain').onclick = () => { $('#osRes').innerHTML = ''; $('#osT').focus(); };
+      $('#osNext').onclick = next;
+    };
+  };
+  const done = () => {
+    view(`<section class="card" data-page="own-done"><h2>✅ ${got.length} ${got.length === 1 ? 'Satz' : 'Sätze'} geschrieben</h2>
+      ${got.length ? `<table class="wl">${got.map(x => `<tr><td>${esc(x.s)} ${spk(x.s)}</td><td class="muted small">${esc(x.it.de)}</td></tr>`).join('')}</table>` : '<p>Diesmal kein Satz – beim nächsten Mal!</p>'}
+      <p class="muted small">Deine Sätze findest du unter <b>📜 Meine Sätze</b>. Dort kannst du sie anhören und als Lückentext üben.</p>
+      <div class="actions"><button class="btn primary" id="oa">✏️ Weitere Wörter</button><button class="btn" id="ol">📜 Meine Sätze</button></div></section>`);
+    $('#oa').onclick = ownMenu; $('#ol').onclick = ownList;
+  };
+  show();
+}
+function ownList() {
+  const L = OWN();
+  view(`<section class="card"><h2>📜 Meine Sätze (${L.length})</h2>
+    ${L.length ? `<div class="actions"><button class="btn" id="olAll">▶ Alle anhören</button><button class="btn primary" id="olGap">🎯 Lücken üben</button></div>
+      <table class="wl">${L.map((x, k) => `<tr><td>${esc(x.s)} ${spk(x.s)}<div class="muted small">${esc(x.de)} – ${esc(x.en)} · ${new Date(x.t).toLocaleDateString('de-DE')}</div></td><td><button class="btn small ghost oldel" data-k="${k}" title="Löschen">✕</button></td></tr>`).join('')}</table>`
+      : '<p>Noch keine Sätze. Wähle unter ✏️ Eigene Sätze ein paar Wörter aus.</p>'}
+    <button class="btn" id="b">← Zurück</button></section>`);
+  $('#b').onclick = ownMenu;
+  if (!L.length) return;
+  $('#olAll').onclick = () => A.queue(L.map(x => x.s), { gap: 900 });
+  $$('.oldel').forEach(b => b.onclick = () => { const M = OWN(); M.splice(+b.dataset.k, 1); store.set('ownSent', M); ownList(); });
+  // your own sentence with the word missing: hear it, then type the word
+  $('#olGap').onclick = () => { const f = () => run('Meine Sätze', shuffle(L).slice(0, S.len).map(x => {
+    const at = x.s.indexOf(x.w); if (at < 0) return null;
+    return { kind: 'type', key: x.id, head: '✏️ Dein Satz – welches Wort fehlt?', play: x.s, prompt: `<div class="sent">${esc(x.s.slice(0, at))}<span class="gap">_____</span>${esc(x.s.slice(at + x.w.length))}</div><div class="muted small">${esc(x.en)}</div>`,
+      accept: [x.w], sum: esc(x.s), sumSay: x.s, reveal: `<div class="ex">${esc(x.s)} ${spk(x.s)}</div>` };
+  }), f); f(); };
+}
+
+// ================= Eigener Text: find the words you don't know yet =================
+const STOPW = new Set('der die das den dem des ein eine einen einem einer eines und oder aber denn doch sondern ich du er sie es wir ihr mich dich sich uns euch mir dir ihm ihn ihnen mein dein sein ihr unser euer meine deine seine ihre unsere eure meinen deinen seinen ihren unseren meinem deinem seinem ihrem meiner deiner seiner ihrer ist bin bist sind seid war waren wird werden hat habe hast haben hatte hatten kann können muss müssen will wollen soll sollen darf dürfen mag möchte möchten nicht kein keine keinen keinem keiner auch noch schon nur sehr so wie als wenn weil dass ob zu zum zur im ins in an am ans auf aus bei beim mit nach von vom vor für über unter um durch gegen ohne bis seit hier da dort was wer wo wann warum ja nein man dann also mal sowie bzw etc usw'.split(' '));
+function ownTextView() {
+  const last = store.get('ownText', '');
+  view(`<section class="card" data-page="owntext"><h2>📋 Eigener Text → Lernwörter</h2>
+    <p class="muted">Füge einen deutschen Text ein: eine E-Mail, einen Brief vom Amt, einen Artikel. Die App zeigt, welche Wörter du noch nicht kennst, und macht daraus Lernkarten.</p>
+    <textarea id="otT" rows="8" placeholder="Text hier einfügen …">${esc(last)}</textarea>
+    <div class="actions"><button class="btn primary" id="otGo">🔍 Unbekannte Wörter finden</button><button class="btn ghost" id="otClr">Text löschen</button></div>
+    <div id="otRes"></div></section>`);
+  $('#otGo').onclick = () => { const s = $('#otT').value.trim(); if (!s) return toast('Füge zuerst einen Text ein.'); store.set('ownText', s.slice(0, 20000)); ownTextResult(s.slice(0, 20000)); };
+  $('#otClr').onclick = () => { $('#otT').value = ''; $('#otRes').innerHTML = ''; store.set('ownText', ''); $('#otT').focus(); };
+}
+function ownTextResult(text) {
+  const parts = text.split(WORD_SPLIT), found = new Map(), notFound = new Map(), tokCls = [];
+  const cls = e => { if (e.t !== 'w') return 'dict'; const p = P[e.it.id]; return p && p.b >= 3 ? 'known' : p || LEARNED.has(e.it.id) ? 'weak' : 'new'; };
+  for (let k = 1; k < parts.length; k += 2) {
+    const w = parts[k]; tokCls[k] = '';
+    if (w.length < 2 || STOPW.has(w.toLowerCase())) continue;
+    const r = lookupWord(w);
+    if (!r) { notFound.set(w, (notFound.get(w) || 0) + 1); tokCls[k] = 'ot-nf'; continue; }
+    const o = found.get(r.e) || found.set(r.e, { e: r.e, n: 0, as: new Set(), c: cls(r.e) }).get(r.e); o.n++; o.as.add(w); tokCls[k] = 'ot-' + o.c;
+  }
+  const by = c => [...found.values()].filter(o => o.c === c).sort((a, b) => (a.e.level || '').localeCompare(b.e.level || '') || b.n - a.n);
+  const neu = by('new'), weak = by('weak'), known = by('known'), dict = by('dict');
+  const html = parts.map((x, k) => k % 2 ? `<span class="rw ${tokCls[k]}">${esc(x)}</span>` : esc(x).replace(/\n/g, '<br>')).join('');
+  const table = (list, on) => `<table class="wl">${list.map(o => `<tr><td><input type="checkbox" class="otc" data-id="${esc(o.e.it.id)}" ${on ? 'checked' : ''}></td><td>${star(o.e.it.id)} <b>${esc(o.e.de)}</b> ${spk(o.e.de)}<div class="muted small">im Text: ${[...o.as].map(esc).join(', ')}${o.n > 1 ? ` · ${o.n}×` : ''}</div></td><td>${esc(o.e.en)}<div class="muted small">${esc(o.e.level || '')}</div></td></tr>`).join('')}</table>`;
+  $('#otRes').innerHTML = `<p><b>${neu.length}</b> neue Wörter (blau) · <b>${weak.length}</b> übst du noch (gelb) · ${known.length} kennst du sicher · ${notFound.size} kennt die App nicht (gepunktet)</p>
+    <div class="playrow"><button class="btn play" id="otRead">▶ Text vorlesen</button><button class="btn" id="otStop">■ Stopp</button><span class="muted small">Tippe auf ein Wort für die Bedeutung.</span></div>
+    <div class="rtext" id="otText">${html}</div>
+    ${neu.length ? `<h3>🆕 Neue Wörter (${neu.length})</h3>${table(neu, true)}` : '<p>Keine neuen Wörter – stark!</p>'}
+    ${weak.length ? `<h3>🟡 Noch nicht sicher (${weak.length})</h3>${table(weak, false)}` : ''}
+    ${neu.length || weak.length ? `<div class="actions"><button class="btn primary" id="otLearn">📖 Ausgewählte lernen</button><button class="btn" id="otQuiz">🎯 Gleich testen</button><button class="btn" id="otFav">⭐ Auf die Merkliste</button><button class="btn ghost small" id="otAll">Alle an/aus</button></div>` : ''}
+    ${dict.length ? `<h3>📖 Ausdrücke aus dem Wörterbuch (${dict.length})</h3><p class="small">${dict.map(o => `<a href="#" class="otd" data-w="${esc([...o.as][0])}">${esc(o.e.de)}</a>`).join(' · ')}</p>` : ''}
+    ${notFound.size ? `<h3>❔ Nicht in der App (${notFound.size})</h3><p class="small muted">Oft Namen, sehr seltene Wörter oder zusammengesetzte Wörter: ${[...notFound.keys()].map(esc).join(', ')}</p>` : ''}`;
+  const sents = (text.replace(/\s*\n\s*/g, ' ').match(/[^.!?]+[.!?]+[“”"]?/g) || [text]).map(x => x.trim()).filter(Boolean);
+  $('#otRead').onclick = () => A.queue(sents); $('#otStop').onclick = () => A.stop();
+  $('#otText').onclick = e => { const sp = e.target.closest('.rw'); if (sp) wordPopup(sp.textContent); };
+  $$('.otd').forEach(a => a.onclick = ev => { ev.preventDefault(); wordPopup(a.dataset.w); });
+  const chosen = () => { const ids = new Set($$('.otc').filter(c => c.checked).map(c => c.dataset.id)); return ALLV().filter(x => ids.has(x.id)); };
+  const need = f => () => { const it = chosen(); it.length ? f(it) : toast('Wähle zuerst Wörter aus (Häkchen).'); };
+  if ($('#otLearn')) {
+    $('#otLearn').onclick = need(it => learnSession('Mein Text', () => it));
+    $('#otQuiz').onclick = need(it => learnTest(it, 'Mein Text'));
+    $('#otFav').onclick = need(it => { it.forEach(x => setFav(x.id, true)); toast(`⭐ ${it.length} Wörter auf der Merkliste`); });
+    $('#otAll').onclick = () => { const cs = $$('.otc'), on = !cs.every(c => c.checked); cs.forEach(c => { c.checked = on; }); };
+  }
+}
+
 // ================= Lesen (reading with tap-to-translate) =================
 const WORD_SPLIT = /([A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*)/;
+let _lk = null;
 function lookupWord(w) {
-  const tries = [w];
+  const { E, forms } = DICT();
+  if (!_lk) { _lk = new Map(); for (const e of E) for (const k of new Set([e.n, e.n.replace(/^(der|die|das) /, '').replace(/^sich /, '')])) (_lk.get(k) || _lk.set(k, []).get(k)).push(e); }
+  const cap = /^[A-ZÄÖÜ]/.test(w), tries = [w];
   for (const e of ['en', 'em', 'er', 'es', 'e', 'n', 's', 'st', 't', 'te', 'ten', 'test', 'tet']) if (w.length - e.length >= 3 && w.toLowerCase().endsWith(e)) tries.push(w.slice(0, -e.length));
   const m = w.match(/^ge(.{3,}?)(t|en)$/i); if (m) tries.push(m[1]);
-  for (const x of tries) for (const c of [x, x + 'en', x + 'n']) { const r = dictSearch(c); if (r.length && r[0].s >= 90) return r[0]; }
+  for (const x of tries) for (const c of [x, x + 'en', x + 'n']) {
+    const q = dfold(c), hs = _lk.get(q);
+    if (hs) return { e: hs.find(e => e.t === 'w' && (e.pos === 'n') === cap) || hs.find(e => e.t === 'w') || hs[0], s: 100 };
+    if (forms[q] && forms[q].length) return { e: forms[q].map(f => f.e).sort((a, b) => a.head.length - b.head.length)[0], s: 92 };
+  }
   return null;
+}
+// a word of a text was tapped: meaning, sound, ⭐; onLook(word, vocab id or null)
+function wordPopup(w, onLook) {
+  A.say(w);
+  const r = lookupWord(w);
+  if (!r) {
+    if (onLook) onLook(w, null);
+    overlay(`<h3>${esc(w)}</h3><p class="muted">Kein Eintrag im Wörterbuch gefunden (oft Namen oder seltene Formen).</p><button class="btn" id="dsr">📖 Im Wörterbuch suchen</button>`);
+    $('#dsr').onclick = () => { closeOverlay(); dictView(w); }; return;
+  }
+  const e2 = r.e, vid = e2.t === 'w' ? e2.it.id : null;
+  if (onLook) onLook(e2.de, vid);
+  const box = overlay(`<div class="mini">${norm(w) !== norm(e2.head) ? `<div class="muted small">🔁 ${esc(w)} → Grundform</div>` : ''}
+    <div class="winfo">${vid ? star(vid) : ''} <b class="dw">${esc(e2.de)}</b> ${spk(e2.de)} <span class="lvbadge">${esc(e2.level)}</span>${e2.t !== 'w' ? ` <span class="lvbadge">${DTYPE[e2.t]}</span>` : ''}</div>
+    <div class="den">${esc(e2.en)}</div><button class="btn small" id="full">📖 Ganzer Eintrag</button><div id="fullE"></div></div>`);
+  $('#full').onclick = () => { $('#fullE').innerHTML = dictEntryHtml(e2); $('#full').remove(); };
+  box.onclick = dictActions;
 }
 function readMenu() {
   const all = window.READ_TEXTS || [], mine = all.filter(inLv), list = mine.length ? mine : all;
@@ -3415,20 +3866,7 @@ function readView(t) {
   };
   $('#rt').onclick = e => {
     const s = e.target.closest('.rw'); if (!s) return;
-    const w = s.textContent; s.classList.add('looked'); A.say(w);
-    const r = lookupWord(w);
-    if (!r) {
-      looked.set(w, null); drawLk();
-      overlay(`<h3>${esc(w)}</h3><p class="muted">Kein Eintrag im Wörterbuch gefunden (oft Namen oder seltene Formen).</p><button class="btn" id="dsr">📖 Im Wörterbuch suchen</button>`);
-      $('#dsr').onclick = () => { closeOverlay(); dictView(w); }; return;
-    }
-    const e2 = r.e, vid = e2.t === 'w' ? e2.it.id : null;
-    looked.set(e2.de, vid); drawLk();
-    const box = overlay(`<div class="mini">${norm(w) !== norm(e2.head) ? `<div class="muted small">🔁 ${esc(w)} → Grundform</div>` : ''}
-      <div class="winfo">${vid ? star(vid) : ''} <b class="dw">${esc(e2.de)}</b> ${spk(e2.de)} <span class="lvbadge">${esc(e2.level)}</span>${e2.t !== 'w' ? ` <span class="lvbadge">${DTYPE[e2.t]}</span>` : ''}</div>
-      <div class="den">${esc(e2.en)}</div><button class="btn small" id="full">📖 Ganzer Eintrag</button><div id="fullE"></div></div>`);
-    $('#full').onclick = () => { $('#fullE').innerHTML = dictEntryHtml(e2); $('#full').remove(); };
-    box.onclick = dictActions;
+    s.classList.add('looked'); wordPopup(s.textContent, (de, vid) => { looked.set(de, vid); drawLk(); });
   };
   let answered = 0, right = 0;
   $$('.tq').forEach(div => {

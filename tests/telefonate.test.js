@@ -63,7 +63,7 @@ const change = (s, v) => { $(s).value = v; $(s).dispatchEvent(new w.Event('chang
     const s = T.telDrillQ(k); console.log(k, '|', s.play, '=>', (s.accept || [s.answer])[0], '|', T.telDrillQ(k).play);
   }
   // the player: whole call, live text, word highlight
-  T.go('tel'); $('#tLv [data-l="all"]').click(); ck($$('.opt').length === X.calls.length + T.LIVE().length + 10, 'menu ' + $$('.opt').length);
+  T.go('tel'); $('#tLv [data-l="all"]').click(); ck($$('.opt').length === X.calls.length + T.LIVE().length + w.MAILBOX_RAW.split('\n').filter(l => l[0] === '#').length + 16, 'menu ' + $$('.opt').length);
   const c = X.calls[0]; T.telCall(c); log.length = 0;
   ck($$('#dlg .dl').length === c.lines.length && $$('#dlg .tde').every((x, i) => x.textContent === c.lines[i].text), 'text shown');
   $('#tpl').click(); await wait(600);

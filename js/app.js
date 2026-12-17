@@ -106,7 +106,7 @@ const A = {
     };
     setTimeout(next, 60);
   },
-  stop() { this._stop = true; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  stop() { this._stop = true; telFx.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 };
 if ('speechSynthesis' in window) { A.load(); speechSynthesis.onvoiceschanged = () => A.load(); }
 
@@ -167,6 +167,7 @@ const MODULES = [
   { id: 'int', icon: '💥', t: 'Verstärker', d: 'völlig erledigt, total begeistert, traumhaft schön, todmüde – welcher Verstärker passt wozu' },
   { id: 'idiom', icon: '🦜', t: 'Redewendungen', d: 'Deutsche Idiome mit Bedeutung – hören, verstehen, benutzen' },
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
+  { id: 'tel', icon: '📞', t: 'Telefonate', d: 'Telefongespräche hören, Text läuft mit – plus Namen, Nummern und Termine verstehen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
   { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
   { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akkusativ, Dativ, Wechsel, Genitiv – und nach Bedeutung: Zeit, Ort, Grund, Zweck …' },
@@ -254,7 +255,7 @@ function fillVoices(sel) {
 function go(m) {
   if (CO[m]) return coMenu(m);
   ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
-     write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
+     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbTables, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
   view(`<section class="card"><h2>${title}</h2><p class="muted">${intro} <span class="lvbadge">${S.levels.join(' + ')}</span></p>${extraHtml}
@@ -782,12 +783,12 @@ function dialogView(d) {
   if (S.autoplay) setTimeout(() => $('#all').click(), 300);
 }
 function rolePlay(d, me) {
-  const vs = A.voiceSet(d.speakers.length), vi = who => d.speakers.indexOf(who);
+  const vs = d.sp ? telVoices(d) : A.voiceSet(d.speakers.length), vi = who => d.speakers.indexOf(who);
   let i = 0, token = {};
   view(`<section class="card"><h2>🎭 Rollenspiel: ${esc(d.title)}</h2><p>Du bist <b>${esc(me)}</b>. Hör zu, und wenn du dran bist, sprich deinen Satz. Deinen Text kannst du verdeckt anschauen, wenn du Hilfe brauchst.</p>
     <div class="dlg" id="rp"></div><div id="turn"></div><div class="actions"><button class="btn ghost" id="b">← Zurück zum Dialog</button></div></section>`);
   const cur = token;
-  $('#b').onclick = () => { token = null; dialogView(d); };
+  $('#b').onclick = () => { token = null; (d.back || (() => dialogView(d)))(); };
   const add = (l, mine) => $('#rp').insertAdjacentHTML('beforeend', `<div class="dl s${vi(l.who) % 3} ${mine ? 'me' : ''}"><span class="who">${esc(l.who)}${mine ? ' (du)' : ''}</span><span>${esc(l.text)}</span></div>`);
   const step = () => {
     if (token !== cur) return;
@@ -2151,7 +2152,7 @@ const CO = {
       ff: { t: '🪤 Falsche Freunde: Bedeutung', d: 'Was heißt „Gift“ wirklich?', can: p => p.ff, make: (p, b, all) => Object.assign(b, { kind: 'mc', head: 'Was bedeutet das deutsche Wort?', play: p.de, prompt: `<div class="sent">${esc(p.de)}</div>`,
         answer: p.en, options: shuffle([p.trap, p.en, ...shuffle(coFar(p, all.filter(q => q.ff), q => q.en)).slice(0, 2)]) }) },
       trap: { t: '🔄 Falsche Freunde: auf Deutsch', d: 'Und wie heißt engl. „gift“ auf Deutsch?', can: p => p.ff, make: (p, b, all) => Object.assign(b, { kind: 'mc', head: 'Wie heißt das englische Wort auf Deutsch?', prompt: `<div class="sent">🇬🇧 ${esc(p.trap)}</div>`,
-        answer: p.trapDe, options: shuffle([p.de, p.trapDe, ...shuffle(all.filter(q => q.ff && q !== p && q.trapDe !== p.trapDe && q.trapDe !== p.de)).slice(0, 2).map(q => q.trapDe)]), sayAfter: p.trapDe }) },
+        answer: p.trapDe, options: shuffle([p.de, p.trapDe, ...shuffle([...new Set(all.filter(q => q.ff).map(q => q.trapDe))].filter(x => x !== p.trapDe && x !== p.de)).slice(0, 2)]), sayAfter: p.trapDe }) },
       listen: { t: '🎧 Hören', d: 'Satz hören → Bedeutung wählen', make: (p, b, all) => coMC(b, '🎧 Was bedeutet der Satz?', `<div class="sent"><span class="hid">${esc(p.exPlain)}</span></div>`, p.exEn, coFar(p, all.filter(q => q.exEn !== p.exEn), q => q.exEn), { play: p.exPlain, playOnly: true, sayAfter: null }) },
       dict: coDict } },
 
@@ -2391,6 +2392,7 @@ function listenMenu() {
     { t: '💬 Hörverstehen', d: 'Satz hören, Bedeutung wählen', f: () => { const f = () => run('Hörverstehen', pickN(G.VOCAB.filter(inLv), S.len).map(it => Object.assign(VQ.listen_sentence(it), { key: 'ls:' + it.id, sum: esc(it.exPlain), sumSay: it.exPlain })), f); f(); } },
     { t: '🕳️ Lückendiktat', d: 'Satz hören, fehlendes Wort schreiben', f: () => { const f = () => run('Lückendiktat', pickN(G.VOCAB.filter(inLv), S.len).map(it => Object.assign(VQ.listen_gap(it), { key: it.id, sum: esc(it.exPlain), sumSay: it.exPlain })), f); f(); } },
     { t: '🔢 Zahlen, Preise, Uhrzeiten, Daten', d: 'Zahlen sind schwer zu hören – hier übst du sie gezielt', f: numMenu },
+    { t: '📞 Telefonate', d: 'Telefongespräche mit mitlaufendem Text, Namen, Nummern, Termine', f: telMenu },
     { t: '📻 Hörtexte', d: 'Durchsagen, Nachrichten, Interviews mit Fragen', f: textsMenu },
     { t: '🗣️ Nachsprechen (Shadowing)', d: 'Hören, nachsprechen, Aussprache prüfen (Chrome/Edge + Mikrofon)', f: () => { const f = () => run('Nachsprechen', pickN(sentencePool(), S.len, x => x.key).map(s => ({ kind: 'speak', key: null, level: s.level, head: '🗣️ Hör zu und sprich nach', play: s.de, prompt: `<div class="sent">${hideIf(esc(s.de), S.audioFirst)}</div><div class="en small">${esc(s.en)}</div>`, target: s.de, sum: esc(s.de), sumSay: s.de })), f); f(); } },
   ]);
@@ -2445,6 +2447,234 @@ function textView(t) {
   if (S.autoplay) setTimeout(() => $('#all').click(), 300);
 }
 
+// ================= Telefonate: phone calls with live text (data in js/telefon/telefonate.js) =================
+let _tel = null;
+function TEL() {
+  if (_tel) return _tel;
+  const calls = []; let d = null;
+  for (const l of (window.TEL_RAW || []).join('\n').split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+    const f = l.replace(/^[#?!]\s*/, '').split('|').map(x => x.trim());
+    if (l[0] === '#') {
+      const sp = f.slice(4, 6).map(x => ({ n: x.replace(/:[mw]$/, ''), g: x.slice(-1) }));
+      d = { id: 'tel:' + f[0], title: f[0], level: f[1], cat: f[2], sit: f[3], sp, speakers: sp.map(x => x.n), lines: [], qs: [], notes: [] }; calls.push(d);
+    } else if (l[0] === '?') d.qs.push(f);
+    else if (l[0] === '!') d.notes.push({ label: f[0], ok: f[1].split('/').map(x => x.trim()) });
+    else {
+      // [Schlüsselwörter] → character ranges in the plain text
+      const vi = f[0] === 'B' ? 1 : 0, keys = []; let text = '';
+      f[1].split(/(\[[^\]]+\])/).forEach(p => { if (p[0] === '[') { const t = p.slice(1, -1); keys.push({ a: text.length, b: text.length + t.length, t }); text += t; } else text += p; });
+      d.lines.push({ i: d.lines.length, d, vi, who: d.speakers[vi], text, en: f[2], keys });
+    }
+  }
+  let g = '';
+  const phrases = (window.TEL_PHRASES || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => { if (l[0] === '#') { g = l.slice(1).trim(); return null; } const [de, en, level] = l.split('|'); return { id: 'tp:' + de, de, en, level, g }; }).filter(Boolean);
+  _tel = { calls, phrases };
+  return _tel;
+}
+const TS = Object.assign({ text: 'de', rate: 1, rep: 1, pause: 400, line: 'off', next: false, lv: 'mine', cat: 'all' }, store.get('telSet', {}));
+const telSave = () => store.set('telSet', TS);
+const telPool = () => TEL().calls.filter(d => (TS.lv === 'mine' ? inLv(d) : TS.lv === 'all' || d.level === TS.lv) && (TS.cat === 'all' || d.cat === TS.cat));
+// one voice per speaker, matching m/w as far as the installed voices allow
+const V_M = /conrad|killian|florian|stefan|jonas|bernd|christoph|kasper|klaus|ralf|markus|male(?!.*fe)/i, V_W = /katja|amala|seraphina|hedda|elke|gisela|klarissa|louisa|maja|tanja|anna|petra|vicki|marlene|google|female/i;
+function telVoices(d) {
+  const nat = A.voices.slice().sort((x, y) => (/natural|online/i.test(y.name) ? 1 : 0) - (/natural|online/i.test(x.name) ? 1 : 0)), used = new Set();
+  return d.sp.map(s => {
+    const fits = v => s.g === 'm' ? V_M.test(v.name) && !V_W.test(v.name) : V_W.test(v.name);
+    const v = nat.find(v => fits(v) && !used.has(v)) || null;
+    if (v) { used.add(v); return { voice: v, pitch: 1 }; }
+    return { voice: nat.find(v => !used.has(v)) || A.best(), pitch: s.g === 'm' ? 0.75 : 1.2 }; // no matching voice installed: change the pitch
+  });
+}
+// phone line: ringing tone and background noise (the voice itself can't be filtered in the browser)
+const telFx = {
+  ctx: null, src: null,
+  open() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this.ctx = this.ctx || new C(); if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
+  ring(then) {
+    const c = TS.line === 'off' ? null : this.open(); if (!c) return then();
+    const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 425; g.gain.value = 0.08; o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.9); setTimeout(then, 1300);
+  },
+  start() {
+    this.stop(); const c = TS.line === 'off' ? null : this.open(); if (!c) return;
+    const b = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.6; g.gain.value = TS.line === 'stark' ? 0.06 : 0.018;
+    s.connect(f).connect(g).connect(c.destination); s.start(); this.src = s;
+  },
+  stop() { if (this.src) { try { this.src.stop(); } catch (e) { /* already stopped */ } this.src = null; } }
+};
+// words with their position in the sentence, so the spoken word can be marked
+function telWords(l) {
+  return l.text.replace(/\S+/g, (w, at) => { const k = l.keys.some(x => at < x.b && at + w.length > x.a); return `\u0001${k ? 'k' : ''}\u0002${at}\u0002${w}\u0003`; })
+    .split('\u0003').map(x => { const m = x.match(/^(\s*)\u0001(k?)\u0002(\d+)\u0002([\s\S]*)$/); return m ? `${m[1]}<span class="tw${m[2] ? ' tk' : ''}" data-a="${m[3]}">${esc(m[4])}</span>` : esc(x); }).join('');
+}
+const telDone = d => { const p = P[d.id]; return p && p.c ? ` <span class="muted small">✓ ${p.c}×</span>` : ''; };
+let telStopKey = null; // keyboard handler of the open call
+function telCall(d, list = null) { // list: continuous listening, plays one call after the other
+  const vs = telVoices(d), qs = d.qs.map(q => ({ q: q[0], answer: q[1], opts: shuffle(q.slice(1)) })), pos = list ? list.indexOf(d) : -1;
+  const sel = (id, v, o) => `<select id="${id}">${o.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  view(`<section class="card" id="tel"><h2>📞 ${esc(d.title)} <span class="lvbadge">${d.level}</span></h2><p class="muted">${list ? `📻 ${pos + 1} / ${list.length} · ` : ''}${esc(d.cat)} · ${esc(d.sit)}</p>
+    <div class="telbar"><div class="playrow"><button class="btn play" id="tpl">▶ Abspielen</button><button class="btn" id="tprev" title="Satz zurück (←)">⏮</button><button class="btn" id="trep" title="Satz wiederholen (R)">🔁</button><button class="btn" id="tnext" title="Satz vor (→)">⏭</button>${list ? '<button class="btn" id="tskip">Nächstes Gespräch</button>' : ''}</div>
+    <div class="set small"><label>Text ${sel('tTxt', TS.text, [['de', 'Deutsch'], ['deen', 'Deutsch + Englisch'], ['live', 'erscheint beim Sprechen'], ['gap', 'mit Lücken'], ['hide', 'verdeckt']])}</label>
+      <label>Tempo ${sel('tRate', TS.rate, [[0.6, 'sehr langsam'], [0.75, 'langsam'], [0.9, 'etwas langsamer'], [1, 'normal'], [1.15, 'schnell']])}</label>
+      <label>Jeden Satz ${sel('tRep', TS.rep, [[1, '1×'], [2, '2×'], [3, '3×']])}</label>
+      <label>Pause ${sel('tPau', TS.pause, [[400, 'kurz'], [2000, '2 Sek.'], [4000, '4 Sek. (nachsprechen)']])}</label>
+      <label>Leitung ${sel('tLin', TS.line, [['off', 'klar'], ['leicht', 'leichtes Rauschen'], ['stark', 'starkes Rauschen']])}</label></div></div>
+    <div class="dlg tel t-${TS.text}" id="dlg">${d.lines.map(l => `<div class="dl s${l.vi}" data-i="${l.i}"><span class="who">${esc(l.who)}</span><span><span class="tde">${telWords(l)}</span><span class="en ten">${esc(l.en)}</span></span></div>`).join('')}</div>
+    <p class="muted small">Auf einen Satz klicken = ab hier abspielen. Tasten: Leertaste = Start/Pause · ← → = Satz zurück/vor · R = Satz wiederholen. Das gesprochene Wort wird markiert, wenn die Stimme das unterstützt (Edge, Windows-Stimmen).</p>
+    ${d.notes.length ? `<h3>📝 Notizzettel</h3><p class="muted small">Schreib beim Hören mit – wie bei einem echten Anruf.</p><div class="tnotes">${d.notes.map((n, k) => `<label>${esc(n.label)}<input class="tn" data-k="${k}" autocomplete="off" spellcheck="false"><span class="tnr small"></span></label>`).join('')}</div><button class="btn" id="tchk">Notizen prüfen</button>` : ''}
+    <h3>❓ Fragen</h3>${qs.map((q, k) => `<div class="tq" data-k="${k}"><p><b>${k + 1}. ${esc(q.q)}</b></p><div class="mc">${q.opts.map(o => `<button class="mco">${esc(o)}</button>`).join('')}</div></div>`).join('')}<div id="tres"></div>
+    <h3>🎯 Weiter üben</h3><div class="actions"><button class="btn" id="tgap">🕳️ Lückendiktat</button><button class="btn" id="tdic">✍️ Satz-Diktat</button>${d.sp.map((s, k) => /^(Mailbox|Ansage)$/.test(s.n) || d.lines.every(l => l.vi !== k) ? '' : `<button class="btn rp" data-s="${esc(s.n)}">🎭 Ich bin ${esc(s.n)}</button>`).join('')}</div>
+    <div class="actions"><button class="btn ghost" id="b">← Alle Telefonate</button></div></section>`);
+  const root = $('#tel'), row = i => $(`#dlg .dl[data-i="${i}"]`);
+  let i = 0, rep = 0, tok = 0, on = false, tm = 0, cur = null;
+  const label = () => $('#tpl').textContent = on ? '⏸ Pause' : i > 0 ? '▶ Weiter' : '▶ Abspielen';
+  const unmark = () => $$('#dlg .tw.on').forEach(x => x.classList.remove('on'));
+  const mark = () => $$('#dlg .dl').forEach((x, k) => { x.classList.toggle('now', k === i); if (k === i) x.classList.add('seen'); });
+  const halt = () => { tok++; clearTimeout(tm); on = false; A.stop(); if (root.isConnected) { unmark(); label(); } };
+  const finish = () => { halt(); i = 0; rep = 0; $$('#dlg .dl').forEach(x => x.classList.remove('now')); label(); if (list) { record(null, true); if (list[pos + 1]) telCall(list[pos + 1], list); else toast('📻 Alle Gespräche gehört!'); } };
+  const speak = my => {
+    if (my !== tok || !root.isConnected) return;
+    const l = d.lines[i], ws = $$('.tw', row(i)), v = vs[l.vi], u = cur = A.utter(l.text, 'de', TS.rate, v.voice, v.pitch); // keep a reference: Chrome drops onend otherwise
+    mark(); if (on) row(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    u.onboundary = e => { if (my !== tok || (e.name && e.name !== 'word')) return; unmark(); const w = ws.filter(x => +x.dataset.a <= e.charIndex).pop(); if (w) w.classList.add('on'); };
+    u.onend = u.onerror = e => {
+      if (my !== tok || !root.isConnected || u !== cur) return; unmark();
+      if (e && e.type === 'error') { halt(); if (e.error === 'not-allowed') toast('Klicke auf ▶, um den Ton zu starten.'); return; }
+      if (++rep < TS.rep) tm = setTimeout(() => speak(my), 500);
+      else { rep = 0; tm = setTimeout(() => { if (my !== tok) return; if (++i >= d.lines.length) finish(); else speak(my); }, TS.pause); }
+    };
+    speechSynthesis.speak(u);
+  };
+  const play = (from = i, ring = false) => {
+    if (!('speechSynthesis' in window)) return toast('Dein Browser unterstützt keine Sprachausgabe.');
+    tok++; clearTimeout(tm); speechSynthesis.cancel(); unmark(); i = Math.max(0, Math.min(d.lines.length - 1, from)); rep = 0; on = true; label();
+    const my = tok, go2 = () => { if (my !== tok || !root.isConnected) return; telFx.start(); tm = setTimeout(() => speak(my), 60); };
+    ring ? telFx.ring(go2) : go2();
+  };
+  const restart = () => { if (on) play(i); };
+  $('#tpl').onclick = () => on ? halt() : play(i, i === 0);
+  $('#tprev').onclick = () => play(i - 1); $('#tnext').onclick = () => play(i + 1); $('#trep').onclick = () => play(i);
+  if (list) $('#tskip').onclick = () => { halt(); if (list[pos + 1]) telCall(list[pos + 1], list); else telMenu(); };
+  $('#dlg').onclick = e => { const r = e.target.closest('.dl'); if (!r) return; const k = e.target.closest('.tk'); if (k && TS.text === 'gap' && !k.classList.contains('open')) { k.classList.add('open'); return; } r.classList.add('seen'); play(+r.dataset.i); };
+  $('#tTxt').onchange = e => { TS.text = e.target.value; telSave(); $('#dlg').className = 'dlg tel t-' + TS.text; };
+  [['#tRate', 'rate'], ['#tRep', 'rep'], ['#tPau', 'pause']].forEach(([s, k]) => $(s).onchange = e => { TS[k] = +e.target.value; telSave(); if (k === 'rate') restart(); });
+  $('#tLin').onchange = e => { TS.line = e.target.value; telSave(); if (on) telFx.start(); };
+  telStopKey = e => {
+    if (!root.isConnected || $('.ovl') || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const b = { ' ': '#tpl', ArrowLeft: '#tprev', ArrowRight: '#tnext', r: '#trep', R: '#trep' }[e.key]; if (b) { e.preventDefault(); $(b).click(); } };
+  if ($('#tchk')) $('#tchk').onclick = () => $$('.tn').forEach(x => {
+    const n = d.notes[+x.dataset.k], v = x.value.trim(), ok = !!v && telNoteOk(v, n.ok); x.classList.toggle('right', ok); x.classList.toggle('wrong', !ok);
+    x.parentNode.querySelector('.tnr').textContent = ok ? '✓' : '→ ' + n.ok[0]; if (v) record(null, ok); });
+  let answered = 0, right = 0;
+  $$('.tq').forEach(div => { const q = qs[+div.dataset.k]; $$('.mco', div).forEach(b => b.onclick = () => {
+    if (div.dataset.done) return; div.dataset.done = 1; answered++;
+    const ok = b.textContent === q.answer; if (ok) right++; record(null, ok);
+    $$('.mco', div).forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+    if (answered === qs.length) { record(d.id, right === qs.length); $('#tres').innerHTML = `<div class="verdict ${right === qs.length ? 'good' : 'bad'}">${right} / ${qs.length} richtig</div>`; }
+  }); });
+  d.back = () => telCall(d);
+  $('#tgap').onclick = () => { const f = () => run('Lückendiktat: ' + d.title, d.lines.filter(l => l.keys.length).map(l => telGapQ(l)), f); f(); };
+  $('#tdic').onclick = () => { const f = () => run('Diktat: ' + d.title, d.lines.map(telDictQ), f); f(); };
+  $$('#tel .rp').forEach(b => b.onclick = () => rolePlay(d, b.dataset.s));
+  $('#b').onclick = telMenu;
+  if (S.autoplay || list) tm = setTimeout(() => { if (root.isConnected && !on) $('#tpl').click(); }, 400);
+}
+document.addEventListener('keydown', e => { if (telStopKey && $('#tel')) telStopKey(e); });
+// "elf Uhr" = "11 Uhr" = "11:00 Uhr": compare notes by digits and letters only, number words become digits
+let _numMap = null;
+function telNum(s) {
+  if (!_numMap) { _numMap = {}; for (let n = 0; n < 1000; n++) _numMap[norm(G.numWords(n))] = String(n); for (let n = 1; n < 32; n++) _numMap[norm(G.ordinal(n))] = String(n); }
+  return norm(String(s).replace(/[:/]/g, ' ')).split(' ').map(w => _numMap[w] || w);
+}
+const telClean = s => telNum(s.replace(/[€%°]/g, ' ')).filter(w => !/^(uhr|euro|am|um|der|die|das|den|circa|ca|prozent|grad)$/.test(w)).join('').replace(/[^a-z0-9]/g, '').replace(/^0+(?=.)/, '');
+const telNoteOk = (v, alts) => alts.some(a => telClean(a) === telClean(v));
+const telBase = l => ({ level: l.d.level, play: l.text, playVoice: l.vi, sum: esc(l.text), sumSay: l.text, reveal: `<div class="ex"><b>${esc(l.who)}:</b> ${esc(l.text)} ${spk(l.text)}<div class="en">${esc(l.en)}</div></div><div class="muted small">📞 ${esc(l.d.title)}</div>` });
+function telGapQ(l) {
+  const ki = Math.floor(Math.random() * l.keys.length), k = l.keys[ki], said = telNum(k.t).join(' ');
+  return Object.assign(telBase(l), { kind: 'type', key: `tl:${l.d.title}:${l.i}`, head: '📞 Hör zu: Was fehlt?', prompt: `<div class="muted small">${esc(l.who)} · ${esc(l.d.title)}</div><div class="sent">${esc(l.text.slice(0, k.a))}<span class="gap">_____</span>${esc(l.text.slice(k.b))}</div>`,
+    accept: [k.t], checkFn: v => telNum(v).join(' ') === said || telNum(v).join('') === telNum(k.t).join(''), ph: 'Was hörst du? (Zahlen als Wort oder Ziffer)' });
+}
+const telDictQ = l => Object.assign(telBase(l), { kind: 'dict', key: `tl:${l.d.title}:${l.i}`, head: '📞 Schreib den ganzen Satz', playOnly: true, target: l.text, prompt: `<div class="muted small">${esc(l.who)}</div>` });
+// what fits as a reply? the real next line against lines from other calls
+function telReplyQ(l) {
+  const a = l.d.lines[l.i + 1], o = shuffle(TEL().calls.filter(d => d !== l.d)).slice(0, 3).map(d => rnd(d.lines.filter(x => x.i > 1 && x.i < d.lines.length - 2 && x.text.split(' ').length > 3)).text);
+  return Object.assign(telBase(l), { kind: 'mc', key: `tl:${l.d.title}:${l.i}`, head: '📞 Hör zu: Welche Antwort passt?', prompt: `<div class="muted small">${esc(l.d.sit)}</div><div class="sent">${esc(l.who)}: <span class="hid">${esc(l.text)}</span></div>`, options: distinct(a.text, o), answer: a.text, sayAfter: a.text });
+}
+const telReplyOk = l => { const a = l.d.lines[l.i + 1]; return a && a.vi !== l.vi && a.text.split(' ').length > 3 && l.i > 0; };
+function telPhraseQ(p) {
+  return { kind: 'mc', key: p.id, level: p.level, head: '☎️ Hör zu: Was bedeutet der Satz?', play: p.de, prompt: `<div class="sent"><span class="hid">${esc(p.de)}</span></div>`, answer: p.en, options: distinct(p.en, coFar(p, TEL().phrases, x => x.en)),
+    reveal: `<div class="ex">${esc(p.de)} ${spk(p.de)}<div class="en">${esc(p.en)}</div></div>`, sum: `${esc(p.de)} <span class="muted">– ${esc(p.en)}</span>`, sumSay: p.de };
+}
+// endless drills: names, numbers, appointments as you hear them on the phone
+const SPELL = { A: 'Anton', B: 'Berta', C: 'Cäsar', D: 'Dora', E: 'Emil', F: 'Friedrich', G: 'Gustav', H: 'Heinrich', I: 'Ida', J: 'Julius', K: 'Kaufmann', L: 'Ludwig', M: 'Martha', N: 'Nordpol', O: 'Otto', P: 'Paula', Q: 'Quelle', R: 'Richard', S: 'Samuel', T: 'Theodor', U: 'Ulrich', V: 'Viktor', W: 'Wilhelm', X: 'Xanthippe', Y: 'Ypsilon', Z: 'Zacharias', Ä: 'Ärger', Ö: 'Ökonom', Ü: 'Übermut' };
+const T_NAMES = 'Krüger Schäfer Vogt Weiß Jäger Köhler Hübner Bergmann Lindner Schreiber Peters Yildiz Kowalski Zimmermann Böhm Franke Haas Dietz Pfeiffer Brandt Meyer Maier Seidel Thiel Quandt Nguyen Wagner Fischer Bauer Roth Graf Kaiser Lehmann Möller Busch Engel Horn Ziegler Arnold Winkler Tkachenko Moreau Petrović Jovanović'.split(' ').filter(n => /^[A-Za-zäöüß]+$/.test(n));
+const T_STREETS = ['Schillerstraße', 'Bahnhofstraße', 'Gartenweg', 'Lindenallee', 'Kirchgasse', 'Am Stadtpark', 'Berliner Straße', 'Mozartstraße', 'Hafenstraße', 'Waldweg'];
+const T_MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], T_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const T_KINDS = ['name', 'phone', 'termin', 'adresse', 'kunde', 'preis'];
+function telDrillQ(kind) {
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), W = G.numWords, digits = s => telNum(s).join('').replace(/\D/g, '');
+  const mk = (say, o) => Object.assign({ kind: 'type', key: null, play: say, playOnly: true, reveal: `<div class="ex">${esc(say)} ${spk(say)}</div>`, sum: esc(say), sumSay: say, prompt: '' }, o);
+  const num = (say, ans, head, ph) => mk(say, { head, accept: [ans], ph, checkFn: v => digits(v) === ans.replace(/\D/g, '') });
+  if (kind === 'name') {
+    const n = rnd(T_NAMES), L = [...n.replace('ß', '§').toUpperCase()].map(c => c === '§' ? 'ß' : c), long = Math.random() < 0.6;
+    const sp = L.map(c => c === 'ß' ? 'Eszett' : long ? `${c} wie ${SPELL[c]}` : c).join(', ');
+    return mk(`${rnd(['Mein Name ist', 'Auf den Namen', 'Hier spricht'])} ${n}. ${rnd(['Ich buchstabiere', 'Das schreibt man'])}: ${sp}.`, { head: '🔤 Schreib den Namen', accept: [n], ph: 'Name …' });
+  }
+  if (kind === 'phone') {
+    const pre = rnd(['0151', '0160', '0171', '0176', '030', '040', '089', '0221']), pairs = Array.from({ length: 3 }, () => ri(21, 99)), dig = s => [...s].join(' ');
+    const asPairs = Math.random() < 0.5; // "zweiundzwanzig, achtundvierzig" or digit by digit
+    return num(`${rnd(['Meine Nummer ist die', 'Sie erreichen mich unter der', 'Rufen Sie mich zurück unter'])} ${dig(pre)}, ${pairs.map(p => asPairs ? W(p) : dig(String(p))).join(', ')}.`, pre + ' ' + pairs.join(' '), '☎️ Schreib die Telefonnummer', 'Nummer in Ziffern …');
+  }
+  if (kind === 'kunde') { const a = Array.from({ length: 6 }, () => ri(0, 9)); return num(`${rnd(['Meine Kundennummer lautet', 'Die Rechnungsnummer ist die', 'Ihre Vorgangsnummer ist die'])} ${a.slice(0, 3).join(' ')}, ${a.slice(3).join(' ')}.`, a.slice(0, 3).join('') + ' ' + a.slice(3).join(''), '🔢 Schreib die Nummer', 'Ziffern …'); }
+  if (kind === 'adresse') { const n = ri(21, 198); return num(`${rnd(['Ich wohne in der Straße', 'Die Adresse ist', 'Liefern Sie bitte an die Adresse'])} ${rnd(T_STREETS)} ${W(n)}, im ${rnd(['ersten', 'zweiten', 'dritten', 'vierten'])} Stock.`, String(n), '🏠 Schreib die Hausnummer', 'Hausnummer …'); }
+  if (kind === 'preis') {
+    const e = ri(21, 890), c = rnd([0, 20, 49, 50, 75, 90, 95]), ans = c ? `${e},${c}` : String(e);
+    return mk(`${rnd(['Das kostet dann', 'Die Rechnung beträgt', 'Insgesamt sind das', 'Wir überweisen Ihnen'])} ${W(e)} Euro${c ? ' ' + W(c) : ''}.`, { head: '💶 Schreib den Betrag', accept: [ans + ' €'], ph: 'z. B. 45,90', checkFn: v => { const x = v.replace(/€|euro/gi, ' ').trim().replace(/[.\s]+(\d\d)$/, ',$1').replace(/,00$/, ''); return x === ans; } });
+  }
+  // appointment: pick the right calendar entry; the wrong ones sound similar
+  const t0 = new Date(Date.now() + ri(3, 200) * 864e5), h = ri(8, 18), m = rnd([0, 15, 30, 45]);
+  const fmt = (dt, hh, mm) => `${T_DAYS[dt.getDay()].slice(0, 2)}, ${dt.getDate()}. ${T_MONTHS[dt.getMonth()]}, ${hh}:${String(mm).padStart(2, '0')} Uhr`, shift = n => new Date(t0.getTime() + n * 864e5);
+  const h12 = x => W((x - 1) % 12 + 1), coll = Math.random() < 0.5 && m;
+  const time = coll ? (m === 15 ? `Viertel nach ${h12(h)}` : m === 30 ? `halb ${h12(h + 1)}` : `Viertel vor ${h12(h + 1)}`) : `${h === 1 ? 'ein' : W(h)} Uhr${m ? ' ' + W(m) : ''}`;
+  const say = `${rnd(['Ich kann Ihnen einen Termin anbieten:', 'Ihr Termin ist', 'Wir müssen den Termin verschieben, und zwar auf', 'Geht es bei Ihnen'])} am ${T_DAYS[t0.getDay()]}, dem ${G.ordinal(t0.getDate())} ${T_MONTHS[t0.getMonth()]}, um ${time}${coll && h >= 12 ? ' am Nachmittag' : ''}?`
+    .replace('verschieben, und zwar auf am', 'verschieben. Neuer Termin ist am').replace(/^(Ich kann|Ihr Termin|Wir müssen)(.*)\?$/, '$1$2.');
+  const ans = fmt(t0, h, m);
+  return mk(say, { kind: 'mc', head: '📅 Welcher Termin ist es?', answer: ans, options: distinct(ans, [fmt(shift(rnd([-7, 7, 10])), h, m), fmt(t0, m === 30 ? h + 1 : h, m === 30 ? 30 : m === 15 ? 45 : m === 45 ? 15 : 30), fmt(t0, h - 1, m), fmt(shift(1), h, m)]) });
+}
+function telMenu() {
+  const T1 = TEL(), pool = telPool(), cats = [...new Set(T1.calls.map(d => d.cat))];
+  const lines = () => telPool().flatMap(d => d.lines), lvOk = x => TS.lv === 'mine' ? inLv(x) : TS.lv === 'all' || x.level === TS.lv;
+  const R = (title, get, q) => () => { const f = () => { const p = get(); if (!p.length) return toast('Keine Telefonate – wähle ein anderes Niveau.'); run(title, pickN(p, S.len, x => x.id || `tl:${x.d.title}:${x.i}`).map(q), f); }; f(); };
+  const D = (title, kinds) => () => { const f = () => run(title, Array.from({ length: S.len }, () => telDrillQ(rnd(kinds))), f); f(); };
+  const chips = `<div class="chips small" id="tLv">${[['mine', 'Meine Niveaus'], ['all', 'Alle'], ...G.LEVELS.filter(l => T1.calls.some(d => d.level === l)).map(l => [l, l])].map(([v, t]) => `<button class="chip ${TS.lv === v ? 'on' : ''}" data-l="${v}">${t}</button>`).join('')}</div>
+    <div class="chips small" id="tCat">${['all', ...cats].map(c => `<button class="chip ${TS.cat === c ? 'on' : ''}" data-c="${esc(c)}">${c === 'all' ? 'Alle Themen' : esc(c)}</button>`).join('')}</div>`;
+  menu('📞 Telefonate verstehen', `Am Telefon fehlen Mimik und Gestik – deshalb hilft nur viel hören. ${T1.calls.length} Gespräche mit Text zum Mitlesen: Arzt, Amt, Vermieter, Hotline, Arbeit, Mailbox … <span class="muted small">Auswahl: ${pool.length}</span>`, [
+    { h: '📞 Gespräche mit Text' },
+    { t: '📻 Dauerhören', d: 'Alle ausgewählten Gespräche nacheinander, Text läuft mit', f: () => { const l = shuffle(telPool()); l.length ? telCall(l[0], l) : toast('Keine Telefonate – wähle ein anderes Niveau.'); } },
+    ...pool.map(d => ({ t: `${esc(d.title)} <span class="lvbadge">${d.level}</span>${telDone(d)}`, d: esc(d.cat), f: () => telCall(d) })),
+    { h: '🎯 Gezielt üben' },
+    { t: '🕳️ Wichtige Wörter heraushören', d: 'Satz aus einem Telefonat, das Schlüsselwort fehlt', f: R('Wichtige Wörter', () => lines().filter(l => l.keys.length), telGapQ) },
+    { t: '💬 Welche Antwort passt?', d: 'Einen Satz hören und richtig reagieren', f: R('Welche Antwort passt?', () => lines().filter(telReplyOk), telReplyQ) },
+    { t: '☎️ Typische Telefon-Sätze', d: '„Bleiben Sie bitte in der Leitung“ – hören und verstehen', f: R('Typische Telefon-Sätze', () => T1.phrases.filter(lvOk), telPhraseQ) },
+    { t: '📖 Telefon-Sätze: Liste', d: 'Alle typischen Sätze lesen und anhören, mit Buchstabiertafel', f: telPhraseList },
+    { h: '♾️ Schnelltraining – immer neue Aufgaben' },
+    { t: '🎲 Alles gemischt', d: 'Namen, Nummern, Termine, Adressen, Beträge', f: D('Telefon-Schnelltraining', T_KINDS) },
+    { t: '🔤 Namen buchstabieren', d: '„K wie Kaufmann, R wie Richard …“', f: D('Namen', ['name']) },
+    { t: '☎️ Telefonnummern', d: 'Einzeln oder in Paaren („achtundvierzig“ = 48)', f: D('Telefonnummern', ['phone']) },
+    { t: '📅 Termine', d: 'Wochentag, Datum und Uhrzeit – „halb zehn“ oder 9:30', f: D('Termine', ['termin']) },
+    { t: '🔢 Kundennummern, Adressen, Beträge', d: 'Was man am Telefon mitschreiben muss', f: D('Nummern & Beträge', ['kunde', 'adresse', 'preis']) },
+  ], chips);
+  $$('#tLv .chip').forEach(b => b.onclick = () => { TS.lv = b.dataset.l; telSave(); telMenu(); });
+  $$('#tCat .chip').forEach(b => b.onclick = () => { TS.cat = b.dataset.c; telSave(); telMenu(); });
+}
+function telPhraseList() {
+  const ps = TEL().phrases;
+  view(`<section class="card"><h2>📖 Typische Sätze am Telefon</h2>${[...new Set(ps.map(p => p.g))].map(g => `<h3>${esc(g)}</h3><table class="wl">${ps.filter(p => p.g === g).map(p => `<tr><td><b>${esc(p.de)}</b> ${spk(p.de)}</td><td>${esc(p.en)}</td></tr>`).join('')}</table>`).join('')}
+    <h3>🔤 Buchstabiertafel</h3><p class="small">${Object.entries(SPELL).map(([c, w]) => `<b>${c}</b> wie ${w}`).join(' · ')} · <b>ß</b> = Eszett</p>
+    <p class="muted small">Das ist die bekannte Tafel, die am Telefon fast alle benutzen. Seit 2022 gibt es in der Norm DIN 5009 auch eine Tafel mit Städtenamen (A wie Aachen, B wie Berlin …).</p>
+    <button class="btn" id="b">← Zurück</button></section>`);
+  $('#b').onclick = telMenu;
+}
+
 // ================= Writing =================
 function writeMenu() {
   const items = () => G.VOCAB.filter(inLv);
@@ -2471,6 +2701,8 @@ function qBuilders() {
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   PRAEP().items.forEach(p => byKey[p.id] = () => praepQ(p, 'mixed'));
+  TEL().calls.forEach(d => d.lines.forEach(l => byKey[`tl:${d.title}:${l.i}`] = () => l.keys.length ? telGapQ(l) : telDictQ(l)));
+  TEL().phrases.forEach(p => byKey[p.id] = () => telPhraseQ(p));
   CO_KEYS.forEach(k => coll(k).items.forEach(p => byKey[p.id] = () => coQ(k, p, 'mixed')));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
@@ -2769,7 +3001,7 @@ function backupView() {
 
 // ================= Tagesplan =================
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|co:|r:|c:|k:)/;
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|co:|tl:|tp:|r:|c:|k:)/;
 function streakDays() {
   let n = 0; const d = new Date();
   if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow

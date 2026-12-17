@@ -235,3 +235,16 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .syl::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: 0; height: 0.3em; border: 2px solid var(--accent);
   border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 .syl.s1::after { border-color: var(--bad); }
+
+/* Telefonate: live text */
+.telbar { position: sticky; top: 50px; z-index: 3; background: var(--card); padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+.telbar .set { margin: 6px 0 0; gap: 6px 12px; } .telbar select { padding: 4px 6px; }
+.dlg.tel .dl { cursor: pointer; } .dlg.tel .dl.now .tde { font-size: 1.15em; }
+.tel .ten { display: none; } .tel.t-deen .ten { display: block; }
+.tw { border-radius: 4px; } .tw.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 2px var(--accent); }
+.tel.t-live .dl:not(.seen) .tde { visibility: hidden; }
+.tel.t-hide .tde { filter: blur(7px); }
+.tel.t-gap .tk:not(.open) { color: transparent; background: none; box-shadow: none; border-bottom: 2px solid var(--accent); }
+.tnotes { display: grid; gap: 8px 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-bottom: 10px; }
+.tnotes label { display: flex; flex-direction: column; font-size: 14px; } .tn.right { border-color: var(--good); background: var(--good-bg); } .tn.wrong { border-color: var(--bad); background: var(--bad-bg); }
+@media (max-width: 560px) { .telbar { position: static; } }

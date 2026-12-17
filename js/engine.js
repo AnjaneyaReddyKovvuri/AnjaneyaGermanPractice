@@ -439,5 +439,5 @@ function makeNumberTask(kind) {
 }
 
 window.G = { LEVELS, POS_NAMES, ART, VOCAB, THEMES, VERBS, VERBS_AUTO, ALLVERBS, PERSONS, TENSES, PREPS, REKTION, CONJ,
-  conjugate, tensesFor, personLabel, speakForm, makeDecl, numWords, makeNumberTask, CASES, END };
+  conjugate, tensesFor, personLabel, speakForm, makeDecl, numWords, ordinal, makeNumberTask, CASES, END };
 })();

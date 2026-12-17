@@ -125,7 +125,8 @@ const norm = s => String(s).toLowerCase().replace(/[.,!?;:„“”"'’()–—
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
 const normStrict = s => String(s).toLowerCase().replace(/[.,!?;:„“”"'’()–—-]/g, ' ').replace(/\s+/g, ' ').trim();
 function wordDiff(target, input) {
-  const T = target.split(/\s+/).filter(Boolean), I = input.split(/\s+/).filter(Boolean);
+  const words = s => s.split(/\s+/).filter(x => norm(x)); // a lone dash is punctuation, not a word
+  const T = words(target), I = words(input);
   const tn = T.map(norm), inn = I.map(norm);
   const m = T.length, n = I.length, L = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
   for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = tn[i] && tn[i] === inn[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
@@ -170,6 +171,12 @@ const MODULES = [
   { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
   { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akkusativ, Dativ, Wechsel, Genitiv – und nach Bedeutung: Zeit, Ort, Grund, Zweck …' },
   { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
+  { id: 'nvv', icon: '🤝', t: 'Nomen-Verb-Verbindungen', d: 'eine Entscheidung treffen, in Frage kommen, zur Verfügung stehen …' },
+  { id: 'rede', icon: '💬', t: 'Redemittel', d: 'Fertige Sätze: Meinung, Bitten, Telefon, E-Mail, Beschwerde, Präsentation' },
+  { id: 'verw', icon: '🪤', t: 'Verwechslungswörter & falsche Freunde', d: 'kennen / wissen, als / wenn – und „bekommen“ ist nicht „become“' },
+  { id: 'part', icon: '🌶️', t: 'Modalpartikeln', d: 'doch, mal, ja, denn, halt, wohl … – damit Deutsch natürlich klingt' },
+  { id: 'wb', icon: '🧱', t: 'Wortbildung', d: 'frei → Freiheit, essen → essbar, lange Wörter zerlegen' },
+  { id: 'aus', icon: '👄', t: 'Aussprache', d: 'Miete / Mitte, schon / schön: Laute hören, Wortakzent, nachsprechen' },
   { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
   { id: 'gram', icon: '📘', t: 'Grammatik-Kurs A1–C2', d: 'Lektionen mit Erklärung, Übungen und Tests – plus Abschlusstest pro Niveau' },
   { id: 'write', icon: '✍️', t: 'Schreiben', d: 'Übersetzen, Sätze bauen, eigene Sätze schreiben' },
@@ -245,6 +252,7 @@ function fillVoices(sel) {
 }
 
 function go(m) {
+  if (CO[m]) return coMenu(m);
   ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, table: verbTables, stats: stats })[m]();
 }
@@ -1602,7 +1610,7 @@ function antList() {
 // One index over vocabulary, sector words, verb families, idioms, word pairs, synonyms and conjugation verbs.
 // Inflected forms (ging → gehen, Häuser → Haus) point to their base entry.
 let _dict = null;
-const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', ant: 'Gegensatz', praep: 'Präposition', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
+const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', ant: 'Gegensatz', praep: 'Präposition', co: 'Ausdruck', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
 // fold umlauts both ways so "ubung", "uebung" and "übung" all match
 const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
@@ -1642,6 +1650,7 @@ function DICT() {
   for (const p of INTENS().items) add({ t: 'int', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const p of ANT().items) add({ t: 'ant', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const [prep, its] of Object.entries(PRAEP().byPrep)) add({ t: 'praep', its, head: prep, de: prep, en: [...new Set(its.map(p => p.en))].join('; '), level: G.LEVELS.find(l => its.some(p => p.level === l)) });
+  coDictEntries().forEach(add);
   for (const m of SYN().members) { if (byWord[m.g.pos + ':' + synKey(m.w)]) continue; byWord[m.g.pos + ':' + synKey(m.w)] = add({ t: 'syn', m, head: m.w, de: m.w, en: m.g.en + ' – ' + m.note, level: m.level, pos: m.g.pos }); }
   _dict = { E, forms };
   return _dict;
@@ -1694,6 +1703,7 @@ function dictEntryHtml(e, via) {
   else if (e.t === 'int') h += intInfo(e.p);
   else if (e.t === 'ant') h += antInfo(e.p);
   else if (e.t === 'praep') h += e.its.map(praepInfo).join('');
+  else if (e.t === 'co') h += `<div class="muted small">${CO[e.k].icon} ${esc(CO[e.k].title)}</div>` + e.its.map(CO[e.k].info).join('');
   else if (e.t === 'syn') h += synGroupHtml(e.m.g, e.m);
   else if (e.t === 'rek') h += `<div class="winfo"><b class="dw">${esc(e.r.verb)} ${esc(e.r.prep)}</b> + ${e.r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} <span class="lvbadge">${e.level}</span></div><div class="den">${esc(e.r.en)}</div><div class="ex">${esc(e.r.plain)} ${spk(e.r.plain)}</div>`;
   const v = e.verb || (e.t === 'verb' ? e.v : null);
@@ -2038,6 +2048,263 @@ function praepList() {
   $('#q').oninput = draw; $('#b').onclick = prepMenu; draw();
 }
 
+// ================= Sammlungen: six modules on one engine (data in js/sammlung/*.js) =================
+// Every item: { id, level, g (group), de, en, ex, exPlain, exEn, ans, accept, wrong, note }. A module (CO[k]) defines how lines are parsed,
+// how an item is explained (info) and its question types (modes). Menu, learn cards, overview, filters, review and stats are shared.
+const coCache = {}, coState = {};
+const CO_EM = { gap: '<span class="gap">_____</span>' };
+function coParse(k, raw, make) { // "# Gruppe|…" headers, then one item per line
+  const groups = [];
+  for (const block of (raw || [])) {
+    let g = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) { const h = l.slice(1).trim().split('|').map(x => x.trim()); g = { name: h[0], ex: h[h.length - 1], h, items: [] }; groups.push(g); continue; }
+      if (!g) continue;
+      const it = make(l.split('|').map(x => x.trim()), g); if (!it) continue;
+      it.g = g; it.id = `co:${k}:${it.key}`; g.items.push(it);
+    }
+  }
+  return groups;
+}
+// "Satz mit [Form/Alternative]" → gap sentence, plain sentence, accepted answers
+function coSent(s, exEn) {
+  const m = s.match(/\[([^\]]+)\]/), acc = m ? m[1].split('/') : [];
+  const ex = s.replace(/\[([^\]/]+)[^\]]*\]/, '[$1]');
+  return { ex, exPlain: ex.replace(/[\[\]]/g, ''), exEn, ans: acc[0] || '', accept: acc };
+}
+const coList = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
+const coEx = p => `<div class="ex">${esc(p.ex).replace(/\[([^\]]+)\]/, '<b>$1</b>')} ${spk(p.exPlain)}${p.exEn ? `<div class="en">${esc(p.exEn)}</div>` : ''}</div>`;
+const coNote = p => p.note ? `<div class="note">💡 ${esc(p.note)}</div>` : '';
+const coHead = (p, extra = '') => `<div class="winfo">${star(p.id)} <b>${esc(p.de)}</b> ${spk(p.say || p.de)} <span class="lvbadge">${p.level}</span>${extra}${p.en ? ` – ${esc(p.en)}` : ''}</div>`;
+const coGap = p => `<div class="sent">${gapOf(p.ex)}</div><div class="en">${esc(p.exEn)}</div>`;
+// distractors from other items whose English meaning shares no content word with p
+const coWords = s => norm(s).split(' ').filter(x => x.length > 3 && !/^(some|something|someone|make|take|give|have|with|from|very)$/.test(x));
+const coFar = (p, items, f) => { const w = new Set(coWords(p.en)); return items.filter(q => q !== p && !coWords(q.en).some(x => w.has(x))).map(f).filter(Boolean); };
+const coMC = (base, head, prompt, answer, wrong, more = {}) => Object.assign(base, { kind: 'mc', head, prompt, answer, options: distinct(answer, wrong) }, more);
+const coDict = { t: '📝 Diktat', d: 'Satz hören und schreiben', make: (p, b) => Object.assign(b, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.exPlain, playOnly: true, target: p.exPlain, sayAfter: null }) };
+const bare = w => w.replace(/^(der|die|das) /, '');
+
+const CO = {
+  nvv: {
+    icon: '🤝', title: 'Nomen-Verb-Verbindungen', label: 'Nomen-Verb-Verb.', unit: 'Verbindungen',
+    intro: '<i>eine Entscheidung <b>treffen</b>, Bescheid <b>geben</b>, in Frage <b>kommen</b></i>: Das Nomen trägt die Bedeutung, das Verb muss man mitlernen. Wichtig für B2/C1, Beruf und Nachrichten.',
+    parse: () => coParse('nvv', window.NVV_RAW, f => { if (f.length < 7) return null; const [noun, v, simple, en, level, s, exEn, note] = f, vs = v.split('/');
+      return Object.assign(coSent(s, exEn), { key: noun + '|' + vs[0], noun, verb: vs[0], verbs: vs, simple, en, level, note, de: noun + ' ' + vs[0] }); }),
+    info: p => `${coHead(p)}<div class="small">= <b>${esc(p.simple)}</b>${p.verbs.length > 1 ? ` · auch: ${esc(p.noun)} ${esc(p.verbs.slice(1).join(', '))}` : ''}</div>${coEx(p)}${coNote(p)}`,
+    rules: `<p>Eine Nomen-Verb-Verbindung besteht aus einem <b>Nomen mit Bedeutung</b> und einem <b>Verb, das fast keine eigene Bedeutung mehr hat</b>: eine Entscheidung treffen = entscheiden. Man trifft die Entscheidung nicht wirklich – das Verb ist einfach fest.</p>
+      <ul class="small"><li><b>Nicht übersetzen:</b> make a decision → eine Entscheidung <b>treffen</b>, take a photo → ein Foto <b>machen</b>, give a speech → eine Rede <b>halten</b>, ask a question → eine Frage <b>stellen</b>.</li>
+      <li><b>Aktiv oder Zustand?</b> zur Verfügung <b>stellen</b> (jemand gibt) ↔ zur Verfügung <b>stehen</b> (es ist da) · zur Sprache <b>bringen</b> (jemand spricht es an) ↔ zur Sprache <b>kommen</b> (es wird angesprochen) · in Kraft <b>setzen</b> ↔ in Kraft <b>treten</b>.</li>
+      <li><b>Artikel ist fest:</b> Platz nehmen (ohne Artikel), <b>eine</b> Frage stellen, <b>zur</b> Verfügung stehen.</li>
+      <li><b>Stil:</b> In formellen Texten häufig, im Gespräch reicht oft das einfache Verb. Nicht zu viele in einem Text!</li>
+      <li><b>Verneinung:</b> mit Präposition → <b>nicht</b> (Das kommt <b>nicht</b> in Frage) · ohne Präposition oft <b>kein</b> (<b>keine</b> Rolle spielen).</li></ul>`,
+    mix: ['verb', 'verb', 'gap', 'gap', 'simple', 'meaning', 'listen'],
+    modes: {
+      verb: { t: '🤝 Welches Verb passt?', d: '„eine Entscheidung ___“ – treffen, machen oder nehmen?', make: (p, b, all) => {
+        const ok = x => !p.verbs.includes(x), sib = all.filter(q => q.noun === p.noun).map(q => q.verb).filter(ok), pool = shuffle([...new Set(all.map(q => q.verb))].filter(x => ok(x) && !sib.includes(x)));
+        return coMC(b, 'Welches Verb gehört dazu?', `<div class="sent">${esc(p.noun)} ${CO_EM.gap}</div><div class="en">${esc(p.en)}</div>`, p.verb, [...sib, ...pool].slice(0, 3)); } },
+      gap: { t: '⌨️ Verb im Satz schreiben', d: 'Das Verb in der richtigen Form ergänzen', make: (p, b) => Object.assign(b, { kind: 'type', head: '⌨️ Ergänze das Verb in der richtigen Form', prompt: `${coGap(p)}<div class="muted small">= ${esc(p.simple)}</div>`, accept: p.accept, sayAnswer: p.exPlain, ph: 'Verbform …' }) },
+      simple: { t: '🔁 Einfacher gesagt', d: '„in Anspruch nehmen“ = nutzen: das einfache Verb finden', make: (p, b, all) => coMC(b, 'Was bedeutet das – einfacher gesagt?', `<div class="sent">${esc(p.de)}</div>${coEx(Object.assign({}, p, { exEn: '' }))}`, p.simple, coFar(p, all, q => q.simple), { sayAfter: null }) },
+      meaning: { t: '🇬🇧 Bedeutung', d: 'Deutsch → Englisch', make: (p, b, all) => coMC(b, 'Was bedeutet das?', `<div class="sent">${esc(p.de)}</div>`, p.en, coFar(p, all, q => q.en), { play: p.de }) },
+      listen: { t: '🎧 Hören', d: 'Satz hören → Verbindung erkennen', make: (p, b, all) => coMC(b, '🎧 Welche Verbindung hörst du im Satz?', `<div class="sent"><span class="hid">${esc(p.exPlain)}</span></div>`, p.de, coFar(p, all, q => q.de), { play: p.exPlain, playOnly: true, sayAfter: null }) },
+      dict: coDict } },
+
+  rede: {
+    icon: '💬', title: 'Redemittel', label: 'Redemittel', unit: 'Sätze',
+    intro: 'Fertige Sätze, die man sofort benutzen kann: Meinung sagen, höflich widersprechen, telefonieren, sich beschweren, E-Mails schreiben, präsentieren.',
+    parse: () => coParse('rede', window.REDE_RAW, f => { if (f.length < 5) return null; const [s, en, level, reg, wrong, note] = f, x = coSent(s, en);
+      return Object.assign(x, { key: x.exPlain, de: x.exPlain, en, level, reg, wrong: coList(wrong), note }); }),
+    info: p => `${coHead(p, p.reg === 'n' ? '' : ` <span class="lvbadge">${p.reg === 'f' ? '🎩 formell' : '🗣️ umgangssprachlich'}</span>`)}<div class="muted small">${esc(p.g.name)}</div>${coNote(p)}`,
+    rules: `<p>Redemittel sind Bausteine: Man lernt sie als <b>ganzen Satz</b> und muss beim Sprechen nicht mehr über Grammatik nachdenken.</p>
+      <ul class="small"><li><b>Höflichkeit = Konjunktiv II:</b> Können Sie …? → <b>Könnten</b> Sie …? → <b>Wären Sie so freundlich</b>, … zu …?</li>
+      <li><b>Sie oder du?</b> Formelle Sätze (🎩) für Amt, Beruf, Prüfung. Umgangssprache (🗣️) nur unter Freunden.</li>
+      <li><b>Wortstellung:</b> Nach „Meiner Meinung nach“ kommt sofort das Verb: Meiner Meinung nach <b>ist</b> … Nach „Ich finde, dass …“ steht es am Ende.</li>
+      <li><b>In Prüfungen</b> (telc, Goethe, TestDaF) bringen passende Redemittel Punkte: Einleitung, Übergang, Beispiel, Schluss.</li></ul>`,
+    mix: ['gap', 'gap', 'type', 'sit', 'say', 'listen'],
+    modes: {
+      gap: { t: '☑️ Welches Wort fehlt?', d: '„Da bin ich anderer ___“ – Meinung, Idee oder Seite?', make: (p, b) => coMC(b, 'Welches Wort passt?', coGap(p), p.ans, p.wrong) },
+      type: { t: '⌨️ Wort schreiben', d: 'Das fehlende Wort selbst tippen', make: (p, b) => Object.assign(b, { kind: 'type', head: '⌨️ Ergänze das fehlende Wort', prompt: coGap(p), accept: p.accept, sayAnswer: p.exPlain, ph: 'Wort …' }) },
+      say: { t: '🗨️ Was sagst du?', d: 'Situation auf Englisch → passender deutscher Satz', make: (p, b, all) => coMC(b, 'Was sagst du auf Deutsch?', `<div class="muted small">${esc(p.g.name)}</div><div class="sent">“${esc(p.en)}”</div>`, p.de, coFar(p, all, q => q.de)) },
+      sit: { t: '🎭 Welche Situation?', d: 'In welcher Situation sagt man das?', make: (p, b, all) => coMC(b, 'Wozu sagt man das?', `<div class="sent">${esc(p.de)}</div>`, p.g.name, [...new Set(all.map(q => q.g.name))].filter(n => n !== p.g.name), { play: p.de, sayAfter: null }) },
+      reg: { t: '🎩 Formell oder umgangssprachlich?', d: 'Register erkennen', can: p => p.reg !== 'n', make: (p, b) => Object.assign(b, { kind: 'mc', head: 'Formell oder umgangssprachlich?', prompt: `<div class="sent">${esc(p.de)}</div>`, options: ['🎩 formell', '🗣️ umgangssprachlich'], answer: p.reg === 'f' ? '🎩 formell' : '🗣️ umgangssprachlich' }) },
+      listen: { t: '🎧 Hören', d: 'Satz hören → Bedeutung wählen', make: (p, b, all) => coMC(b, '🎧 Was bedeutet der Satz?', `<div class="sent"><span class="hid">${esc(p.de)}</span></div>`, p.en, coFar(p, all, q => q.en), { play: p.de, playOnly: true, sayAfter: null }) },
+      speak: { t: '🗣️ Nachsprechen', d: 'Hören und nachsprechen (Mikrofon, Chrome/Edge)', make: (p, b) => Object.assign(b, { kind: 'speak', head: '🗣️ Hör zu und sprich nach', play: p.de, target: p.de, prompt: `<div class="sent">${esc(p.de)}</div><div class="en">${esc(p.en)}</div>`, sayAfter: null }) },
+      dict: coDict } },
+
+  verw: {
+    icon: '🪤', title: 'Verwechslungswörter & falsche Freunde', label: 'Verwechslungswörter', unit: 'Einträge',
+    intro: 'Wörter, die Lernende oft vertauschen (<i>kennen / wissen, legen / liegen, das / dass</i>), und falsche Freunde: <i>Gift</i> ist kein <i>gift</i>.',
+    parse: () => {
+      const gs = coParse('verw', window.VERW_RAW, (f, g) => { if (f.length < 6) return null; const [w, en, level, s, exEn, wrong, note] = f;
+        return Object.assign(coSent(s, exEn), { key: g.name + '|' + w, de: w, en, level, wrong: coList(wrong), note }); });
+      const ff = coParse('verw', (window.FALSE_RAW || []).map(b => '# Falsche Freunde (Deutsch – Englisch)|Diese Wörter sehen aus wie englische Wörter, bedeuten aber etwas anderes.\n' + b), f => { if (f.length < 7) return null; const [w, en, trap, trapDe, level, s, exEn] = f;
+        return Object.assign(coSent(s, exEn), { key: 'ff|' + w, ff: true, de: w, en, trap, trapDe, level, wrong: [] }); });
+      return gs.concat(ff); },
+    info: p => p.ff ? `${coHead(p)}<div class="small">⚠️ nicht: <s>${esc(p.trap)}</s> · „${esc(p.trap)}“ = <b>${esc(p.trapDe)}</b> ${spk(p.trapDe)}</div>${coEx(p)}`
+      : `${coHead(p)}${coEx(p)}<div class="small">${esc(p.g.ex)}</div>${coNote(p)}`,
+    rules: `<p>Zwei Arten von Fallen: Wörter, die <b>im Deutschen</b> ähnlich sind, und Wörter, die <b>wie Englisch</b> aussehen.</p>
+      <ul class="small"><li><b>Ein englisches Wort, mehrere deutsche:</b> know = kennen / wissen / können · put = legen / stellen / setzen · when = als / wenn / wann · ask = fragen / bitten · change = ändern / wechseln / tauschen.</li>
+      <li><b>Ein Buchstabe Unterschied:</b> fordern / fördern, drucken / drücken, zahlen / zählen, wider / wieder, das / dass, seid / seit.</li>
+      <li><b>Tipp:</b> Lerne jedes Wort mit einem eigenen Beispielsatz, nicht als Paar ohne Kontext.</li></ul>`,
+    mix: ['gap', 'gap', 'gap', 'ff', 'trap', 'listen'],
+    modes: {
+      gap: { t: '☑️ Welches Wort passt?', d: '„Ich ___ nicht, wo er wohnt“ – weiß oder kenne?', can: p => !p.ff, make: (p, b) => coMC(b, 'Welches Wort passt?', coGap(p), p.ans, p.wrong) },
+      ff: { t: '🪤 Falsche Freunde: Bedeutung', d: 'Was heißt „Gift“ wirklich?', can: p => p.ff, make: (p, b, all) => Object.assign(b, { kind: 'mc', head: 'Was bedeutet das deutsche Wort?', play: p.de, prompt: `<div class="sent">${esc(p.de)}</div>`,
+        answer: p.en, options: shuffle([p.trap, p.en, ...shuffle(coFar(p, all.filter(q => q.ff), q => q.en)).slice(0, 2)]) }) },
+      trap: { t: '🔄 Falsche Freunde: auf Deutsch', d: 'Und wie heißt engl. „gift“ auf Deutsch?', can: p => p.ff, make: (p, b, all) => Object.assign(b, { kind: 'mc', head: 'Wie heißt das englische Wort auf Deutsch?', prompt: `<div class="sent">🇬🇧 ${esc(p.trap)}</div>`,
+        answer: p.trapDe, options: shuffle([p.de, p.trapDe, ...shuffle(all.filter(q => q.ff && q !== p && q.trapDe !== p.trapDe && q.trapDe !== p.de)).slice(0, 2).map(q => q.trapDe)]), sayAfter: p.trapDe }) },
+      listen: { t: '🎧 Hören', d: 'Satz hören → Bedeutung wählen', make: (p, b, all) => coMC(b, '🎧 Was bedeutet der Satz?', `<div class="sent"><span class="hid">${esc(p.exPlain)}</span></div>`, p.exEn, coFar(p, all.filter(q => q.exEn !== p.exEn), q => q.exEn), { play: p.exPlain, playOnly: true, sayAfter: null }) },
+      dict: coDict } },
+
+  part: {
+    icon: '🌶️', title: 'Modalpartikeln', label: 'Modalpartikeln', unit: 'Verwendungen',
+    intro: '<i>Komm <b>doch mal</b> vorbei!</i> klingt freundlich, <i>Komm vorbei!</i> wie ein Befehl. Diese kleinen Wörter zeigen Gefühl und Einstellung.',
+    parse: () => coParse('part', window.PART_RAW, f => { if (f.length < 6) return null; const [w, eff, level, s, exEn, wrong, note] = f, x = coSent(s, exEn);
+      return Object.assign(x, { key: w + '|' + x.exPlain, de: w, en: exEn, eff, level, wrong: coList(wrong), note }); }),
+    info: p => `<div class="winfo">${star(p.id)} <b>${esc(p.de)}</b> <span class="lvbadge">${p.level}</span> – ${esc(p.eff)}</div>${coEx(p)}${p.accept.length > 1 ? `<div class="small muted">auch möglich: ${esc(p.accept.slice(1).join(', '))}</div>` : ''}${coNote(p)}`,
+    say: p => [p.exPlain],
+    rules: `<p>Modalpartikeln ändern nicht die Information, sondern den <b>Ton</b>: freundlich, überrascht, ungeduldig, sicher. Man kann sie weglassen, aber dann klingt der Satz oft kalt.</p>
+      <ul class="small"><li><b>Position:</b> im Mittelfeld, nach dem Verb und nach Pronomen: Ich habe es dir <b>doch</b> gesagt. Fast nie auf Position 1.</li>
+      <li><b>Betonung:</b> normalerweise <b>unbetont</b>. Betont nur in Sonderfällen: Komm <b>JA</b> nicht zu spät!</li>
+      <li><b>Satzart:</b> denn, etwa nur in Fragen · ja in Aussagen und Ausrufen · mal, doch in Aufforderungen · ruhig in Aufforderungen und mit können/dürfen.</li>
+      <li><b>Kombinieren:</b> feste Reihenfolge: doch mal, denn eigentlich, ja wohl, doch einfach mal.</li>
+      <li><b>Nicht übersetzen:</b> Englisch drückt das mit Tonfall oder Wörtern wie „just“, „after all“, „you know“ aus.</li></ul>`,
+    mix: ['gap', 'gap', 'eff', 'eff', 'listen'],
+    modes: {
+      gap: { t: '☑️ Welche Partikel passt?', d: '„Wie heißt du ___?“ – denn, ja oder halt?', make: (p, b) => coMC(b, 'Welche Partikel passt?', `${coGap(p)}<div class="muted small">Wirkung: ${esc(p.eff)}</div>`, p.ans, p.wrong.map(w => likeCase(w, p.ans))) },
+      eff: { t: '🎭 Welche Wirkung?', d: 'Was drückt die Partikel aus?', make: (p, b, all) => { const c = e => (/überrasch|staun/i.test(e) ? 'u' : /warn|befehl/i.test(e) ? 'w' : /resig|lösung|rat$/i.test(e) ? 'r' : /bitte|aufforder|vorschlag|unverbind/i.test(e) ? 'f' : /wissen|wiss|bestät|zustimm/i.test(e) ? 'k' : /interesse|beiläufig|grunds/i.test(e) ? 'i' : /ironisch|rhetor/i.test(e) ? 'q' : /ratlos|wunsch/i.test(e) ? 'n' : e);
+        const by = {}; shuffle(all).forEach(q => { const x = c(q.eff); if (x !== c(p.eff) && !by[x]) by[x] = q.eff; });
+        return coMC(b, 'Was drückt die Partikel hier aus?', `<div class="sent">${esc(p.ex).replace(/\[([^\]]+)\]/, '<b>$1</b>')}</div>`, p.eff, Object.values(by), { play: p.exPlain, sayAfter: null }); } },
+      listen: { t: '🎧 Hören', d: 'Welche Partikel hörst du?', make: (p, b) => coMC(b, '🎧 Welche Partikel hörst du?', `<div class="sent">${gapOf(p.ex)}</div>`, p.ans, p.wrong.map(w => likeCase(w, p.ans)), { play: p.exPlain, sayAfter: null }) },
+      speak: { t: '🗣️ Nachsprechen', d: 'Den Ton nachahmen (Mikrofon, Chrome/Edge)', make: (p, b) => Object.assign(b, { kind: 'speak', head: '🗣️ Hör zu und sprich nach', play: p.exPlain, target: p.exPlain, prompt: `<div class="sent">${esc(p.exPlain)}</div><div class="en">${esc(p.exEn)}</div>`, sayAfter: null }) },
+      dict: coDict } },
+
+  wb: {
+    icon: '🧱', title: 'Wortbildung', label: 'Wortbildung', unit: 'Wörter',
+    intro: 'Aus einem Wort viele machen: <i>frei → die Freiheit, essen → essbar, möglich → unmöglich</i>. Und lange Wörter zerlegen: <i>Geschwindigkeit + s + Begrenzung</i>.',
+    parse: () => {
+      const gs = coParse('wb', window.WB_RAW, (f, g) => { if (f.length < 7) return null; const [from, de, en, level, s, exEn, wrong] = f;
+        return Object.assign(coSent(s, exEn), { key: de, from, de, en, level, wrong: coList(wrong), affix: g.h[1] }); });
+      const ko = coParse('wb', (window.KOMP_RAW || []).map(b => '# Komposita: zusammengesetzte Wörter|Erst der Schluss: Das letzte Wort bestimmt Genus und Grundbedeutung, die Wörter davor beschreiben es. Dazwischen steht oft ein Fugenelement: -s-, -n-, -er-, -es-.\n' + b), f => { if (f.length < 5) return null; const [from, en, level, s, exEn] = f, x = coSent(s, exEn);
+        return Object.assign(x, { key: 'k|' + x.ans, comp: true, from, de: from.split(' + ').pop().split(' ')[0] + ' ' + x.ans, en, level, wrong: [] }); });
+      return gs.concat(ko); },
+    info: p => `${coHead(p)}<div class="small">${p.comp ? '🧱 ' + esc(p.from) : `${esc(p.from)} → <b>${esc(p.de)}</b> <span class="muted">(${esc(p.affix)})</span>`}</div>${coEx(p)}${p.comp ? '<div class="small muted">Das letzte Wort bestimmt den Artikel.</div>' : ''}`,
+    rules: `<p>Wer die Bausteine kennt, versteht viele Wörter ohne Wörterbuch – und kennt oft sofort den Artikel.</p>
+      <table class="gt"><tr><th>immer die</th><td>-ung, -heit, -keit, -schaft, -ion, -tät, -in, -ei</td></tr><tr><th>immer das</th><td>-chen, -lein, Infinitiv als Nomen (das Essen)</td></tr><tr><th>meist der</th><td>-er (Person, Gerät), -ling, Verbstamm ohne Endung (der Flug)</td></tr>
+      <tr><th>das oder die</th><td>-nis: das Ergebnis, die Erlaubnis · -tum: meist das, aber der Reichtum, der Irrtum</td></tr></table>
+      <ul class="small"><li><b>-heit oder -keit?</b> Nach -ig, -lich, -bar, -sam immer <b>-keit</b>: die Möglichkeit, die Einsamkeit. Nach einsilbigen Adjektiven meist -heit: die Schönheit.</li>
+      <li><b>-ig, -lich, -isch</b> kann man nicht immer vorhersagen. Vorsicht: <b>kindlich</b> (wie ein Kind, positiv) ↔ <b>kindisch</b> (albern, negativ).</li>
+      <li><b>Lange Wörter</b> von hinten lesen: Arbeitsunfähigkeits<b>bescheinigung</b> = eine Bescheinigung über die Unfähigkeit zu arbeiten.</li>
+      <li><b>Fugen-s</b> steht immer nach -ung, -heit, -keit, -schaft, -ion, -tät: Wohnung<b>s</b>tür, Freiheit<b>s</b>strafe.</li></ul>`,
+    mix: ['build', 'build', 'type', 'art', 'meaning', 'comp', 'comp', 'listen'],
+    modes: {
+      build: { t: '🧱 Wie heißt das Wort?', d: 'frei → die Freiheit, Freikeit oder Freiung?', can: p => !p.comp, make: (p, b) => coMC(b, 'Welches Wort gibt es wirklich?', `<div class="sent">${esc(p.from)} → ?</div><div class="en">${esc(p.en)}</div>`, p.de, p.wrong) },
+      type: { t: '⌨️ Wort im Satz schreiben', d: 'Das neue Wort selbst bilden', can: p => !p.comp, make: (p, b) => Object.assign(b, { kind: 'type', head: '⌨️ Bilde das passende Wort', prompt: `${coGap(p)}<div class="muted small">Bilde es aus: <b>${esc(p.from)}</b> (${esc(p.affix)})</div>`, accept: p.accept, sayAnswer: p.exPlain, ph: 'Wort …' }) },
+      comp: { t: '🚂 Komposita bauen', d: 'die Sonne + (n) + die Brille = ?', can: p => p.comp, make: (p, b) => Object.assign(b, { kind: 'type', head: '🚂 Bau das zusammengesetzte Wort', prompt: `<div class="sent">${esc(p.from)}</div><div class="en">${esc(p.en)}</div><div class="muted small">Schreib ein Wort, mit oder ohne Artikel.</div>`, accept: [p.de, p.ans], sayAnswer: p.de, ph: 'ein Wort …' }) },
+      art: { t: '🎨 der, die oder das?', d: 'Die Endung oder das letzte Wort verrät den Artikel', can: p => /^(der|die|das) /.test(p.de), make: (p, b) => Object.assign(b, { kind: 'mc', head: 'der, die oder das?', prompt: `<div class="sent">${CO_EM.gap} ${esc(bare(p.de))}</div><div class="en">${esc(p.en)}</div>`, options: ['der', 'die', 'das'], answer: p.de.slice(0, 3), sayAfter: p.de }) },
+      meaning: { t: '🇬🇧 Bedeutung erraten', d: 'Aus den Bausteinen auf die Bedeutung schließen', make: (p, b, all) => coMC(b, 'Was bedeutet das Wort?', `<div class="sent">${esc(p.de)}</div>`, p.en, coFar(p, all, q => q.en), { play: p.de }) },
+      listen: { t: '🎧 Hören', d: 'Langes oder abgeleitetes Wort im Satz erkennen', make: (p, b, all) => coMC(b, '🎧 Welches Wort hörst du im Satz?', `<div class="sent"><span class="hid">${esc(p.exPlain)}</span></div>`, p.de, coFar(p, all, q => q.de), { play: p.exPlain, playOnly: true, sayAfter: null }) },
+      dict: coDict } },
+
+  aus: {
+    icon: '👄', title: 'Aussprache', label: 'Aussprache', unit: 'Übungen',
+    intro: 'Laute unterscheiden (<i>Miete – Mitte, schon – schön, Kirche – Kirsche</i>), den Wortakzent setzen und nachsprechen. Am besten mit Kopfhörern und einer natürlichen Stimme (Edge).',
+    parse: () => {
+      const a = coParse('aus', window.AUS_RAW, f => { if (f.length < 5) return null; const [x, y, ex, ey, level] = f;
+        return { key: x + '|' + y, t: 'pair', a: x, b: y, enA: ex, enB: ey, level, de: x + ' – ' + y, en: ex + ' – ' + ey, say: bare(x) + ', ' + bare(y), ex: '', exPlain: '', wrong: [] }; });
+      const s = coParse('aus', window.AKZ_RAW, f => { if (f.length < 4) return null; const [syl, en, level, de] = f, parts = syl.split('·');
+        let i = parts.findIndex(x => x.length > 1 && x === x.toUpperCase()); if (i < 0) i = 0; // a single capital letter can only be the stressed first syllable (A·bend)
+        return { key: 'akz|' + syl, t: 'akz', syl: parts.map(x => x.toLowerCase()), st: i, de, en, level, ex: '', exPlain: '', wrong: [] }; });
+      const l = coParse('aus', window.LAUT_RAW, (f, g) => { if (f.length < 4) return null; const [de, x, en, level] = f;
+        return { key: 'laut|' + g.name + '|' + de, t: 'laut', de, en, level, sound: x === 'a' ? g.h[1] : g.h[2], ex: '', exPlain: '', wrong: [] }; });
+      // same spelling, different stress (umfahren): the voice can't know which one is meant
+      const akz = s.flatMap(g => g.items); akz.forEach(p => p.mute = /^(umfahren|übersetzen)$/.test(p.de));
+      return a.concat(s, l); },
+    info: p => p.t === 'pair' ? `<div class="winfo">${star(p.id)} <b>${esc(p.a)}</b> ${spk(bare(p.a))} ↔ <b>${esc(p.b)}</b> ${spk(bare(p.b))} <span class="lvbadge">${p.level}</span></div><div class="en">${esc(p.enA)} ↔ ${esc(p.enB)}</div><div class="small">${esc(p.g.ex)}</div>`
+      : p.t === 'akz' ? `${coHead(p)}<div class="sent">${p.syl.map((x, i) => i === p.st ? `<b><u>${esc(x.toUpperCase())}</u></b>` : esc(x)).join('·')}</div><div class="small">${esc(p.g.ex)}</div>${p.mute ? '<div class="note">💡 Die Computerstimme betont dieses Wort je nach Satz – verlass dich hier auf die Markierung.</div>' : ''}`
+        : `${coHead(p)}<div class="small"><b>${esc(p.sound)}</b> · ${esc(p.g.ex)}</div>`,
+    say: p => p.t === 'pair' ? [bare(p.a), bare(p.b), bare(p.a), bare(p.b)] : [p.de],
+    rules: `<p>Deutsch spricht man fast so, wie man es schreibt – wenn man die Regeln kennt. Drei Dinge bringen am meisten: <b>Vokallänge</b>, <b>Umlaute</b> und <b>Wortakzent</b>.</p>
+      <table class="gt"><tr><th>lang</th><td>Vokal + h (fahren), doppelt (Tee), ie (Liebe), vor nur einem Konsonanten (Wagen)</td></tr><tr><th>kurz</th><td>vor Doppelkonsonant (Wasser), ck (Brücke), tz (Katze), meist vor mehreren Konsonanten (Hund)</td></tr>
+      <tr><th>ch</th><td>nach a, o, u, au hinten (Buch) · sonst vorn (ich, Milch) · chs = ks (sechs)</td></tr><tr><th>s</th><td>vor Vokal stimmhaft (Sonne) · ss, ß scharf (Straße) · st-, sp- am Anfang = scht, schp</td></tr>
+      <tr><th>z, v, w</th><td>z = ts (Zeit) · v = f (Vater), in Fremdwörtern w (Vase) · w wie engl. v (Wasser)</td></tr><tr><th>Wortende</th><td>b, d, g klingen wie p, t, k (gelb, Hund, Tag) · -ig wie -ich (wichtig) · -er fast wie a (Mutter)</td></tr></table>
+      <ul class="small"><li><b>Umlaute bauen:</b> ü = „iiii“ sagen, dann Lippen rund machen · ö = „eeee“ sagen, dann Lippen rund machen.</li>
+      <li><b>Akzent:</b> meist erste Silbe · untrennbare Vorsilbe nie (be<b>ZAH</b>len) · trennbare immer (<b>AN</b>rufen) · Fremdwörter oft hinten (Musik, Universität).</li></ul>`,
+    mix: ['hear', 'hear', 'hear', 'write', 'akz', 'akz', 'laut'],
+    modes: {
+      hear: { t: '👂 Welches Wort hörst du?', d: 'Miete oder Mitte? Genau hinhören', can: p => p.t === 'pair', make: (p, b) => { const x = Math.random() < 0.5 ? p.a : p.b; return Object.assign(b, { kind: 'mc', head: '👂 Welches Wort hörst du?', play: bare(x), prompt: `<div class="muted small">${esc(p.g.name)}</div>`, options: [p.a, p.b], answer: x }); } },
+      write: { t: '✍️ Hören & schreiben', d: 'Ein Wort hören und richtig schreiben', can: p => p.t === 'pair', make: (p, b) => { const r = Math.random() < 0.5, x = r ? p.a : p.b; return Object.assign(b, { kind: 'type', head: '✍️ Schreib das Wort, das du hörst', play: bare(x), prompt: `<div class="muted small">${esc(p.g.name)}</div><div class="en">${esc(r ? p.enA : p.enB)}</div>`, accept: [x, bare(x)], sayAnswer: bare(x), ph: 'Wort …' }); } },
+      akz: { t: '🥁 Wo ist der Wortakzent?', d: 'Welche Silbe ist betont?', can: p => p.t === 'akz', make: (p, b) => Object.assign(b, { kind: 'mc', head: '🥁 Welche Silbe ist betont?', play: p.mute ? null : p.de, prompt: `<div class="sent">${esc(p.syl.join(' · '))}</div><div class="en">${esc(p.en)}</div>`, options: p.syl.map((x, i) => `${i + 1}. ${x}`), answer: `${p.st + 1}. ${p.syl[p.st]}` }) },
+      laut: { t: '🗂️ Welcher Laut?', d: 'ich oder ach? lang oder kurz? st oder scht?', can: p => p.t === 'laut', make: (p, b) => Object.assign(b, { kind: 'mc', head: esc(p.g.name), play: p.de, prompt: `<div class="sent">${esc(p.de)}</div><div class="en">${esc(p.en)}</div>`, options: [p.g.h[1], p.g.h[2]], answer: p.sound }) },
+      speak: { t: '🗣️ Nachsprechen', d: 'Beide Wörter nachsprechen (Mikrofon, Chrome/Edge)', can: p => !p.mute, make: (p, b) => { const w = p.t === 'pair' ? bare(p.a) + ' – ' + bare(p.b) : p.de; return Object.assign(b, { kind: 'speak', head: '🗣️ Hör zu und sprich nach', play: p.say || p.de, target: w, prompt: `<div class="sent">${esc(w)}</div><div class="en">${esc(p.en)}</div>` }); } } } },
+};
+const CO_KEYS = Object.keys(CO);
+function coll(k) {
+  if (!coCache[k]) { const groups = CO[k].parse(); coCache[k] = { groups, items: groups.flatMap(g => g.items) }; }
+  return coCache[k];
+}
+const coSt = k => coState[k] = coState[k] || Object.assign({ lv: 'mine', g: 'all' }, store.get('co_' + k, {}));
+const coPool = k => { const s = coSt(k); return coll(k).items.filter(p => (s.lv === 'mine' ? inLv(p) : s.lv === 'all' || p.level === s.lv) && (s.g === 'all' || p.g.name === s.g)); };
+function coQ(k, p, mode) {
+  const C = CO[k], can = m => !C.modes[m].can || C.modes[m].can(p), all = coll(k).items;
+  const m = mode === 'mixed' ? rnd(C.mix.filter(can)) : mode;
+  return C.modes[m].make(p, { key: p.id, level: p.level, reveal: C.info(p), sayAfter: p.exPlain || p.say || (p.mute ? null : p.de),
+    sum: `${esc(k === 'part' ? p.exPlain : p.de)} <span class="muted">– ${esc(p.en)}</span>`, sumSay: k === 'part' ? p.exPlain : p.say || p.de }, all);
+}
+const coLearn = k => ({
+  card: p => `<div class="lcard"><div class="muted small">${esc(p.g.name)}</div>${CO[k].info(p)}</div>`,
+  say: p => CO[k].say ? CO[k].say(p) : [p.say || p.de].concat(p.exPlain && p.exPlain !== p.de ? p.exPlain : []),
+  test: (items, title) => { const f = () => run('🎯 Test: ' + title, shuffle(items).map(p => coQ(k, p, 'mixed')), f); f(); } });
+function coMenu(k) {
+  const C = CO[k], A1 = coll(k), st = coSt(k), save = () => { store.set('co_' + k, st); coMenu(k); };
+  if (st.g !== 'all' && !A1.groups.some(g => g.name === st.g)) st.g = 'all';
+  const chips = `<div class="chips small" id="coLv">${[['mine', 'Meine Niveaus'], ['all', 'Alle'], ...G.LEVELS.map(l => [l, l])].map(([v, t]) => `<button class="chip ${st.lv === v ? 'on' : ''}" data-l="${v}">${t}</button>`).join('')}</div>
+    <div class="set"><label>Kategorie <select id="coG"><option value="all">Alle (${A1.items.length})</option>${A1.groups.map(g => `<option value="${esc(g.name)}" ${st.g === g.name ? 'selected' : ''}>${esc(g.name)} (${g.items.length})</option>`).join('')}</select></label></div>`;
+  const R = (title, mode, pool = () => coPool(k)) => () => { const f = () => { const can = mode !== 'mixed' && C.modes[mode].can, p = can ? pool().filter(can) : pool();
+    if (!p.length) return toast('Keine passenden Aufgaben – wähle ein anderes Niveau oder eine andere Kategorie.'); run(title, pickN(p, S.len).map(x => coQ(k, x, mode)), f); }; f(); };
+  const fresh = () => { const p = coPool(k), n = p.filter(isNewWord); return (n.length ? n : shuffle(p)).slice(0, S.len); };
+  const fav = () => A1.items.filter(p => FAV.has(p.id));
+  menu(`${C.icon} ${C.title}`, `${C.intro} ${A1.items.length} ${C.unit} in ${A1.groups.length} Kategorien. <span class="muted small">Auswahl: ${coPool(k).length}</span>`, [
+    { h: '📖 Lernen' },
+    { t: '📘 Die Regeln', d: 'Das Wichtigste kurz erklärt, mit allen Kategorien', f: () => coRules(k, fresh) },
+    { t: '🆕 Neue lernen', d: 'Karte für Karte mit Audio, danach testen', f: () => learnSession(C.title, fresh, coLearn(k)) },
+    { t: '📖 Übersicht', d: 'Alles nach Kategorien, mit Suche und Audio', f: () => coListView(k) },
+    { h: '🎯 Testen' },
+    { t: '🎲 Gemischt', d: 'Alle Aufgabentypen', f: R(C.title + ' gemischt', 'mixed') },
+    ...Object.entries(C.modes).map(([m, o]) => ({ t: o.t, d: o.d, f: R(o.t.replace(/^\S+ /, ''), m) })),
+    { t: `⭐ Meine Auswahl (${fav().length})`, d: 'Nur mit Stern markierte', f: R('Meine Auswahl', 'mixed', fav) },
+  ], chips);
+  $$('#coLv .chip').forEach(b => b.onclick = () => { st.lv = b.dataset.l; save(); });
+  $('#coG').onchange = e => { st.g = e.target.value; save(); };
+}
+function coRules(k, fresh) {
+  const C = CO[k];
+  view(`<section class="card gram"><h2>📘 ${esc(C.title)} – die Regeln</h2>${C.rules}
+    <h3>Die Kategorien</h3>${coll(k).groups.map(g => `<div class="card inner"><b>${esc(g.name)}</b><div class="small">${esc(g.ex)}</div><div class="small muted">z. B. ${[...new Set(g.items.map(p => p.de))].slice(0, 4).map(esc).join(' · ')}</div></div>`).join('')}
+    <div class="actions"><button class="btn primary" id="lrn">🆕 Jetzt lernen</button><button class="btn" id="b">← Zurück</button></div></section>`);
+  $('#b').onclick = () => coMenu(k); $('#lrn').onclick = () => learnSession(C.title, fresh, coLearn(k));
+}
+function coListView(k) {
+  view(`<section class="card"><h2>📖 ${esc(CO[k].title)}</h2><div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
+    <div id="cnt" class="muted small"></div><div id="pl"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value), pool = new Set(coPool(k)); let n = 0;
+    $('#pl').innerHTML = coll(k).groups.map(g => { const its = g.items.filter(p => pool.has(p) && (!q || norm([p.de, p.en, p.exPlain, p.simple, p.trap].join(' ')).includes(q)));
+      n += its.length; return its.length ? `<h3>${esc(g.name)}</h3><p class="muted small">${esc(g.ex)}</p>` + its.map(p => `<div class="card inner">${CO[k].info(p)}</div>`).join('') : ''; }).join('');
+    $('#cnt').textContent = `${n} ${CO[k].unit} (nach deiner Auswahl im Menü)`;
+  };
+  $('#q').oninput = draw; $('#b').onclick = () => coMenu(k); draw();
+}
+// dictionary entries: one per expression; confusable words per group, particles per word
+function coDictEntries() {
+  const out = [], one = (k, its, head, en) => out.push({ t: 'co', k, its, head, de: head, en, level: its[0].level });
+  coll('nvv').items.forEach(p => one('nvv', [p], p.de, p.en));
+  coll('rede').items.forEach(p => one('rede', [p], p.de, p.en));
+  coll('verw').groups.forEach(g => g.items[0].ff ? g.items.forEach(p => one('verw', [p], p.de, p.en)) : one('verw', g.items, g.name, g.items.map(p => p.en).join('; ')));
+  const by = {}; coll('part').items.forEach(p => (by[p.de] = by[p.de] || []).push(p));
+  Object.entries(by).forEach(([w, its]) => one('part', its, w, 'modal particle: ' + [...new Set(its.map(p => p.eff))].join('; ')));
+  return out;
+}
+
 // ================= Verb + preposition (Rektion) =================
 const PREP_SET = ['auf', 'an', 'über', 'für', 'mit', 'von', 'zu', 'um', 'nach', 'vor', 'bei', 'aus', 'unter', 'in'];
 function rekQ(r, mode) {
@@ -2204,6 +2471,7 @@ function qBuilders() {
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
   PRAEP().items.forEach(p => byKey[p.id] = () => praepQ(p, 'mixed'));
+  CO_KEYS.forEach(k => coll(k).items.forEach(p => byKey[p.id] = () => coQ(k, p, 'mixed')));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
   G.ALLVERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
@@ -2501,7 +2769,7 @@ function backupView() {
 
 // ================= Tagesplan =================
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|r:|c:|k:)/;
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|co:|r:|c:|k:)/;
 function streakDays() {
   let n = 0; const d = new Date();
   if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow
@@ -3022,6 +3290,7 @@ function coverageRows() {
     { id: 'pairs', label: 'Wortpaare', items: PAIRS().items, seen: vs, known: vk, go: 'pairs' },
     { id: 'int', label: 'Verstärker', items: INTENS().items, seen: vs, known: vk, go: 'int' },
     { id: 'ant', label: 'Gegensätze', items: ANT().items, seen: vs, known: vk, go: 'ant' },
+    ...CO_KEYS.map(k => ({ id: k, label: CO[k].label, items: coll(k).items, seen: vs, known: vk, go: k })),
   ];
   rows.forEach(r => { r.byLv = {}; G.LEVELS.forEach(l => r.byLv[l] = covOf(r.items.filter(x => x.level === l), r.seen, r.known)); });
   return rows;

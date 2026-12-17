@@ -168,7 +168,7 @@ const MODULES = [
   { id: 'listen', icon: '🎧', t: 'Hörtraining', d: 'Diktat, Hörverstehen, Zahlen & Uhrzeiten, Hörtexte, Nachsprechen' },
   { id: 'conj', icon: '🔁', t: 'Konjugation', d: 'Alle Zeitformen: Präsens bis Passiv & Konjunktiv' },
   { id: 'decl', icon: '🧩', t: 'Adjektivendungen', d: 'Starke, schwache, gemischte Deklination' },
-  { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akk, Dat, Gen, Wechselpräpositionen' },
+  { id: 'prep', icon: '📍', t: 'Präpositionen & Kasus', d: 'Akkusativ, Dativ, Wechsel, Genitiv – und nach Bedeutung: Zeit, Ort, Grund, Zweck …' },
   { id: 'rek', icon: '🔗', t: 'Verben mit Präpositionen', d: 'sich freuen auf, bestehen auf + Dat …' },
   { id: 'cj', icon: '🪢', t: 'Konjunktionen & Satzbau', d: 'weil, obwohl, zumal, je … desto + Wortstellung' },
   { id: 'gram', icon: '📘', t: 'Grammatik-Kurs A1–C2', d: 'Lektionen mit Erklärung, Übungen und Tests – plus Abschlusstest pro Niveau' },
@@ -1602,7 +1602,7 @@ function antList() {
 // One index over vocabulary, sector words, verb families, idioms, word pairs, synonyms and conjugation verbs.
 // Inflected forms (ging → gehen, Häuser → Haus) point to their base entry.
 let _dict = null;
-const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', ant: 'Gegensatz', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
+const DTYPE = { w: 'Wort', fam: 'Verbfamilie', idiom: 'Redewendung', pair: 'Wortpaar', int: 'Verstärker', ant: 'Gegensatz', praep: 'Präposition', syn: 'Synonym', verb: 'Verb', rek: 'Verb + Präp.' };
 // fold umlauts both ways so "ubung", "uebung" and "übung" all match
 const dfold = s => norm(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const SKIP_TOK = new Set('ich du er sie es wir ihr man sich mich dich mir dir uns euch hat habe hast haben habt ist bin bist sind seid war waren wird werde wirst werden werdet würde würdest würden würdet wäre hätte worden sein'.split(' '));
@@ -1641,6 +1641,7 @@ function DICT() {
   for (const p of PAIRS().items) add({ t: 'pair', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const p of INTENS().items) add({ t: 'int', p, head: p.de, de: p.de, en: p.en, level: p.level });
   for (const p of ANT().items) add({ t: 'ant', p, head: p.de, de: p.de, en: p.en, level: p.level });
+  for (const [prep, its] of Object.entries(PRAEP().byPrep)) add({ t: 'praep', its, head: prep, de: prep, en: [...new Set(its.map(p => p.en))].join('; '), level: G.LEVELS.find(l => its.some(p => p.level === l)) });
   for (const m of SYN().members) { if (byWord[m.g.pos + ':' + synKey(m.w)]) continue; byWord[m.g.pos + ':' + synKey(m.w)] = add({ t: 'syn', m, head: m.w, de: m.w, en: m.g.en + ' – ' + m.note, level: m.level, pos: m.g.pos }); }
   _dict = { E, forms };
   return _dict;
@@ -1692,6 +1693,7 @@ function dictEntryHtml(e, via) {
   else if (e.t === 'pair') h += pairInfo(e.p);
   else if (e.t === 'int') h += intInfo(e.p);
   else if (e.t === 'ant') h += antInfo(e.p);
+  else if (e.t === 'praep') h += e.its.map(praepInfo).join('');
   else if (e.t === 'syn') h += synGroupHtml(e.m.g, e.m);
   else if (e.t === 'rek') h += `<div class="winfo"><b class="dw">${esc(e.r.verb)} ${esc(e.r.prep)}</b> + ${e.r.kase === 'Akk' ? 'Akkusativ' : 'Dativ'} <span class="lvbadge">${e.level}</span></div><div class="den">${esc(e.r.en)}</div><div class="ex">${esc(e.r.plain)} ${spk(e.r.plain)}</div>`;
   const v = e.verb || (e.t === 'verb' ? e.v : null);
@@ -1841,6 +1843,90 @@ function declMenu() {
 }
 
 // ================= Prepositions =================
+// Categories with meanings and examples: js/prepositions/praep_1.js. Endings drill: PREP_RAW in js/data_grammar.js.
+let _praep = null;
+const PK = { Akk: 'Akkusativ', Dat: 'Dativ', Gen: 'Genitiv' };
+const PTYPE = { Akk: 'Akkusativ', Dat: 'Dativ', W: 'Wechselpräpositionen', Gen: 'Genitiv', F: 'Feste Verbindungen' };
+const PFN = { Z: '🕒 Zeit (Wann? Wie lange?)', O: '📍 Ort (Wo?)', R: '➡️ Richtung, Weg (Wohin?)', H: '⬅️ Herkunft (Woher?)', G: '❓ Grund (Warum?)', K: '🚧 Gegengrund (trotzdem)', M: '🔧 Art, Mittel (Wie? Womit?)',
+  P: '🎯 Zweck (Wozu? Für wen?)', E: '🔄 Ersatz, Ausnahme, Gegensatz', Q: '🗞️ Quelle (Wer sagt das?)', B: '💬 Thema, Haltung', S: 'Weitere Bedeutungen', F: '🔗 Adjektiv/Nomen + Präposition' };
+const WECHSEL = new Set('an auf hinter in neben über unter vor zwischen'.split(' '));
+const likeCase = (w, ref) => /^[A-ZÄÖÜ]/.test(ref) ? w[0].toUpperCase() + w.slice(1) : w;
+function PRAEP() {
+  if (_praep) return _praep;
+  const groups = [], items = [], byPrep = {};
+  for (const block of (window.PRAEP_RAW || [])) {
+    let g = null;
+    for (const l of block.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//'))) {
+      if (l.startsWith('#')) { const [name, ex] = l.slice(1).trim().split('|'); g = { name, ex, items: [] }; groups.push(g); continue; }
+      const f = l.split('|'); if (!g || f.length < 8) continue;
+      const [prep, kase, fn, en, level, s, exEn, wrong, note] = f;
+      const parts = [...s.matchAll(/\[([^\]]+)\]/g)].map(m => m[1].split('/')), form = (s.match(/\{([^}]+)\}/) || [])[1] || '';
+      const p = { id: 'pr:' + prep + '|' + kase + '|' + en, prep, kase, fn, en, level, s: s.replace(/\[([^\]/]+)[^\]]*\]/g, '[$1]'), exEn, form, note: (note || '').trim(), g, de: prep,
+        type: fn === 'F' ? 'F' : WECHSEL.has(prep) ? 'W' : kase.slice(0, 3), ans: parts.map(x => x[0]).join(' … '),
+        accept: parts.length > 1 ? [parts.map(x => x[0]).join(' ')] : parts[0] };
+      p.wrong = wrong.split(',').map(w => likeCase(w.trim(), p.ans));
+      p.exPlain = p.s.replace(/[\[\]{}]/g, '');
+      // the case is visible in the sentence: marked form or contraction (im, zum …); both cases allowed → no case question
+      p.caseQ = !!PK[kase] && (!!form || /^((bis )?(i|a|bei|vo|zu)m|ins|ans|zur)$/i.test(p.ans));
+      g.items.push(p); items.push(p);
+      (byPrep[prep] = byPrep[prep] || []).push(p);
+    }
+  }
+  _praep = { groups, items, byPrep };
+  return _praep;
+}
+const praepKase = p => p.kase.split('/').map(k => PK[k]).join(' oder ');
+const praepEx = (p, hide) => esc(p.s).replace(/\[([^\]]+)\]/g, (_, w) => hide === 'prep' ? '<span class="gap">_____</span>' : `<b>${w}</b>`)
+  .replace(/\{([^}]+)\}/g, (_, w) => hide === 'form' ? '<span class="gap">_____</span>' : `<u>${w}</u>`);
+const praepInfo = p => `<div class="winfo">${star(p.id)} <b>${esc(p.prep)}</b> ${spk(p.prep)} + ${praepKase(p)} <span class="lvbadge">${p.level}</span> – ${esc(p.en)}</div>
+  <div class="muted small">${PFN[p.fn]}${p.type === 'W' ? ' · Wechselpräposition' : ''}</div>
+  <div class="ex">${praepEx(p)} ${spk(p.exPlain)}<div class="en">${esc(p.exEn)}</div></div>${p.note ? `<div class="note">💡 ${esc(p.note)}</div>` : ''}`;
+// wrong endings for the marked form: den → der/die/das…, mein- → mein/meine/meinen…, mir → mich/ich…
+const PFORMS = { mir: 'mich ich mein', mich: 'mir ich mein' };
+function praepForms(form) {
+  const w = form.toLowerCase(), d = ['der', 'die', 'das', 'dem', 'den', 'des'];
+  let all;
+  if (d.includes(w)) all = d;
+  else if (PFORMS[w]) all = PFORMS[w].split(' ');
+  else {
+    const m = w.match(/^([kmds]?ein|ihr|unser)(e|en|em|er|es)?$/), stem = m ? m[1] : w.replace(/(e|en|em|er|es)$/, '');
+    all = (m ? [''] : []).concat(['e', 'en', 'em', 'er', 'es']).map(x => stem + x);
+  }
+  return shuffle(all.filter(x => x !== w)).slice(0, 3).map(x => likeCase(x, form));
+}
+let prLv = store.get('praepLv', 'mine'), prType = store.get('praepType', 'all'), prFn = store.get('praepFn', 'all');
+const prLvOk = x => prLv === 'mine' ? inLv(x) : prLv === 'all' || x.level === prLv;
+const praepPool = () => PRAEP().items.filter(p => prLvOk(p) && (prType === 'all' || p.type === prType) && (prFn === 'all' || p.fn === prFn));
+// older endings drill: same filters, but these sentences have no meaning category
+const prepDrill = () => prFn !== 'all' ? [] : G.PREPS.filter(p => prLvOk(p) && (prType === 'all' || prType === (/Wechsel/.test(p.kase) ? 'W' : p.kase.slice(0, 3))));
+const isWo = p => p.type === 'W' && !!p.form && (p.fn === 'O' || p.fn === 'R');
+const hasFn = p => p.fn !== 'S' && p.fn !== 'F';
+const PRAEP_CAN = { form: p => !!p.form, kase: p => p.caseQ, wo: isWo, fn: hasFn };
+function praepQ(p, mode) {
+  let kind = mode;
+  if (mode === 'mixed') kind = rnd(['prep', 'prep', 'prep', 'type', 'listen', 'form', 'form', 'kase', 'wo', 'fn'].filter(k => !PRAEP_CAN[k] || PRAEP_CAN[k](p)));
+  if (mode === 'hear') kind = rnd(['listen', 'listen', 'dict']);
+  const base = { key: p.id, level: p.level, gram: p.type === 'W' ? 'wechsel' : p.type === 'F' ? 'rek' : 'prep', reveal: praepInfo(p), sayAfter: p.exPlain,
+    sum: `${esc(p.exPlain)} <span class="muted">(${esc(p.prep)} + ${praepKase(p)})</span>`, sumSay: p.exPlain };
+  const en = `<div class="en">${esc(p.exEn)}</div>`, gapS = `<div class="sent">${praepEx(p, 'prep')}</div>`;
+  if (kind === 'type') return Object.assign(base, { kind: 'type', head: '⌨️ Schreib die Präposition', accept: p.accept, sayAnswer: p.exPlain, ph: 'Präposition …',
+    prompt: gapS + en + `<div class="muted small">Bedeutung: ${esc(p.en)}${/…/.test(p.ans) ? ' · 2 Lücken – beide Teile mit Leerzeichen schreiben' : ''}</div>` });
+  if (kind === 'form') return Object.assign(base, { kind: 'mc', head: 'Welche Form passt?', prompt: `<div class="sent">${praepEx(p, 'form')}</div>${en}`, options: shuffle([p.form, ...praepForms(p.form)]), answer: p.form });
+  if (kind === 'kase') return Object.assign(base, { kind: 'mc', head: 'Welcher Kasus steht hier nach der Präposition?', prompt: `<div class="sent">${praepEx(p)}</div>${en}`, options: Object.values(PK), answer: PK[p.kase] });
+  if (kind === 'wo') return Object.assign(base, { kind: 'mc', head: 'Wo? oder Wohin?', prompt: `<div class="sent">${praepEx(p, 'form')}</div>${en}`,
+    options: ['Wo? → Dativ', 'Wohin? → Akkusativ'], answer: p.kase === 'Dat' ? 'Wo? → Dativ' : 'Wohin? → Akkusativ' });
+  if (kind === 'fn') return Object.assign(base, { kind: 'mc', head: 'Was drückt die Präposition hier aus?', prompt: `<div class="sent">${praepEx(p)}</div>${en}`,
+    options: distinct(PFN[p.fn], Object.keys(PFN).filter(k => k !== 'S' && k !== 'F').map(k => PFN[k])), answer: PFN[p.fn] });
+  if (kind === 'dict') return Object.assign(base, { kind: 'dict', head: '📝 Diktat: Schreib den Satz', play: p.exPlain, playOnly: true, target: p.exPlain, sayAfter: null });
+  const listen = kind === 'listen';
+  return Object.assign(base, { kind: 'mc', head: listen ? '🎧 Hör zu: Welche Präposition hörst du?' : 'Welche Präposition passt?', play: listen ? p.exPlain : null, sayAfter: listen ? null : p.exPlain,
+    prompt: gapS + en, options: shuffle([p.ans, ...p.wrong]), answer: p.ans });
+}
+const praepLearn = {
+  card: p => `<div class="lcard"><div class="lword">${star(p.id)} <b>${esc(p.prep)}</b> <span class="muted">+ ${praepKase(p)}</span> ${spk(p.prep)}</div><div class="den">${esc(p.en)}</div>${praepInfo(p).replace(/^<div class="winfo">[\s\S]*?<\/div>/, `<div class="muted small">${p.level} · ${esc(p.g.name)}</div>`)}</div>`,
+  say: p => [p.prep.replace(' … ', ', '), p.exPlain],
+  test: (items, title) => { const f = () => run('🎯 Test: ' + title, shuffle(items).map(p => praepQ(p, 'mixed')), f); f(); }
+};
 function prepQ(p, mode) {
   const listen = mode === 'listen' || (mode === 'mixed' && Math.random() < 0.4);
   return { kind: 'mc', key: p.id, level: p.level, gram: /Wechsel/.test(p.kase) ? 'wechsel' : 'prep', head: listen ? '🎧 Hör zu: Welche Form passt?' : 'Welche Form passt in die Lücke?',
@@ -1848,18 +1934,108 @@ function prepQ(p, mode) {
     options: shuffle([p.answer, ...p.wrong]), answer: p.answer, sayAfter: listen ? null : p.plain,
     reveal: `<div class="ex">${esc(p.plain)} ${spk(p.plain)}</div><div class="note">Kasus: <b>${esc(p.kase)}</b></div>`, sum: esc(p.plain) + ` <span class="muted">(${esc(p.kase)})</span>`, sumSay: p.plain };
 }
+const praepNew = () => { const p = praepPool(), fresh = p.filter(isNewWord); return (fresh.length ? fresh : shuffle(p)).slice(0, S.len); }; // new ones in the order of the categories
 function prepMenu() {
-  const round = mode => { const f = () => run('Präpositionen', pickN(G.PREPS.filter(inLv), S.len, x => x.id).map(p => prepQ(p, mode)), f); f(); };
-  menu('📍 Präpositionen & Kasus', 'Welcher Artikel/welche Endung folgt nach der Präposition?', [
-    { t: '🎲 Gemischt', f: () => round('mixed') }, { t: '☑️ Lesen & wählen', f: () => round('read') }, { t: '🎧 Hören & wählen', f: () => round('listen') },
-    { t: '📖 Übersicht', d: 'Alle Präpositionen nach Kasus', f: prepOverview }]);
+  const all = PRAEP(), chip = (id, cur, list) => `<div class="chips small" id="${id}">${list.map(([k, t]) => `<button class="chip ${cur === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div>`;
+  const chips = `<h4>Niveau</h4>${chip('prLv', prLv, [['mine', 'Meine Niveaus'], ['all', 'Alle'], ...G.LEVELS.map(l => [l, l])])}
+    <h4>Kasus</h4>${chip('prType', prType, [['all', 'Alle'], ...Object.entries(PTYPE)])}
+    <h4>Bedeutung</h4>${chip('prFn', prFn, [['all', 'Alle'], ...Object.entries(PFN).filter(([k]) => k !== 'F')])}`;
+  const R = (title, mode, pool = praepPool) => () => { const f = () => {
+    const p = pool().filter(PRAEP_CAN[mode] || (() => true)).map(x => ({ id: x.id, q: () => praepQ(x, mode) }))
+      .concat(mode === 'form' ? prepDrill().map(x => ({ id: x.id, q: () => prepQ(x, 'read') })) : []);
+    if (!p.length) return toast('Keine passenden Präpositionen – wähle ein anderes Niveau oder eine andere Kategorie.');
+    run(title, pickN(p, S.len).map(x => x.q()), f); }; f(); };
+  menu('📍 Präpositionen & Kasus', `${Object.keys(all.byPrep).length} Präpositionen und feste Verbindungen mit ${all.items.length} Verwendungen, A1 bis C2: Akkusativ, Dativ, Wechselpräpositionen, Genitiv – und nach Bedeutung: Zeit, Ort, Richtung, Grund, Art und Weise, Zweck … <span class="muted small">Auswahl: ${praepPool().length}</span>`, [
+    { h: '📖 Lernen' },
+    { t: '📘 Die Regeln', d: 'Alle Kategorien in Tabellen, Wo?/Wohin?, am/im/um, nach/zu/in, seit/vor, Verschmelzungen, da-/wo-', f: prepOverview },
+    { t: '🆕 Präpositionen lernen', d: 'Karte für Karte: Kasus, Bedeutung, Beispielsatz, Tipp', f: () => learnSession('Präpositionen', praepNew, praepLearn) },
+    { t: '📖 Alle nach Kategorien', d: 'Übersicht mit Beispielen, Suche und Audio', f: praepList },
+    { h: '🎯 Testen' },
+    { t: '🎲 Gemischt', d: 'Präposition, Kasus, Form, Bedeutung, Hören', f: R('Präpositionen gemischt', 'mixed') },
+    { t: '☑️ Welche Präposition passt?', d: '„Der Film beginnt ___ 20 Uhr“ – um, am oder im?', f: R('Welche Präposition passt?', 'prep') },
+    { t: '🧩 Welche Form passt?', d: '„mit ___ Bus“ – den, dem oder der? Artikel und Endungen', f: R('Welche Form passt?', 'form') },
+    { t: '⚖️ Welcher Kasus?', d: 'Akkusativ, Dativ oder Genitiv?', f: R('Welcher Kasus?', 'kase') },
+    { t: '🔀 Wo? oder Wohin?', d: 'Wechselpräpositionen: Dativ oder Akkusativ?', f: R('Wo? oder Wohin?', 'wo') },
+    { t: '🗂️ Welche Bedeutung?', d: 'Zeit, Ort, Grund, Zweck … – was drückt die Präposition aus?', f: R('Welche Bedeutung?', 'fn') },
+    { t: '⌨️ Präposition schreiben', d: 'Die Präposition selbst tippen', f: R('Präposition schreiben', 'type') },
+    { t: '🎧 Hören & Diktat', d: 'Präposition heraushören, Beispielsätze schreiben', f: R('Hören & Diktat', 'hear') },
+    { t: `⭐ Meine Präpositionen (${all.items.filter(p => FAV.has(p.id)).length})`, d: 'Nur markierte', f: R('Meine Präpositionen', 'mixed', () => all.items.filter(p => FAV.has(p.id))) },
+  ], chips);
+  $$('#prLv .chip').forEach(b => b.onclick = () => { prLv = b.dataset.k; store.set('praepLv', prLv); prepMenu(); });
+  $$('#prType .chip').forEach(b => b.onclick = () => { prType = b.dataset.k; if (prType === 'F') { prFn = 'all'; store.set('praepFn', prFn); } store.set('praepType', prType); prepMenu(); });
+  $$('#prFn .chip').forEach(b => b.onclick = () => { prFn = b.dataset.k; if (prType === 'F') { prType = 'all'; store.set('praepType', prType); } store.set('praepFn', prFn); prepMenu(); });
 }
 function prepOverview() {
-  const groups = [['Akkusativ', 'durch, für, gegen, ohne, um, bis, entlang (nachgestellt)'], ['Dativ', 'aus, bei, mit, nach, seit, von, zu, gegenüber, ab, außer, entgegen, zufolge (nachgestellt)'],
-    ['Wechselpräpositionen (Wo? → Dat / Wohin? → Akk)', 'an, auf, hinter, in, neben, über, unter, vor, zwischen'],
-    ['Genitiv', 'wegen, trotz, während, (an)statt, innerhalb, außerhalb, aufgrund, angesichts, hinsichtlich, bezüglich, infolge, ungeachtet, zugunsten, mithilfe, anlässlich, oberhalb, unterhalb, seitens, mangels, laut']];
-  view(`<section class="card"><h2>📖 Präpositionen nach Kasus</h2>${groups.map(([k, v]) => `<h3>${k}</h3><p>${esc(v)} ${spk(v)}</p>`).join('')}<button class="btn" id="b">← Zurück</button></section>`);
-  $('#b').onclick = prepMenu;
+  const names = t => [...new Set(PRAEP().items.filter(p => p.type === t).map(p => p.prep))].join(', ');
+  const tab = (head, rows) => `<div class="tscroll"><table class="gt">${head ? `<tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>` : ''}${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</table></div>`;
+  view(`<section class="card gram"><h2>📘 Präpositionen – die Regeln</h2>
+    <p>Jede Präposition bestimmt den <b>Kasus</b> des Nomens danach. Man kann sie auf zwei Arten ordnen: nach <b>Kasus</b> (Was muss ich deklinieren?) und nach <b>Bedeutung</b> (Was will ich sagen?).</p>
+    <h3>1. Nach Kasus</h3>
+    ${tab(null, ['Akk', 'Dat', 'W', 'Gen'].map(t => [PTYPE[t], esc(names(t)), { Akk: 'durch <b>den</b> Park, ohne <b>meinen</b> Bruder', Dat: 'mit <b>dem</b> Bus, bei <b>meinen</b> Eltern', W: 'Wo? an <b>der</b> Wand<br>Wohin? an <b>die</b> Wand', Gen: 'wegen <b>des</b> Regens, während <b>der</b> Fahrt' }[t]]))}
+    <p class="small">Merkhilfen: Akkusativ = <b>DOGFU</b> (durch, ohne, gegen, für, um). Dativ = <b>aus-bei-mit-nach-seit-von-zu</b>.</p>
+    <h3>2. Wechselpräpositionen: Wo? oder Wohin?</h3>
+    ${tab(['', 'Frage', 'Verben', 'Beispiel'], [['Dativ', 'Wo? (Position)', 'stehen, liegen, sitzen, hängen, sein, bleiben', 'Das Buch liegt auf <b>dem</b> Tisch.'], ['Akkusativ', 'Wohin? (Ziel)', 'stellen, legen, setzen, hängen, gehen, fahren', 'Ich lege das Buch auf <b>den</b> Tisch.']])}
+    <p class="small">Bewegung allein reicht nicht: „Er läuft <b>im</b> Park“ (er ist schon dort → Wo?) ↔ „Er läuft <b>in den</b> Park“ (Ziel → Wohin?).</p>
+    <h3>3. Temporal: Zeit</h3>
+    ${tab(null, [
+      ['um', 'Uhrzeit (genau)', 'um 8 Uhr · ungefähr: <b>gegen</b> 8 Uhr'],
+      ['am', 'Tag, Datum, Tageszeit', 'am Montag, am 5. Mai, am Abend · aber: <b>in der</b> Nacht'],
+      ['im', 'Monat, Jahreszeit', 'im Juli, im Winter'],
+      ['—', 'Jahreszahl ohne Präposition', '2020 oder im Jahr 2020 (nicht: <s>in 2020</s>)'],
+      ['seit', 'hat begonnen, dauert noch an', 'Ich wohne seit einem Jahr hier. (Präsens!)'],
+      ['vor', 'Zeitpunkt in der Vergangenheit', 'Vor einem Jahr bin ich umgezogen.'],
+      ['in', 'Zeitpunkt in der Zukunft', 'In einer Woche fahre ich weg.'],
+      ['für', 'geplante Dauer', 'Ich fahre für zwei Wochen weg.'],
+      ['ab / von … an', 'Anfang', 'ab Montag, von diesem Tag an'],
+      ['bis', 'Ende', 'bis Freitag · mit Artikel: bis <b>zum</b> Wochenende'],
+      ['während, innerhalb', 'Zeitraum (+ Genitiv)', 'während des Unterrichts, innerhalb eines Monats']])}
+    <h3>4. Lokal: Wo? – Wohin? – Woher?</h3>
+    ${tab(['', 'Wo? (Dativ)', 'Wohin?', 'Woher? (Dativ)'], [
+      ['Stadt, Land', 'in Berlin', '<b>nach</b> Berlin', 'aus Berlin'],
+      ['Land mit Artikel', 'in der Schweiz', '<b>in die</b> Schweiz', 'aus der Schweiz'],
+      ['Person', 'beim Arzt', '<b>zum</b> Arzt', 'vom Arzt'],
+      ['Gebäude, Raum', 'im Kino', '<b>ins</b> Kino', 'aus dem Kino'],
+      ['Wasser, Rand', 'am Meer', '<b>ans</b> Meer', 'vom Meer'],
+      ['Insel', 'auf Mallorca', '<b>nach</b> Mallorca', 'von Mallorca'],
+      ['Zuhause', 'zu Hause', '<b>nach</b> Hause', 'von zu Hause']])}
+    <h3>5. Weitere Bedeutungen</h3>
+    ${tab(null, [
+      ['Grund (kausal)', 'wegen, aufgrund, infolge, dank, aus, vor', '<b>aus</b> Liebe (bewusst) ↔ <b>vor</b> Angst (Reaktion) · <b>dank</b> nur positiv'],
+      ['Gegengrund (konzessiv)', 'trotz, ungeachtet', 'trotz des Regens = obwohl es regnet'],
+      ['Art, Mittel (modal)', 'mit, ohne, durch, per, mithilfe, mittels, anhand', 'mit dem Zug, per E-Mail, <b>auf</b> Deutsch, <b>zu</b> Fuß'],
+      ['Zweck (final)', 'für, zu, zwecks, zugunsten', 'ein Geschenk für dich, zum Schneiden'],
+      ['Ersatz, Ausnahme', 'statt, anstelle, außer, entgegen', 'statt eines Autos, außer meinem Bruder'],
+      ['Quelle', 'laut, gemäß, nach, zufolge', 'laut dem Bericht = dem Bericht zufolge'],
+      ['Thema, Haltung', 'über, für, gegen, bezüglich, hinsichtlich', 'bezüglich Ihrer Anfrage']])}
+    <h3>6. Verschmelzungen</h3>
+    <p>in dem = <b>im</b> · in das = <b>ins</b> · an dem = <b>am</b> · an das = <b>ans</b> · bei dem = <b>beim</b> · von dem = <b>vom</b> · zu dem = <b>zum</b> · zu der = <b>zur</b></p>
+    <p class="small">Nicht verschmelzen, wenn man das Nomen betont: „Genau <b>an dem</b> Tag war ich krank.“</p>
+    <h3>7. Stellung</h3>
+    <ul class="small"><li><b>Hinter dem Nomen:</b> meiner Meinung <b>nach</b>, einer Studie <b>zufolge</b>, der Einfachheit <b>halber</b>, dir <b>zuliebe</b>, den Fluss <b>entlang</b>.</li>
+      <li><b>Zweiteilig:</b> <b>von</b> Montag <b>bis</b> Freitag, <b>um</b> den See <b>herum</b>, <b>an</b> der Schule <b>vorbei</b>, <b>um</b> des Friedens <b>willen</b>.</li></ul>
+    <h3>8. da- und wo-</h3>
+    <p>Bei <b>Sachen</b>: wo(r)- / da(r)- + Präposition: <b>Womit</b> fährst du? – Mit dem Bus. Ich fahre immer <b>damit</b>. Bei <b>Personen</b>: Präposition + Pronomen: <b>Mit wem</b> fährst du? – <b>Mit ihm</b>. Nicht möglich mit ohne, außer, seit und Genitiv-Präpositionen.</p>
+    <h3>9. Feste Verbindungen</h3>
+    <p>Nach Verben, Adjektiven und Nomen ist die Präposition fest: <i>warten auf, stolz auf, Angst vor</i>. Hier hilft Wo?/Wohin? nicht – immer mit Kasus lernen. Verben übst du unter „🔗 Verben mit Präpositionen“.</p>
+    <p class="small muted">Keine Präpositionen: <b>als</b> und <b>wie</b>. Danach steht derselbe Kasus wie beim Vergleichswort: Er ist größer als <b>ich</b>.</p>
+    <div class="actions"><button class="btn primary" id="lrn">🆕 Präpositionen lernen</button><button class="btn" id="rk">🔗 Verben mit Präpositionen</button><button class="btn" id="b">← Zurück</button></div></section>`);
+  $('#b').onclick = prepMenu; $('#rk').onclick = rekMenu;
+  $('#lrn').onclick = () => learnSession('Präpositionen', praepNew, praepLearn);
+}
+function praepList() {
+  view(`<section class="card"><h2>📖 Präpositionen nach Kategorien</h2>
+    <div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
+    <div id="cnt" class="muted small"></div><div id="pl"></div><button class="btn" id="b">← Zurück</button></section>`);
+  const draw = () => {
+    const q = norm($('#q').value).trim(), pool = new Set(praepPool()); let n = 0;
+    $('#pl').innerHTML = PRAEP().groups.map(g => {
+      const its = g.items.filter(p => pool.has(p) && (!q || norm(p.prep + ' ' + p.en + ' ' + p.exPlain).includes(q)));
+      n += its.length; if (!its.length) return '';
+      return `<h3>${esc(g.name)}</h3><p class="muted small">${esc(g.ex)}</p>` + its.map(p => `<div class="card inner">${praepInfo(p)}</div>`).join('');
+    }).join('');
+    $('#cnt').textContent = `${n} Verwendungen (nach deiner Auswahl im Menü)`;
+  };
+  $('#q').oninput = draw; $('#b').onclick = prepMenu; draw();
 }
 
 // ================= Verb + preposition (Rektion) =================
@@ -2027,6 +2203,7 @@ function qBuilders() {
   ANT().items.forEach(p => byKey[p.id] = () => antQ(p, 'mixed'));
   FAM().verbs.forEach(v => byKey[v.id] = () => famQ(v, 'mixed'));
   G.PREPS.forEach(p => byKey[p.id] = () => prepQ(p, 'mixed'));
+  PRAEP().items.forEach(p => byKey[p.id] = () => praepQ(p, 'mixed'));
   G.REKTION.forEach(r => byKey[r.id] = () => rekQ(r, 'mixed'));
   G.CONJ.forEach(c => byKey[c.id] = () => cjQ(c, 'mixed'));
   G.ALLVERBS.forEach(v => Object.keys(G.TENSES).forEach(t => byKey[v.id + ':' + t] = () => conjQ(v, t, 'mixed')));
@@ -2324,7 +2501,7 @@ function backupView() {
 
 // ================= Tagesplan =================
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|r:|c:|k:)/;
+const DUE_RX = /^(v:|it:|id:|sy:|wp:|vs:|gs:|vf:|p:|pr:|r:|c:|k:)/;
 function streakDays() {
   let n = 0; const d = new Date();
   if (!(H[todayKey()] && H[todayKey()].q)) d.setDate(d.getDate() - 1); // today not practised yet: the streak isn't broken until tomorrow
@@ -2837,7 +3014,7 @@ function coverageRows() {
     ...['n', 'v', 'adj', 'adv'].map(pos => ({ id: 'w:' + pos, label: { n: 'Nomen', v: 'Verben', adj: 'Adjektive', adv: 'Adverbien' }[pos], vocab: pos,
       items: G.VOCAB.filter(x => x.pos === pos), seen: vs, known: vk })),
     { id: 'conj', label: 'Konjugation', hint: 'sicher = mind. 3 Zeitformen sicher', items: G.VERBS, seen: v => verbKeys(v).length > 0, known: v => verbKeys(v).filter(isKnown).length >= 3, go: 'conj' },
-    { id: 'prep', label: 'Präpositionen', items: G.PREPS, seen: vs, known: vk, go: 'prep' },
+    { id: 'prep', label: 'Präpositionen', items: G.PREPS.concat(PRAEP().items), seen: vs, known: vk, go: 'prep' },
     { id: 'rek', label: 'Verben + Präp.', items: G.REKTION, seen: vs, known: vk, go: 'rek' },
     { id: 'cj', label: 'Konjunktionen', items: G.CONJ, seen: vs, known: vk, go: 'cj' },
     { id: 'idiom', label: 'Redewendungen', items: IDIOMS(), seen: vs, known: vk, go: 'idiom' },

@@ -22,6 +22,7 @@ const inLv = x => S.levels.includes(x.level);
 // Merkliste (priority list of words to memorise)
 const FAV = new Set(store.get('fav', []));
 const saveFav = () => store.set('fav', [...FAV]);
+G.addSectorVerbs(window.IT.vocab);
 const ALLV = () => G.VOCAB.concat(window.IT.vocab);
 const favItems = () => ALLV().filter(x => FAV.has(x.id));
 function setFav(id, on) {
@@ -184,7 +185,7 @@ const MODULES = [
   { id: 'ai', icon: '🤖', t: 'KI-Tutor', d: 'Frei schreiben oder sprechen → Korrektur mit Erklärung (Internet + eigener API-Schlüssel)' },
   { id: 'review', icon: '♻️', t: 'Fehler wiederholen', d: 'Deine schwierigsten Wörter und Formen' },
   { id: 'words', icon: '🔎', t: 'Wortliste', d: 'Alle Wörter mit Audio durchsuchen' },
-  { id: 'table', icon: '📋', t: 'Verbtabellen', d: 'Komplette Konjugationstabellen zum Anhören' },
+  { id: 'table', icon: '📋', t: 'Verben: Liste & Tabellen', d: 'Alle Verben mit Präteritum, Perfekt und Englisch, nach Kategorie filtern – plus Konjugationstabellen' },
   { id: 'stats', icon: '📈', t: 'Fortschritt & Niveau-Check', d: 'Wie viel % pro Wortart und Niveau sitzt – wie nah bist du an A1, A2, B1 … C2?' },
   { id: 'backup', icon: '💾', t: 'Sicherung', d: 'Fortschritt sichern und auf ein anderes Gerät übertragen' },
 ];
@@ -255,7 +256,7 @@ function fillVoices(sel) {
 function go(m) {
   if (CO[m]) return coMenu(m);
   ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
-     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbTables, stats: stats })[m]();
+     write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbList, stats: stats })[m]();
 }
 function menu(title, intro, opts, extraHtml = '') {
   view(`<section class="card"><h2>${title}</h2><p class="muted">${intro} <span class="lvbadge">${S.levels.join(' + ')}</span></p>${extraHtml}
@@ -1812,10 +1813,72 @@ document.addEventListener('click', e => {
   const note = prompt('Was ist falsch? (z.B. „Partizip heißt …“)', ''); if (note === null) return;
   addReport({ where: 'Verbtabelle', key: v.id, task: v.inf, text: `${G.conjugate(v, 'praes').forms[2]} · ${G.conjugate(v, 'praet').forms[2]} · ${G.conjugate(v, 'perf').forms[2]}`, note });
 });
-function verbTables() {
+// All verbs in one list: infinitive, Präteritum, Perfekt, English; filter by category, type and level
+let _vl = null;
+function VLIST() {
+  if (_vl) return _vl;
+  const cats = [], of = {}; let c = null;
+  for (const l of window.VERB_CATS_RAW.split('\n').map(x => x.trim()).filter(Boolean)) {
+    if (l[0] === '#') { const [k, n] = l.slice(1).split('|'); c = { k: k.trim(), n: n.trim() }; cats.push(c); } else l.split(/\s+/).forEach(w => (of[w] = of[w] || new Set()).add(c.k));
+  }
+  const rows = G.ALLVERBS.map(v => {
+    const pr = G.conjugate(v, 'praes').forms, pt = G.conjugate(v, 'praet').forms, bare = v.inf.replace(/^sich /, ''), stem = v.base.replace(/e?n$/, '');
+    const modal = /^(können|müssen|dürfen|sollen|wollen|mögen)$/.test(v.inf);
+    // regular: the stem stays the same and the endings are -te / -t
+    const weak = !v.special && /t$/.test(v.part) && v.part.includes(stem) && pt[2].startsWith(stem) && /te( |$)/.test(pt[2]);
+    return { v, inf: v.inf, er: pr[2], praet: pt[2], pl: pt[5], perf: G.conjugate(v, 'perf').forms[2], part: v.part, en: v.en, level: v.level, cats: [...(of[bare] || [])],
+      t: { reg: weak, irr: !weak, sep: !!v.prefix, refl: v.refl, sein: v.aux === 'sein', modal } };
+  });
+  const voc = {}; G.VOCAB.forEach(x => { if (x.pos === 'v') voc[x.word] = x; });
+  window.VERB_PHRASES_RAW.split('\n').map(x => x.trim()).filter(Boolean).forEach(l => { const [inf, praet, pl, perf, cat] = l.split('|'), x = voc[inf]; if (x) rows.push({ inf, praet, pl, perf, en: x.en, level: x.level, cats: [cat], t: { phr: true, refl: /^sich /.test(inf), sein: /^ist /.test(perf) } }); });
+  rows.forEach(x => x.key = norm([x.inf, x.praet, x.pl, x.perf, x.er || '', x.en].join(' ')));
+  const sk = x => x.inf.replace(/^sich (nicht )?/, ''); rows.sort((a, b) => sk(a).localeCompare(sk(b), 'de') || a.inf.length - b.inf.length);
+  _vl = { cats, rows };
+  return _vl;
+}
+const VTYPES = [['', 'Alle Arten'], ['reg', 'regelmäßig (machte, gemacht)'], ['irr', 'unregelmäßig (ging, gegangen)'], ['sep', 'trennbar (rief an)'], ['refl', 'reflexiv (sich …)'], ['sein', 'Perfekt mit „sein“'], ['modal', 'Modalverben'], ['phr', 'mehrere Wörter / mit Präposition']];
+const VF = { cat: '', type: '', lv: '', q: '' }; // filters stay while the app is open
+const verbTabs = on => `<div class="chips"><button class="chip ${on === 'l' ? 'on' : ''}" id="vtL">📃 Alle Verben (Liste)</button><button class="chip ${on === 't' ? 'on' : ''}" id="vtT">📋 Konjugationstabellen</button></div>`;
+const bindVerbTabs = () => { $('#vtL').onclick = verbList; $('#vtT').onclick = () => verbTables(); };
+function verbList() {
+  const L = VLIST(), o = (v, t, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+  const count = {}; L.rows.forEach(x => x.cats.forEach(c => count[c] = (count[c] || 0) + 1));
+  view(`<section class="card"><h2>📋 Verben: Liste & Tabellen</h2>${verbTabs('l')}
+    <p class="muted">Alle ${L.rows.length} Verben der App mit Präteritum, Perfekt und Bedeutung. Auf ein Verb klicken = komplette Konjugation.</p>
+    <div class="set"><input id="vq" placeholder="Suchen (deutsch oder englisch) …" value="${esc(VF.q)}">
+      <select id="vc" aria-label="Kategorie">${o('', 'Alle Kategorien', VF.cat)}${L.cats.map(c => o(c.k, `${c.n} (${count[c.k] || 0})`, VF.cat)).join('')}</select>
+      <select id="vy" aria-label="Art">${VTYPES.map(([v, t]) => o(v, t, VF.type)).join('')}</select>
+      <select id="vv" aria-label="Niveau">${o('', 'Alle Niveaus', VF.lv)}${o('mine', `Meine Niveaus (${S.levels.join('+')})`, VF.lv)}${G.LEVELS.map(l => o(l, l, VF.lv)).join('')}</select></div>
+    <div class="set"><b id="vn"></b><button class="btn" id="vp">✍️ Diese Verben üben</button><button class="btn ghost" id="vr">Filter zurücksetzen</button>
+      <label class="ck" style="width:auto"><input type="checkbox" id="vh"> Formen verdecken (zum Abfragen, Klick = zeigen)</label></div>
+    <div class="vlw"><table class="wl vl"><thead><tr><th>Infinitiv</th><th>Präteritum</th><th>Perfekt</th><th>English</th><th>Kategorie</th></tr></thead><tbody id="vb"></tbody></table></div></section>`);
+  bindVerbTabs();
+  const name = {}; L.cats.forEach(c => name[c.k] = c.n);
+  let rows = [];
+  const draw = () => {
+    const q = norm(VF.q);
+    rows = L.rows.filter(x => (!VF.cat || x.cats.includes(VF.cat)) && (!VF.type || x.t[VF.type]) && (!VF.lv || (VF.lv === 'mine' ? inLv(x) : x.level === VF.lv)) && (!q || x.key.includes(q)));
+    $('#vn').textContent = rows.length + (rows.length === 1 ? ' Verb' : ' Verben'); $('#vp').disabled = !rows.some(x => x.v);
+    const cl = $('#vh').checked ? ' hid' : '';
+    $('#vb').innerHTML = rows.map(x => `<tr><td>${x.v ? `<a href="#" class="vlk" data-v="${esc(x.inf)}"><b>${esc(x.inf)}</b></a>` : `<b>${esc(x.inf)}</b>`} ${spk([x.inf, x.praet, x.perf].join(', ').replace(/…/g, ''))} <span class="lvbadge">${x.level}</span>${x.er ? `<div class="muted small">er/sie ${esc(x.er)}</div>` : ''}</td>
+      <td><span class="vf${cl}">${esc(x.praet)}</span><div class="muted small"><span class="vf${cl}">sie ${esc(x.pl)}</span></div></td><td><span class="vf${cl}">${x.part ? esc(x.perf).replace(esc(x.part), `<b>${esc(x.part)}</b>`) : esc(x.perf)}</span></td>
+      <td>${esc(x.en)}</td><td class="small muted">${x.cats.map(c => `<button class="vcb" data-c="${c}">${name[c]}</button>`).join('')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Keine Verben gefunden – ändere die Filter.</td></tr>';
+  };
+  $('#vb').onclick = e => {
+    const a = e.target.closest('.vlk'), c = e.target.closest('.vcb');
+    if (a) { e.preventDefault(); verbTables(a.dataset.v); } else if (c) { VF.cat = $('#vc').value = c.dataset.c; draw(); }
+  };
+  let tm = 0; $('#vq').oninput = e => { VF.q = e.target.value; clearTimeout(tm); tm = setTimeout(() => { if ($('#vb')) draw(); }, 150); };
+  [['#vc', 'cat'], ['#vy', 'type'], ['#vv', 'lv']].forEach(([s, k]) => $(s).onchange = e => { VF[k] = e.target.value; draw(); });
+  $('#vh').onchange = draw;
+  $('#vr').onclick = () => { Object.assign(VF, { cat: '', type: '', lv: '', q: '' }); verbList(); };
+  $('#vp').onclick = () => { const vs = rows.filter(x => x.v).map(x => x.v), f = () => run('Präteritum & Perfekt', pickN(vs, S.len).map(v => conjQ(v, rnd(['praet', 'perf']), 'type')), f); f(); };
+  draw();
+}
+function verbTables(open) {
   const verbs = G.VERBS.filter(inLv).sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
   const all = G.ALLVERBS.slice().sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
-  view(`<section class="card"><h2>📋 Verbtabellen</h2><p class="muted">Wähle ein Verb – jede Form kannst du anhören. Die Suche findet alle ${all.length} Verben (A1–C2), die Knöpfe zeigen die Kernverben deiner Niveaus. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
+  view(`<section class="card"><h2>📋 Verben: Liste & Tabellen</h2>${verbTabs('t')}<p class="muted">Wähle ein Verb – jede Form kannst du anhören. Die Suche findet alle ${all.length} Verben (A1–C2), die Knöpfe zeigen die Kernverben deiner Niveaus. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
     <input id="vs" placeholder="Verb suchen (alle Verben) …" list="vl"><datalist id="vl">${all.map(v => `<option value="${esc(v.inf)}">`).join('')}</datalist>
     <div class="chips small" id="vchips">${verbs.map(v => `<button class="chip" data-v="${esc(v.inf)}">${esc(v.inf)}</button>`).join('')}</div><div id="vt"></div></section>`);
   const showV = inf => {
@@ -1827,6 +1890,8 @@ function verbTables() {
   };
   $('#vs').onchange = e => showV(e.target.value);
   $$('#vchips .chip').forEach(b => b.onclick = () => showV(b.dataset.v));
+  bindVerbTabs();
+  if (open) { $('#vs').value = open; showV(open); }
 }
 
 // ================= Adjective endings =================

@@ -248,3 +248,8 @@ table.gt { border-collapse: collapse; margin: 8px 0 12px; width: 100%; font-size
 .tnotes { display: grid; gap: 8px 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-bottom: 10px; }
 .tnotes label { display: flex; flex-direction: column; font-size: 14px; } .tn.right { border-color: var(--good); background: var(--good-bg); } .tn.wrong { border-color: var(--bad); background: var(--bad-bg); }
 @media (max-width: 560px) { .telbar { position: static; } }
+
+/* Verb list */
+.vlw { overflow-x: auto; } .vl th { text-align: left; padding: 8px 6px; border-bottom: 2px solid var(--line); font-size: 14px; } .vl td { min-width: 110px; }
+.vlk { color: var(--accent); text-decoration: none; } .vlk:hover { text-decoration: underline; }
+.vcb { display: block; border: 0; background: none; padding: 0; text-align: left; color: var(--muted); cursor: pointer; font-size: 12.5px; } .vcb:hover { color: var(--accent); }

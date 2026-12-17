@@ -97,6 +97,7 @@ for (const s of window.VERBS_SPECIAL) VERBS.push(Object.assign({ base: s.inf, pr
 // The trainer verbs above are checked by hand. All other vocabulary verbs get their forms from rules:
 // separable/inseparable prefixes, -ieren, strong cores (trainer verbs + STRONG_RAW), haben/sein lists.
 const VERBS_AUTO = [];
+let addVerbs;
 (function buildAutoVerbs() {
   const STRONG = {};
   for (const v of VERBS) if (!v.prefix && !v.refl) STRONG[v.base] = v;
@@ -108,18 +109,19 @@ const VERBS_AUTO = [];
   const SEP = ('auseinander überein entgegen gegenüber hinterher dahinter aufrecht zuwider zugute zurück zusammen voraus vorbei voran vorüber bevor herab heran herauf heraus herbei ' +
     'herein herüber herum herunter hervor hinab hinauf hinaus hinein hinüber hinunter hinzu empor einher anheim dahin vorweg weiter fest fort frei heim her hin los mit ' +
     'nach statt teil vor weg zu ab an auf aus bei ein dar dabei dazu dagegen davon daran kennen kaputt fern bekannt bereit fertig hoch nieder ' +
-    'offen preis stand schwer klar kurz krank wahr sicher still übrig gut lahm nahe weis kund wett wach bloß klein gegen zurecht zuvor entlang abhanden inne irre wieder durch um über unter wider hinter voll').split(' ')
+    'offen preis stand schwer klar kurz krank wahr sicher still übrig gut lahm nahe weis kund wett wach bloß klein gegen zurecht zuvor entlang abhanden inne irre weh wieder durch um über unter wider hinter voll').split(' ')
     .sort((a, b) => b.length - a.length);
   const INSEP = ['miss', 'emp', 'ent', 'zer', 'ver', 'be', 'ge', 'er'];
   // prefixes that can be either: default inseparable, unless listed as separable (and vice versa)
   const AMBIG_INSEP = new Set(['über', 'unter', 'wider', 'hinter', 'voll']);
   const AMBIG_SEP = new Set(['um', 'durch', 'wieder']);
   const words = s => new Set(s.split(/\s+/).filter(Boolean));
-  const FORCE_SEP = words('übereinstimmen übereinkommen untergehen unterbringen unterkommen untertauchen unterordnen widerspiegeln übergehen überkochen überlaufen vollmachen volltanken übersiedeln');
+  const FORCE_SEP = words('übereinstimmen übereinkommen untergehen unterbringen unterkommen untertauchen unterordnen widerspiegeln überkochen überlaufen vollmachen volltanken übersiedeln');
   const FORCE_INSEP = words('umgarnen umschmeicheln umhüllen umsorgen umklammern umringen umreißen umwerben umgeben umarmen umfassen umkreisen umzingeln umranden umschreiben umrunden durchsuchen durchschauen durchdringen durchqueren durchkreuzen durchleuchten wiederholen');
-  const NOT_PREFIXED = words('wetteifern bevorzugen bevormunden offenbaren beten betteln bessern bellen beben beugen erben ernten entern geizen gerben antworten danken dauern hindern herrschen angeln ankern einigen festigen zucken zuckern ahnen');
+  const NOT_PREFIXED = words('wetteifern bevorzugen bevormunden offenbaren beten betteln bessern bellen beben beugen erben ernten entern geizen gerben antworten danken dauern hindern herrschen angeln ankern einigen festigen zucken zuckern ahnen beuten geifern geißeln weissagen');
+  const isIer = w => /ieren$/.test(w) && !/^(st|z|schm|g)ieren$/.test(w); // stieren, zieren: gestiert, geziert
   const REGULAR = words('verhängen bereiten begleiten beschaffen verschaffen anschaffen abschaffen aufhängen anhängen umhängen aushängen verwenden anwenden versenden bewegen erschrecken');
-  const NOGE = words('obsiegen frohlocken offenbaren bevorzugen bevormunden');
+  const NOGE = words('zweckentfremden obsiegen frohlocken offenbaren bevorzugen bevormunden');
   const SEIN = words(`reisen wandern landen folgen begegnen passieren scheitern klettern stolpern explodieren emigrieren immigrieren auswandern einwandern aufwachen erwachen
     verreisen abreisen anreisen einreisen ausreisen zurückkehren umkehren heimkehren eilen joggen rasen segeln rudern radeln gelangen erfolgen erscheinen verunglücken
     erkranken ertrinken ersticken erröten erblinden ergrauen verarmen verblühen verwelken verhungern verdursten abstürzen stürzen einstürzen umkippen ausrutschen rutschen
@@ -129,7 +131,8 @@ const VERBS_AUTO = [];
     geraten verschwinden schwinden altern verrotten verdampfen verdunsten auftauen schrumpfen ansteigen entfallen entgleiten unterlaufen
     versiegen verebben verrohen versanden verpuffen verkümmern verwahrlosen veralten verjähren erstarren erschlaffen erlahmen abebben abflauen absacken
     aufblühen anschwellen ausufern kollabieren eskalieren abdriften versumpfen aufkeimen abstumpfen umschwenken straucheln flüchten abblitzen einkehren
-    bummeln tingeln ermatten dahinsiechen dahinschwinden anheimfallen entrinnen gerinnen einhergehen`);
+    bummeln tingeln ermatten dahinsiechen dahinschwinden anheimfallen entrinnen gerinnen einhergehen abschweifen erblassen durchsickern abklingen ausarten verstauben`);
+  const SEIN_ONLY = words('stoßen pendeln reifen'); // sein, but not for anstoßen, einpendeln …
   const HABEN = words('antreten befolgen verfolgen abtreten');
   const INTRANS = words(`arbeiten warten schlafen lachen weinen leben wohnen helfen danken gehören gefallen gratulieren antworten zweifeln verzichten teilnehmen zuhören
     zustimmen widersprechen vertrauen schaden nützen dienen drohen fehlen passen schmecken gehorchen klingen scheinen regnen schneien lügen lauten dauern gelten bestehen
@@ -142,7 +145,7 @@ const VERBS_AUTO = [];
   const verbish = r => /(en|ern|eln|n)$/.test(r) && /[aeiouäöüy]/.test(r.replace(/e?n$/, ''));
   const known = new Set([...Object.keys(STRONG), ...VERBS.map(v => v.base),
     ...VOCAB.filter(x => x.pos === 'v').map(x => x.word.replace(/^sich /, '').split(' ')[0])]);
-  ['üben', 'tun', 'sein', 'haben', 'werden', 'probieren', 'stellen', 'legen', 'setzen', 'führen', 'zeichnen', 'streben', 'muten', 'teilen', 'bereiten', 'checken'].forEach(x => known.add(x));
+  ['üben', 'tun', 'sein', 'haben', 'werden', 'probieren', 'stellen', 'legen', 'setzen', 'führen', 'zeichnen', 'streben', 'muten', 'teilen', 'bereiten', 'checken', 'kristallisieren', 'oktroyieren', 'polieren', 'staffieren', 'tarieren'].forEach(x => known.add(x));
   const okRest = r => r.length >= 3 && verbish(r) && (known.has(r) || (r.length >= 5 && onsetOk(r) && !/ieren$/.test(r)) ||
     INSEP.some(p => r.startsWith(p) && known.has(r.slice(p.length))));
   function insepSplit(w) {
@@ -166,7 +169,7 @@ const VERBS_AUTO = [];
   const weakPart = (st, ge) => (ge ? 'ge' : '') + st + (needsE(st) ? 'et' : 't');
   // conjugation data for a word without separable prefix
   function core(w, reg) {
-    if (reg) { const ins = insepSplit(w); return { base: w, du: '', er: '', prat: '', part: weakPart(stemOf(w), !ins && !/ieren$/.test(w)), aux: 'haben', insep: !!ins }; }
+    if (reg) { const ins = insepSplit(w); return { base: w, du: '', er: '', prat: '', part: weakPart(stemOf(w), !ins && !isIer(w)), aux: 'haben', insep: !!ins }; }
     if (STRONG[w] && !REGULAR.has(w)) { const s = STRONG[w]; return { base: w, du: s.du, er: s.er, prat: s.prat, part: s.part, aux: s.aux, k2syn: s.k2syn, pres: s.pres, k2: s.k2, k1: s.k1, imp: s.imp, special: s.special, impOverride: s.impOverride, strong: true }; }
     const ins = insepSplit(w);
     if (ins && !REGULAR.has(w)) {
@@ -174,16 +177,18 @@ const VERBS_AUTO = [];
       if (s && !s.special && !REGULAR.has(c)) return { base: w, du: s.du ? p + s.du : '', er: s.er ? p + s.er : '', prat: Array.isArray(s.prat) ? null : s.prat ? p + s.prat : '',
         part: p + s.part.replace(/^ge/, ''), aux: 'haben', k2syn: s.k2syn, impOverride: s.impOverride ? p + s.impOverride : null, strong: true, insep: true };
     }
-    const st = stemOf(w), noGe = !!ins || /ieren$/.test(w) || NOGE.has(w);
+    const st = stemOf(w), noGe = !!ins || isIer(w) || NOGE.has(w);
     return { base: w, du: '', er: '', prat: '', part: weakPart(st, !noGe), aux: 'haben', insep: !!ins };
   }
   function auxOf(w, rest, c) {
     if (HABEN.has(w)) return 'haben';
-    if (SEIN.has(w) || (rest !== w && SEIN.has(rest))) return 'sein';
+    if (SEIN.has(w) || SEIN_ONLY.has(w) || (rest !== w && SEIN.has(rest))) return 'sein';
     if (c.insep) return 'haben';
     return c.aux || 'haben';
   }
-  for (const it of VOCAB) {
+  // verbs that only occur in the verb + preposition list
+  const MORE = [['gereichen', 'to redound to, to bring (honour)'], ['fußen', 'to be based on'], ['trachten', 'to strive, to seek']].map(([word, en]) => ({ pos: 'v', word, en, level: 'C2' }));
+  addVerbs = (list, out) => { for (const it of list) {
     if (it.pos !== 'v') continue;
     let w = it.word.trim(), refl = false;
     const toks = w.split(/\s+/);
@@ -213,10 +218,13 @@ const VERBS_AUTO = [];
     });
     delete v.strong; delete v.insep;
     if (!v.prat) delete v.prat;
-    VERBS_AUTO.push(v);
-  }
+    out.forEach(o => o.push(v));
+  } };
+  addVerbs(VOCAB.concat(MORE), [VERBS_AUTO]);
 })();
 const ALLVERBS = VERBS.concat(VERBS_AUTO);
+// verbs of the job sectors (loaded after this file) get tables too; they have no CEFR level, B2 fits best
+const addSectorVerbs = words => addVerbs(words.filter(x => x.pos === 'v' && !ALLVERBS.some(v => v.inf === 'sich ' + x.word)).map(x => ({ pos: 'v', word: x.word, en: x.en, level: 'B2' })), [VERBS_AUTO, ALLVERBS]);
 
 function presentForms(v) {
   if (v.pres) return v.pres.slice();
@@ -438,6 +446,6 @@ function makeNumberTask(kind) {
   }
 }
 
-window.G = { LEVELS, POS_NAMES, ART, VOCAB, THEMES, VERBS, VERBS_AUTO, ALLVERBS, PERSONS, TENSES, PREPS, REKTION, CONJ,
+window.G = { LEVELS, POS_NAMES, ART, VOCAB, THEMES, VERBS, VERBS_AUTO, ALLVERBS, addSectorVerbs, PERSONS, TENSES, PREPS, REKTION, CONJ,
   conjugate, tensesFor, personLabel, speakForm, makeDecl, numWords, ordinal, makeNumberTask, CASES, END };
 })();

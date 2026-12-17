@@ -143,7 +143,52 @@ function wordDiff(target, input) {
 
 // ================= Views =================
 const app = () => $('#app');
-function view(html) { A.stop(); app().innerHTML = html; window.scrollTo(0, 0); }
+// Every page is drawn by view(). It keeps the pages on the way here, so "← Zurück" (top bar) and the back button of the
+// browser or phone lead one level up. Pages are told apart by data-page or their heading; a quiz counts as one page.
+const NAV = { stack: [], cur: null, re: null, h: 0, wait: false };
+function pageKey(html) {
+  if (/class="card quiz"/.test(html)) return 'quiz';
+  const m = html.match(/data-page="([^"]+)"/); if (m) return m[1];
+  const h = html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/); return (h ? h[1] : html.slice(0, 200)).replace(/<[^>]*>/g, '').replace(/\(?\d+\)?/g, '').trim();
+}
+// Keep the browser history as deep as the page stack. history.go() works with a delay, so wait for it before the next step.
+function navSync() {
+  if (NAV.wait) return;
+  try {
+    while (NAV.h < NAV.stack.length) history.pushState({ n: ++NAV.h }, '');
+    if (NAV.h > NAV.stack.length) { NAV.wait = true; history.go(NAV.stack.length - NAV.h); }
+  } catch (e) { /* history not available */ }
+}
+function view(html) {
+  A.stop();
+  const key = pageKey(html), cur = NAV.cur, box = app(), at = NAV.stack.findIndex(p => p.key === key);
+  if (cur && at >= 0) { // back to a page further up
+    NAV.cur = { key, re: NAV.stack[at].re }; NAV.stack.length = at;
+  } else if (!cur || cur.key !== key) {
+    // a finished quiz or an exam is not a place to go back to
+    const over = cur && (box.querySelector('.exam') || (cur.key === 'quiz' && (!box.querySelector('.quiz') || (box.querySelector('.qhead') && SES && SES.i >= SES.qs.length))));
+    if (cur && !over) { const nodes = document.createDocumentFragment(), y = window.scrollY; nodes.append(...box.childNodes); NAV.stack.push(Object.assign(cur, { nodes, y })); }
+    NAV.cur = { key, re: NAV.re };
+  }
+  box.innerHTML = html; window.scrollTo(0, 0); navButton(); navSync();
+}
+function navButton() { const b = $('#backBtn'); if (b) b.hidden = !NAV.stack.length; }
+function navTo(n) { // show page n of the stack again
+  const p = NAV.stack[n]; if (!p) return;
+  A.stop(); closeOverlay(); NAV.stack.length = n; NAV.cur = { key: p.key, re: p.re };
+  const box = app(); box.replaceChildren(p.nodes);
+  if (p.re && (p.key === 'home' || box.querySelector('.opts'))) p.re(); // menus are drawn again: their counts may have changed
+  else [...box.children].forEach(x => x.dispatchEvent(new Event('restored')));
+  window.scrollTo(0, p.y); navButton();
+}
+const mayLeave = () => !$('#tm') || confirm('Test abbrechen? Das Ergebnis wird nicht gespeichert.'); // #tm = timer of a running exam
+function goBack() { const n = NAV.stack.length - 1; if (n >= 0 && mayLeave()) { navTo(n); navSync(); } }
+window.addEventListener('popstate', e => {
+  const own = NAV.wait; NAV.wait = false; // own = our history.go(), not the user
+  NAV.h = (e.state && e.state.n) || 0;
+  if (!own && NAV.h < NAV.stack.length && mayLeave()) navTo(NAV.h);
+  navSync();
+});
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 const umlautBar = `<div class="uml">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(c => `<button type="button" class="ukey" data-c="${c}">${c}</button>`).join('')}</div>`;
 document.addEventListener('mousedown', e => {
@@ -210,9 +255,10 @@ const topModules = () => { const u = store.get('use', {}), l = MODULES.filter(m 
 
 function home() {
   const top = topModules();
+  NAV.re = home; setTimeout(() => { if (NAV.re === home) NAV.re = null; }, 0);
   setTimeout(() => { const b = document.getElementById('installBtn'); if (b) b.onclick = async () => { const e = window.__installEvt; window.__installEvt = null; e.prompt(); await e.userChoice; home(); }; }, 0);
   view(`
-  <section class="card dsearch"><input id="homeQ" placeholder="📖 Wörterbuch – Wort nachschlagen (deutsch oder englisch) …" autocomplete="off" spellcheck="false"></section>
+  <section class="card dsearch" data-page="home"><input id="homeQ" placeholder="📖 Wörterbuch – Wort nachschlagen (deutsch oder englisch) …" autocomplete="off" spellcheck="false"></section>
   ${todayCard()}
   <section class="card">
     <h2>Niveau wählen</h2>
@@ -276,6 +322,10 @@ function fillVoices(sel) {
 }
 
 function go(m) {
+  NAV.re = () => go(m);
+  try { openModule(m); } finally { NAV.re = null; }
+}
+function openModule(m) {
   if (CO[m]) return coMenu(m);
   ({ ai: aiMenu, place: placementMenu, exam: examMenu, read: readMenu, gram: () => gkMenu(), backup: backupView, dict: () => dictView(''), pairs: pairMenu, int: intMenu, ant: antMenu, syn: synMenu, fam: famMenu, idiom: idiomMenu, it: itMenu, fav: favMenu, vocab: vocabMenu, listen: listenMenu, conj: conjMenu, decl: declMenu, prep: prepMenu, rek: rekMenu, cj: cjMenu,
      write: writeMenu, review: reviewStart, words: wordList, tel: telMenu, table: verbList, irr: irrMenu, stats: stats })[m]();
@@ -422,7 +472,7 @@ function next() {
 function summary() {
   const done = SES.qs.filter(q => q.done).length, pct = done ? Math.round(SES.ok / done * 100) : 0;
   const wrong = SES.wrong;
-  view(`<section class="card"><h2>${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'} Ergebnis: ${SES.ok} / ${done} (${pct}%)</h2>
+  view(`<section class="card" data-page="quiz"><h2>${pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪'} Ergebnis: ${SES.ok} / ${done} (${pct}%)</h2>
     ${wrong.length ? `<h3>Das solltest du wiederholen:</h3><ul class="rev">${wrong.map(q => `<li>${q.sum || q.head} ${q.sumSay ? spk(q.sumSay) : ''}</li>`).join('')}</ul>` : '<p>Keine Fehler – ausgezeichnet!</p>'}
     <div class="actions">${wrong.length ? '<button class="btn primary" id="redo">Fehler nochmal üben</button>' : ''}${wrong.some(q => /^v:/.test(q.key || '')) ? '<button class="btn" id="favw">⭐ Falsche Wörter zur Merkliste</button>' : ''}${SES.again ? '<button class="btn" id="again">Neue Runde</button>' : ''}<button class="btn ghost" id="home2">Menü</button></div></section>`);
   const w = wrong.map(q => Object.assign({}, q, { done: false }));
@@ -601,7 +651,7 @@ function flashcards(pos, favOnly) {
   const items = favOnly ? shuffle(favItems()) : pickN(vocabPool(pos), S.len);
   let i = 0, ok = 0;
   const show = () => {
-    if (i >= items.length) { view(`<section class="card"><h2>Fertig! ${ok} / ${items.length} gewusst</h2><div class="actions"><button class="btn primary" id="a">Neue Runde</button><button class="btn ghost" id="h">Menü</button></div></section>`); $('#a').onclick = () => flashcards(pos, favOnly); $('#h').onclick = home; return; }
+    if (i >= items.length) { view(`<section class="card" data-page="quiz"><h2>Fertig! ${ok} / ${items.length} gewusst</h2><div class="actions"><button class="btn primary" id="a">Neue Runde</button><button class="btn ghost" id="h">Menü</button></div></section>`); $('#a').onclick = () => flashcards(pos, favOnly); $('#h').onclick = home; return; }
     const it = items[i];
     view(`<section class="card quiz"><div class="qtop"><span>Karteikarten</span><span>${i + 1} / ${items.length}</span></div>
       <div class="flash" id="fc"><div class="big">${star(it.id)} ${sylT(it.de)}</div><div class="sub">${POSLBL[it.pos]} · ${it.level}</div><div class="muted">Klicken zum Umdrehen</div></div>
@@ -657,7 +707,7 @@ function learnTest(items, title) {
 function learnSession(title, getItems, o = {}, items = getItems()) {
   if (!items.length) { toast('Keine Wörter gefunden – wähle andere Niveaus, Wortarten oder übe zuerst ein paar Runden.'); return; }
   let i = 0;
-  const done = () => { view(`<section class="card"><h2>✅ ${items.length} ${items.length === 1 ? 'Wort' : 'Wörter'} gelernt</h2>
+  const done = () => { view(`<section class="card" data-page="quiz"><h2>✅ ${items.length} ${items.length === 1 ? 'Wort' : 'Wörter'} gelernt</h2>
       <p class="muted">Teste jetzt, ob sie sitzen. Danach kommen sie automatisch in die Wiederholung (Tagesplan).</p>
       <table class="wl">${items.map(x => `<tr><td>${star(x.id)} <b>${esc(x.de)}</b> ${spk(x.de)}</td><td>${esc(x.en)}</td></tr>`).join('')}</table>
       <div class="actions"><button class="btn primary" id="lt">🎯 Jetzt testen</button><button class="btn" id="la">🔁 Nochmal durchgehen</button><button class="btn" id="lm">➕ Weitere Wörter lernen</button><button class="btn ghost" id="lh">Menü</button></div></section>`);
@@ -976,7 +1026,7 @@ function famForm(o, v, s) {
 function famBrowse(q = famState.q, pfx = famState.pfx) {
   famState = { q, pfx };
   const F = FAM(), PI = window.PREFIX_INFO || {};
-  view(`<section class="card"><h2>🌳 Verbfamilien</h2>
+  view(`<section class="card" data-page="fam-browse"><h2>🌳 Verbfamilien</h2>
     <div class="set"><input id="fq" placeholder="Verb oder Bedeutung suchen: verstellen, stellen, promise …" value="${esc(q)}" style="flex:1;min-width:220px"><button class="btn ghost" id="fclr">✕</button></div>
     <div class="chips small" id="fpx"><button class="chip ${pfx ? '' : 'on'}" data-p="">alle Präfixe</button>${Object.keys(PI).map(p => `<button class="chip ${pfx === p ? 'on' : ''}" data-p="${p}">${p}-</button>`).join('')}</div>
     <div id="fpinfo"></div>
@@ -1998,7 +2048,7 @@ function verbList() {
     shown += part.length; $('#vmore').hidden = shown >= rows.length; $('#vmore').textContent = `Weitere Verben anzeigen (${rows.length - shown})`;
   };
   $('#vmore').onclick = () => more();
-  if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (!$('#vmore')) io.disconnect(); else if (es.some(e => e.isIntersecting) && !$('#vmore').hidden) more(); }, { rootMargin: '1500px' }); io.observe($('#vmore')); }
+  if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if ($('#vmore') && es.some(e => e.isIntersecting) && !$('#vmore').hidden) more(); }, { rootMargin: '1500px' }); io.observe($('#vmore')); }
   $('#vb').onclick = e => {
     const a = e.target.closest('.vlk'), c = e.target.closest('.vcb');
     if (a) { e.preventDefault(); verbTables(a.dataset.v); } else if (c) { VF.cat = $('#vc').value = c.dataset.c; draw(); }
@@ -2013,7 +2063,7 @@ function verbList() {
 function verbTables(open) {
   const verbs = G.VERBS.filter(inLv).sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
   const all = G.ALLVERBS.slice().sort((a, b) => a.inf.localeCompare(b.inf, 'de'));
-  view(`<section class="card"><h2>📋 Verben: Liste & Tabellen</h2>${verbTabs('t')}<p class="muted">Wähle ein Verb – jede Form kannst du anhören. Die Suche findet alle ${all.length} Verben (A1–C2), die Knöpfe zeigen die Kernverben deiner Niveaus. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
+  view(`<section class="card" data-page="verb-tables"><h2>📋 Verben: Liste & Tabellen</h2>${verbTabs('t')}<p class="muted">Wähle ein Verb – jede Form kannst du anhören. Die Suche findet alle ${all.length} Verben (A1–C2), die Knöpfe zeigen die Kernverben deiner Niveaus. <span class="lvbadge">${S.levels.join(' + ')}</span></p>
     <input id="vs" placeholder="Verb suchen (alle Verben) …" list="vl"><datalist id="vl">${all.map(v => `<option value="${esc(v.inf)}">`).join('')}</datalist>
     <div class="chips small" id="vchips">${verbs.map(v => `<button class="chip" data-v="${esc(v.inf)}">${esc(v.inf)}</button>`).join('')}</div><div id="vt"></div></section>`);
   const showV = inf => {
@@ -2485,7 +2535,7 @@ function coRules(k, fresh) {
   $('#b').onclick = () => coMenu(k); $('#lrn').onclick = () => learnSession(C.title, fresh, coLearn(k));
 }
 function coListView(k) {
-  view(`<section class="card"><h2>📖 ${esc(CO[k].title)}</h2><div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
+  view(`<section class="card" data-page="co-list"><h2>📖 ${esc(CO[k].title)}</h2><div class="set"><input id="q" placeholder="Suchen (deutsch oder englisch) …"></div>
     <div id="cnt" class="muted small"></div><div id="pl"></div><button class="btn" id="b">← Zurück</button></section>`);
   const draw = () => {
     const q = norm($('#q').value), pool = new Set(coPool(k)); let n = 0;
@@ -2527,7 +2577,7 @@ function rekMenu() {
     { t: '📖 Liste', d: 'Alle Verbindungen zum Anhören', f: () => listPage('🔗 Verben mit Präpositionen', G.REKTION.filter(inLv).map(r => [`<b>${esc(r.verb)} ${esc(r.prep)}</b> + ${r.kase}`, r.en, r.plain]), rekMenu) }]);
 }
 function listPage(title, rows, back) {
-  view(`<section class="card"><h2>${title}</h2><table class="wl">${rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="muted">${esc(b)}</td><td>${esc(c)} ${spk(c)}</td></tr>`).join('')}</table><button class="btn" id="b">← Zurück</button></section>`);
+  view(`<section class="card" data-page="list"><h2>${title}</h2><table class="wl">${rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="muted">${esc(b)}</td><td>${esc(c)} ${spk(c)}</td></tr>`).join('')}</table><button class="btn" id="b">← Zurück</button></section>`);
   $('#b').onclick = back;
 }
 
@@ -2711,7 +2761,7 @@ let telStopKey = null; // keyboard handler of the open call
 function telCall(d, list = null) { // list: continuous listening, plays one call after the other
   const vs = telVoices(d), qs = d.qs.map(q => ({ q: q[0], answer: q[1], opts: shuffle(q.slice(1)) })), pos = list ? list.indexOf(d) : -1;
   const sel = (id, v, o) => `<select id="${id}">${o.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-  view(`<section class="card" id="tel"><h2>📞 ${esc(d.title)} <span class="lvbadge">${d.level}</span></h2><p class="muted">${list ? `📻 ${pos + 1} / ${list.length} · ` : ''}${esc(d.cat)} · ${esc(d.sit)}</p>
+  view(`<section class="card" id="tel" data-page="telcall"><h2>📞 ${esc(d.title)} <span class="lvbadge">${d.level}</span></h2><p class="muted">${list ? `📻 ${pos + 1} / ${list.length} · ` : ''}${esc(d.cat)} · ${esc(d.sit)}</p>
     <div class="telbar"><div class="playrow"><button class="btn play" id="tpl">▶ Abspielen</button><button class="btn" id="tprev" title="Satz zurück (←)">⏮</button><button class="btn" id="trep" title="Satz wiederholen (R)">🔁</button><button class="btn" id="tnext" title="Satz vor (→)">⏭</button>${list ? '<button class="btn" id="tskip">Nächstes Gespräch</button>' : ''}</div>
     <div class="set small"><label>Text ${sel('tTxt', TS.text, [['de', 'Deutsch'], ['deen', 'Deutsch + Englisch'], ['live', 'erscheint beim Sprechen'], ['gap', 'mit Lücken'], ['hide', 'verdeckt']])}</label>
       <label>Tempo ${sel('tRate', TS.rate, [[0.6, 'sehr langsam'], [0.75, 'langsam'], [0.9, 'etwas langsamer'], [1, 'normal'], [1.15, 'schnell']])}</label>
@@ -2750,6 +2800,7 @@ function telCall(d, list = null) { // list: continuous listening, plays one call
     const my = tok, go2 = () => { if (my !== tok || !root.isConnected) return; telFx.start(); tm = setTimeout(() => speak(my), 60); };
     ring ? telFx.ring(go2) : go2();
   };
+  root.addEventListener('restored', halt); // coming back: playback was stopped, show ▶ again
   const restart = () => { if (on) play(i); };
   $('#tpl').onclick = () => on ? halt() : play(i, i === 0);
   $('#tprev').onclick = () => play(i - 1); $('#tnext').onclick = () => play(i + 1); $('#trep').onclick = () => play(i);
@@ -3164,7 +3215,7 @@ function gkTopic(id) {
   const t = gkById(id), ts = gkOfLv(t.lv), i = ts.indexOf(t), nx = ts[i + 1], n = gkItems(t).length;
   gkSet(id, 'r');
   const btns = `<button class="btn primary gkp">🎯 Üben (${n} Aufgaben)</button><button class="btn gkt">📝 Test (${Math.min(GK_TEST_N, n)} Aufgaben)</button>`;
-  view(`<section class="card gram"><p class="muted small">${t.lv} · Lektion ${i + 1} von ${ts.length} · ${gkStatus(t)}</p>${gkHead(t)}
+  view(`<section class="card gram" data-page="gk-lesson"><p class="muted small">${t.lv} · Lektion ${i + 1} von ${ts.length} · ${gkStatus(t)}</p>${gkHead(t)}
     <div class="actions">${btns}</div>${gkBody(t)}
     <div class="actions">${btns}<span class="sp"></span>${nx ? '<button class="btn" id="nx">Nächste Lektion →</button>' : ''}<button class="btn ghost" id="b">← Übersicht ${t.lv}</button></div></section>`);
   $$('.gkp').forEach(b => b.onclick = () => gkPractice(t));
@@ -3884,7 +3935,8 @@ function stats() {
 }
 
 // ================= Boot =================
-$('#homeBtn').onclick = home;
+$('#homeBtn').onclick = home; $('#backBtn').onclick = goBack;
+try { history.scrollRestoration = 'manual'; history.replaceState({ n: 0 }, ''); } catch (e) { /* history not available */ }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installEvt = e; if ($('#lvChips')) home(); });
 window.addEventListener('appinstalled', () => { window.__installEvt = null; toast('App installiert ✓'); });
 home();
